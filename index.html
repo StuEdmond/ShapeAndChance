@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape &amp; Chance</title>
+
+
+
+<style>
+/* VOICE: a shōnen manga volume, loud, funny, confident, never babyish
+   IDEA: a printed manga tankōbon: panels, screentone, speed lines, speech bubbles
+   PICTURE: the cover panel, a cast line-up bursting out of speed lines
+   COLOUR and TYPE: paper white, ink black, one red accent, highlighter yellow; Dela Gothic One + M PLUS Rounded 1c
+   LAYOUT: cover, cast, two arcs of chapters (technique scrolls, 4-panel strips), villain, training battles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121218);--ink:light-dark(#111111,#f3f3f3);--panel:light-dark(#ffffff,#1c1c25);--soft:light-dark(#f2f2f2,#262632);--red:#e4002b;--yel:#ffd400;--dot:light-dark(rgba(0,0,0,.13),rgba(255,255,255,.08));--mute:light-dark(#444,#b9b9c4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.dg{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,5vw,48px)}h3{font-size:clamp(22px,3vw,28px)}
+p{margin:.5em 0;max-width:68ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tone{background-image:radial-gradient(var(--dot) 1.3px,transparent 1.6px);background-size:9px 9px}
+.box{border:3px solid var(--ink);background:var(--panel);border-radius:4px}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* top bar */
+.bar{background:var(--ink);color:var(--bg);padding:10px max(5vw,16px);z-index:10}
+@media(min-width:900px){.bar{position:sticky;top:0}}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.rank{display:flex;align-items:center;gap:12px;flex:1 0 auto}
+.rank b{font-family:"Dela Gothic One";font-weight:400;font-size:17px;white-space:nowrap;flex:none}
+.meter{flex:1;height:14px;border:2px solid var(--bg);border-radius:20px;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;background:var(--yel);width:0;transition:width .6s}
+.xp{font-weight:800;white-space:nowrap;font-size:14px;flex:none}
+@media(max-width:600px){.rank{flex-wrap:wrap;flex-basis:100%;row-gap:4px}.rank .xp{font-size:13px}}
+.scroll{display:flex;gap:6px;overflow-x:auto}
+.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:30px;border:2px solid transparent}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--yel);outline:none}
+
+/* cover */
+.cover{position:relative;overflow:hidden;border-bottom:4px solid var(--ink);background:var(--yel);color:#111}
+.cover svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.cover .wrap{position:relative;display:grid;gap:18px}
+.vol{display:inline-block;background:#111;color:#fff;font-weight:800;padding:4px 12px;font-size:14px;border-radius:3px;width:max-content}
+.cover h1{font-size:clamp(46px,10vw,112px);letter-spacing:-.01em;color:#111;-webkit-text-stroke:0}
+.cover h1 span{color:var(--red)}
+.jp{font-size:clamp(18px,2.4vw,26px);font-weight:800}
+.lineup{display:flex;justify-content:center;align-items:flex-end;margin-top:6px}
+.lineup svg{width:clamp(78px,15vw,190px);height:auto;margin:0 -1.2vw;filter:drop-shadow(4px 4px 0 #111)}
+.lineup svg.big{width:clamp(96px,19vw,240px);z-index:2}
+.cover .how{background:#fff;border:3px solid #111;padding:12px 16px;border-radius:4px;max-width:720px;font-weight:700;box-shadow:6px 6px 0 #111}
+
+/* cast */
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:22px}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;align-items:center;box-shadow:5px 5px 0 var(--ink)}
+.card .pics{display:flex}.card .pics svg{width:96px;height:96px}.card .pics.two svg{width:58px;height:58px}
+.card .pics.two{flex-direction:column}
+.card h3{font-size:20px}.role{color:var(--red);font-weight:800;font-size:14px}
+.card p{font-size:14.5px;margin:.25em 0}
+.tag{display:inline-block;background:var(--yel);color:#111;font-weight:800;font-size:13px;padding:1px 8px;border-radius:3px}
+
+.card.full{grid-column:1/-1;grid-template-columns:200px minmax(0,1fr);align-items:start;gap:22px;padding:20px}
+.card.full .pics svg{width:200px;height:200px;background:var(--yel);border:3px solid var(--ink);border-radius:50%}
+.card.full .pics img.fullimg{width:200px;height:auto;display:block;margin:auto;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.18))}.credit{font-size:13px!important;color:var(--mute)}
+.card.full .pics svg.fullsvg{width:200px;height:auto;background:none;border:0;border-radius:0;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.18))}
+.pp-breath{transform-box:fill-box;transform-origin:50% 99%;animation:ppBreath 3.6s ease-in-out infinite}
+@keyframes ppBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.5px) scale(1.004,1.009)}}
+.pp-blink{opacity:0;animation:ppBlink 4.7s steps(1) infinite}
+@keyframes ppBlink{0%,93%{opacity:0}94%,97%{opacity:1}98%,100%{opacity:0}}
+.pp-tail{transform-box:fill-box;transform-origin:59.5% 61%;animation:ppTail 2.4s ease-in-out infinite alternate}
+@keyframes ppTail{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+.pp-earL,.pp-earR{transform-box:fill-box;animation:ppEarL 5.3s ease-in-out infinite}
+.pp-earL{transform-origin:46.5% 6.75%}.pp-earR{transform-origin:53.5% 6.75%;animation-name:ppEarR;animation-duration:6.1s}
+@keyframes ppEarL{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}92%{transform:rotate(2deg)}95%{transform:rotate(-5deg)}}
+@keyframes ppEarR{0%,80%,100%{transform:rotate(0)}83%{transform:rotate(9deg)}86%{transform:rotate(-2deg)}89%{transform:rotate(5deg)}}
+.pp-glow{mix-blend-mode:screen;animation:ppGlow 2.8s ease-in-out infinite}
+@keyframes ppGlow{0%,100%{opacity:.15}50%{opacity:.95}}
+.spr>div{animation:ppIdle 2.2s ease-in-out infinite}
+@keyframes ppIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.pp-breath,.pp-blink,.pp-tail,.pp-earL,.pp-earR,.pp-glow,.spr>div{animation:none}.pp-glow{opacity:.5}}
+.spr .posed{height:100%;display:flex;align-items:flex-end}.spr .posed img{height:100%;width:auto;max-width:none;display:block;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.4))}
+#sprC:has(.posed){width:auto;height:64%;left:6%}
+.card.full h3{font-size:clamp(26px,3.4vw,36px)}.jpn{font-family:"M PLUS Rounded 1c";font-weight:700;font-size:16px;color:var(--mute)}
+.card.full p{font-size:16px;max-width:72ch}.quote{font-weight:800;font-size:17px!important}
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:12px 0}
+.kit>div,.atk>div{border:2.5px solid var(--ink);border-radius:4px;padding:10px 12px;background:var(--bg)}
+.kit b,.atk>b{display:block;font-size:13px;color:var(--red);font-weight:800}
+.kit .dg,.atk .dg{font-size:17px;display:block}
+.atk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.atk>b{grid-column:1/-1;margin-bottom:-6px}
+.atk>div{border-color:#c8102e;box-shadow:3px 3px 0 #c8102e}.atk p{font-size:14.5px!important;margin:.3em 0}.atk .mth{color:var(--mute);font-weight:700}
+@media(max-width:700px){.card.full{grid-template-columns:minmax(0,1fr)}.card.full .pics{justify-content:center}.card.full .pics svg{width:150px;height:150px}.card.full .pics img.fullimg{width:140px}}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:16px;align-items:center;margin:18px 0;transition:box-shadow .3s}
+@media(max-width:700px){.srch{grid-template-columns:minmax(0,1fr)}}
+.srch svg{width:100%;height:auto;color:var(--ink)}
+.srch .v{opacity:0;transition:opacity .3s}.srch .q{transition:opacity .3s}
+.srch.on .v{opacity:1}.srch.on .q{opacity:0}.srch.on{box-shadow:0 0 0 4px var(--yel),0 0 28px var(--yel)}
+.srch ul{padding-left:18px;font-weight:700;font-size:14.5px;margin:10px 0 0}
+button:disabled{cursor:default;background:var(--red);color:#fff}
+/* arcs + chapters */
+.arc{background:var(--ink);color:var(--bg);text-align:left}
+.arc .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.arc h2{font-size:clamp(34px,6vw,64px)}.arc h2 span{color:var(--yel)}
+.arc p{opacity:.9}
+.chap{border-bottom:3px solid var(--ink)}
+.chead{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.chead svg{width:120px;height:120px;border:3px solid var(--ink);border-radius:50%;background:var(--yel)}
+.chno{font-weight:800;color:var(--red);font-size:14px}
+.techs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tech{padding:12px 14px;position:relative;box-shadow:4px 4px 0 var(--ink)}
+.tech .nm{font-family:"Dela Gothic One";font-size:17px;line-height:1.15}
+.tech .nm::after{content:"!";color:var(--red)}
+.tech .rule{font-weight:800;margin:.3em 0}
+.tech .ex{font-size:14.5px;color:var(--mute)}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:18px 0}
+.fig{padding:10px;text-align:center}
+.fig svg{width:100%;max-width:240px;height:auto}
+.fig b{display:block;font-size:14.5px}
+.scale{padding:16px}
+.scale .track{position:relative;height:18px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(90deg,#9aa3ad,var(--yel) 50%,var(--red));margin:34px 8px 52px}
+.scale .mk{position:absolute;top:-30px;transform:translateX(-50%);font-weight:800;font-size:13px;white-space:nowrap}
+.scale .mk.lo{top:22px;font-weight:700;color:var(--mute)}
+.scale .mk:first-child{transform:none}.scale .mk.end{transform:translateX(-100%)}
+
+/* strips */
+.striph{margin:26px 0 10px;font-family:"Dela Gothic One";font-size:20px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border:3px solid var(--ink);padding:10px;background:var(--ink)}
+@media(max-width:820px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.strip{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:190px;position:relative}
+.pan:nth-child(odd){background-image:radial-gradient(var(--dot) 1.3px,transparent 1.6px);background-size:8px 8px}
+.pan .num{position:absolute;top:6px;right:8px;font-weight:800;font-size:12px;color:var(--mute)}
+.pan svg{width:64px;height:64px;flex:none}
+.bub{border:2.5px solid var(--ink);border-radius:18px;padding:8px 11px;background:var(--bg);font-weight:700;font-size:14.5px;position:relative}
+.bub::before{content:"";position:absolute;top:-10px;left:22px;border:8px solid transparent;border-bottom-color:var(--ink)}
+.bub.bad{background:#2a1238;color:#fff;border-radius:4px}
+.bub.math{border-radius:4px;background:var(--yel);color:#111;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700}
+.bub.math::before{display:none}
+
+/* villain */
+.vil{background:#2a1238;color:#fff}
+.vil .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;align-items:center}
+@media(max-width:700px){.vil .wrap,.arc .wrap{grid-template-columns:minmax(0,1fr)}}
+.vil svg.big{width:100%;max-width:300px;height:auto;display:block;margin:auto;filter:drop-shadow(0 0 22px rgba(255,42,42,.45))}
+.kzlinks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.kzlinks li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.4}.kzlinks li .kzf{display:flex;flex:none}.kzlinks li svg{width:34px;height:34px;background:#ffd400;border:2px solid #000;border-radius:50%}
+.kzh{margin:20px 0 0;font-size:18px}
+.vil .wrap.oro-wrap{display:block;margin-top:46px;padding-top:36px;border-top:2px dashed rgba(255,255,255,.25)}
+.oro-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.oro-head svg.oro{width:100%;height:auto;display:block}.oro-eye{animation:oroeye 3.2s ease-in-out infinite}@keyframes oroeye{50%{fill:#ffb000}}
+.oro-sub{font-family:'Unbounded',sans-serif;font-weight:800;color:#ffd400;margin:-6px 0 10px}.vil .kicker{color:#ff8a8a;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.08em}
+.oro-final{background:rgba(255,255,255,.08);border-left:4px solid #ffd400;padding:10px 14px;border-radius:4px}
+.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:26px}
+.head{background:#1b0b26;border:3px solid var(--hc);border-radius:10px;padding:16px 18px;box-shadow:5px 5px 0 var(--hc)}
+.head .hn{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--hc)}
+.head h3{margin:4px 0 2px;font-size:20px}.head .ht{margin:0 0 10px;color:#d9cce6;font-weight:700}
+.head .hby{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px}.head .hby svg{width:30px;height:30px;background:#ffd400;border:2px solid #000;border-radius:50%}
+.head q{display:block;font-style:italic;margin:0 0 8px;quotes:'“' '”'}.head .hd{font-size:14px;color:#cdbfdc}.head .hd b{color:#fff}
+@media(max-width:800px){.oro-head{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.oro-eye{animation:none}}
+.qbar b{flex:1;min-width:0}.qbar button{flex:none}
+.qfv{display:grid;place-items:center;width:100%;height:100%}.qfv svg{width:100%;max-width:470px;max-height:360px;height:auto;animation:qfin .5s ease both}@keyframes qfin{from{opacity:0;transform:translateY(8px)}}
+.qfig{display:block;margin:10px 0 2px}.qfig svg.qsvg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;color:var(--ink,#111)}
+.qtab{border-collapse:collapse;margin:6px auto;font-size:15px;font-weight:600}.qtab th,.qtab td{border:2px solid #111;padding:5px 14px;text-align:center}.qtab th{background:#ffd400}
+.fbheads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}.fbh{text-align:center;font-size:11px;font-weight:800;line-height:1.2;padding:6px 2px;border-radius:6px;background:rgba(255,255,255,.06);border:2px solid var(--hc);color:#e8dcf2}.fbh svg{width:34px;height:34px;background:#ffd400;border:2px solid #000;border-radius:50%;display:block;margin:0 auto 4px}.fbh.cut{background:var(--hc);color:#111}.fbh.cut::after{content:'✓ severed';display:block;margin-top:2px}.fbh.next{outline:3px dashed #ffd400;outline-offset:2px}
+.fbst{font-size:14px;color:#d9cce6;margin:6px 0 10px}.oro-final .row{display:flex;gap:10px;flex-wrap:wrap}
+#sprK.oro svg{filter:drop-shadow(0 0 22px rgba(255,180,40,.55))}
+.endscr .fbq{font-style:italic;max-width:520px;margin:6px auto}
+.arch.side{margin-top:34px}.sideq{margin:-4px 0 12px;max-width:760px;opacity:.8}
+.stretch{display:inline-block;margin:6px 0 0;padding:2px 8px;border:2px dashed #7a4fc9;border-radius:999px;font-size:12px;font-weight:800;color:#5b2a8c;background:#f3ecff}.ttl .stretch{margin-top:10px;font-size:13px}
+@media(max-width:600px){.stage2:has(> .endscr:not([hidden])){height:auto;min-height:180px}.stage2 > .endscr:not([hidden]){position:relative;inset:auto;min-height:180px;padding:18px 14px;background:rgba(42,18,56,.96)}.endscr .dg.big{font-size:28px}}.endscr .fbfaces{display:flex;justify-content:center;gap:6px;margin:8px 0}.endscr .fbfaces svg{width:48px;height:48px;background:#ffd400;border:2px solid #000;border-radius:50%}
+@media(max-width:600px){.fbheads{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tricks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}
+.trick{border:2px solid #ff4b4b;border-radius:4px;padding:10px 12px;background:rgba(0,0,0,.25)}
+.trick b{color:#ff8a8a;display:block}.trick span{color:var(--yel);font-weight:800}
+
+/* training */
+.boss{margin-top:26px;padding:16px;box-shadow:6px 6px 0 var(--ink)}
+.bosshead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+.bosshead h3{flex:1 1 220px}
+.hp{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.hp .meter{border-color:var(--ink)}.hp .meter i{background:var(--red)}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.q{border:2.5px solid var(--ink);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.q.ok{border-color:#1f9d55;background:light-dark(#eaf8ef,#16281e)}
+.q.rev{border-style:dashed;opacity:.85}
+.qt{display:flex;gap:10px;align-items:flex-start}.qt svg{width:44px;height:44px;flex:none}
+.qt p{margin:0;font-weight:700;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 120px;font:inherit;font-size:16px;padding:10px 12px;border:2.5px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink);min-height:44px}
+button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:8px 16px;border:2.5px solid var(--ink);border-radius:4px;background:var(--yel);color:#111;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+a.btn{display:inline-flex;align-items:center;font-weight:800;font-size:15px;min-height:44px;padding:8px 16px;border:2.5px solid var(--ink);border-radius:4px;background:var(--yel);color:#111;text-decoration:none;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.ghost{background:var(--panel);color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fb{font-size:14.5px;font-weight:700;min-height:1px}
+.fb .hit{color:#1f9d55}.fb .miss{color:var(--red)}
+.done{display:none;background:var(--red);color:#fff;padding:10px 14px;border-radius:4px;font-weight:800;margin-bottom:12px}
+.boss.dead .done{display:block}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute)}
+/* theatre */
+.eps{margin:16px 0 14px}.eps button{flex:none;box-shadow:none;background:var(--panel);color:var(--ink);font-size:14px}
+.eps button[aria-selected=true]{background:var(--yel);color:#111}
+.tv{box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.tv:focus-visible{outline:3px solid var(--red)}
+.stage{position:relative;min-height:450px;background:var(--panel)}
+.ttl{position:absolute;inset:0;display:grid;place-content:center;align-content:center;justify-items:center;gap:10px;text-align:center;background:repeating-conic-gradient(from 0deg at 50% 50%,#ffd400 0 5deg,#ffe766 5deg 10deg);color:#111;padding:20px}
+.ttl .ttlpose{position:absolute;bottom:0;height:92%;width:auto;pointer-events:none;animation:slidein .7s ease both}.ttl .ttlpose.l{left:3%}.ttl .ttlpose.r{right:3%}.ttl>*:not(.ttlpose){position:relative;z-index:1}
+@keyframes slidein{from{opacity:0;transform:translateY(30px)}}
+@media(max-width:700px){.ttl .ttlpose{height:40%}.ttl .ttlpose.r{right:-4%}.ttl .ttlpose.l{left:0}}
+@media(prefers-reduced-motion:reduce){.ttl .ttlpose{animation:none}}
+.ttl h3{font-size:clamp(34px,6vw,64px);animation:pop .6s ease both}
+.epn{font-weight:800;background:#111;color:#fff;padding:3px 12px;border-radius:3px}
+.kj{font-size:clamp(40px,8vw,88px);font-weight:800;color:var(--red);line-height:1.1}
+.sc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px;min-height:450px}
+@media(max-width:700px){.sc{grid-template-columns:minmax(0,1fr)}}
+.vis{display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:4px;background:var(--bg);padding:10px;min-height:230px;text-align:center}
+.vis svg{width:100%;max-width:430px;height:auto;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:12px}
+.whorow{display:flex;gap:12px;align-items:flex-start}.whorow>svg{width:84px;height:84px;flex:none;animation:slin .5s ease both}
+.whorow .bub{flex:1;min-height:4.6em;font-size:15.5px}
+.whorow .bub::before{top:18px;left:-17px;border-bottom-color:transparent;border-right-color:var(--ink)}
+.whorow .bub.bad::before{border-right-color:#2a1238}
+.whorow .bub .spk{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--red,#e4002b);margin-bottom:2px}
+.whorow .bub.nar{background:#fbf3df;font-style:italic;font-weight:600}.whorow .bub.nar .spk{font-style:normal;color:#7a4a2a}
+.locv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;min-height:220px;background:linear-gradient(#cfe7c2,#e8f3df);border-radius:10px}
+.locv svg{width:min(70%,260px);height:auto}.locn{font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,28px);background:#fffdf6;border:2.5px solid var(--ink);border-radius:6px;padding:4px 14px}
+.board{border:3px solid light-dark(#6b4a2a,#3d2a18);border-radius:4px;background:light-dark(#173f30,#0f2a20);color:#fff;padding:10px 14px;font:700 15.5px/1.7 ui-monospace,Menlo,Consolas,monospace;flex:1;min-height:130px}
+.board div{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}.board div.on{opacity:1;transform:none}
+.board .tk{color:var(--yel);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800}
+.board .ans{color:#7dffb0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-top:3px solid var(--ink);background:var(--soft)}
+.ctrl button{box-shadow:none}
+.segs{display:flex;gap:4px;flex:1 1 180px}
+.segs button{flex:1;min-height:44px;padding:0;background:transparent;border:0;position:relative;min-width:0}
+.segs button::after{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:4px;background:light-dark(#cfcfcf,#454552)}
+.segs button.on::after{background:var(--red)}
+.cnt{font-weight:800;font-size:14px;white-space:nowrap}
+.draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.4s ease forwards}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .45s ease forwards}
+.spin{transform-box:view-box;transform-origin:150px 100px;animation:spin 2.6s cubic-bezier(.15,.8,.25,1) both}
+.slide{animation:slide 1.8s cubic-bezier(.3,.9,.3,1) .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes slin{from{opacity:0;transform:translateX(28px)}}
+@keyframes spin{from{transform:rotate(-1080deg)}}
+@keyframes slide{to{transform:translateX(var(--x))}}
+.tiles{position:relative;width:100%;max-width:430px;height:120px}
+.tile{position:absolute;top:30px;height:60px;display:grid;place-items:center;border:2.5px solid #111;border-radius:4px;background:var(--yel);color:#111;font-family:"Dela Gothic One";font-size:26px;transition:left 1s ease,background .4s,color .4s}
+.tile.mid{background:var(--red);color:#fff}
+.tiles small{position:absolute;bottom:0;left:0;right:0;font-weight:800;font-size:13px;color:var(--mute)}
+.kjv .kj{font-size:clamp(48px,9vw,96px)}.kjv div:last-child{font-weight:800;color:var(--mute)}
+.watch{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.draw{stroke-dashoffset:0}.pop{opacity:1}.slide{transform:translateX(var(--x))}.board div{opacity:1;transform:none}}
+/* arena */
+.champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+.champ{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:4px 4px 0 var(--ink)}
+.champ:hover{background:var(--yel);color:#111}
+.cf{display:flex;justify-content:center}.cf svg{width:84px;height:84px}.champ .cf svg+svg{margin-left:-30px}
+.cn{font-family:"Dela Gothic One";font-weight:400;font-size:16px;line-height:1.15}.ct{font-size:13px;font-weight:700}.cw{font-size:12px;font-weight:800;color:var(--red)}
+.arena{margin-top:22px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.stage2{position:relative;aspect-ratio:16/9;min-height:260px;overflow:hidden;background:#2a1238}
+.abg{position:absolute;inset:0;width:100%;height:100%}
+.hpbox{position:absolute;top:10px;width:min(42%,320px);background:rgba(17,17,17,.85);color:#fff;border:2.5px solid #111;border-radius:4px;padding:6px 10px;z-index:3}
+.hpbox.l{left:10px}.hpbox.r{right:10px;text-align:right}
+.hpbox b{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(12px,1.8vw,16px);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpbar{height:14px;border:2px solid #fff;border-radius:10px;overflow:hidden;margin:4px 0;background:#333}
+.hpbar i{display:block;height:100%;width:100%;transition:width .6s ease,background .6s}
+.hpbox.r .hpbar i{margin-left:auto}
+.hpbox span{font-size:12px;font-weight:800}
+.spr{position:absolute;bottom:9%;width:26%;z-index:2}
+.spr svg{width:100%;height:auto;display:block;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.4))}
+.spr .pair{display:flex}.spr .pair svg{width:62%}.spr .pair svg+svg{margin-left:-24%}
+#sprC{left:11%}#sprK{right:11%}
+#sprK svg{filter:drop-shadow(0 0 18px rgba(255,42,42,.6))}
+.lunge-r{animation:lungeR .8s ease}.lunge-l{animation:lungeL .8s ease}
+@keyframes lungeR{35%{transform:translateX(95%) scale(1.08)}55%{transform:translateX(95%) scale(1.08)}100%{transform:none}}
+@keyframes lungeL{35%{transform:translateX(-60%) scale(1.08)}55%{transform:translateX(-60%) scale(1.08)}100%{transform:none}}
+.hit{animation:hit .7s}
+@keyframes hit{0%,100%{transform:none;opacity:1}15%{transform:translateX(14px) rotate(5deg);opacity:.4}30%{transform:translateX(-12px) rotate(-3deg);opacity:1}45%{transform:translateX(8px);opacity:.5}60%{transform:translateX(-4px);opacity:1}}
+.ko{animation:ko 1.6s ease forwards}
+@keyframes ko{20%{transform:rotate(-8deg)}100%{transform:translateY(30%) rotate(-90deg) scale(.7);opacity:.25}}
+.fxl{position:absolute;inset:0;pointer-events:none;z-index:4}
+.fx{position:absolute;width:28%;bottom:16%;animation:fxin .9s ease forwards}.fx.onK{right:10%}.fx svg{width:100%;height:auto}
+@keyframes fxin{0%{transform:scale(.3) rotate(-20deg);opacity:0}25%{transform:scale(1.15);opacity:1}70%{opacity:1}100%{transform:scale(1.3);opacity:0}}
+.orb{position:absolute;bottom:30%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ff6b6b,#7a1f9e 55%,#2a1238);box-shadow:0 0 30px 8px rgba(160,40,200,.7);animation:orb .55s ease-in forwards}
+@keyframes orb{from{left:66%;transform:scale(.6)}to{left:22%;transform:scale(1.3)}}
+.dmg{position:absolute;bottom:52%;font-family:"Dela Gothic One";font-size:clamp(26px,5vw,48px);-webkit-text-stroke:2px #111;animation:dmg 1.3s ease forwards}
+.dmg.onK{right:20%}.dmg.onC{left:20%}
+@keyframes dmg{0%{transform:translateY(20px) scale(.5);opacity:0}20%{transform:none;opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.banner{position:absolute;left:0;right:0;top:38%;display:grid;place-items:center;z-index:5;pointer-events:none;opacity:0}
+.banner span{font-family:"Dela Gothic One";font-size:clamp(24px,5.5vw,56px);color:#fff;background:var(--bc);padding:6px 26px;border:3px solid #111;transform:skewX(-10deg);box-shadow:6px 6px 0 #111;-webkit-text-stroke:1.5px #111;text-align:center}
+.banner.show{animation:ban 1.3s ease}
+@keyframes ban{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateX(30px)}}
+.endscr{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;color:#fff;background:rgba(42,18,56,.88);animation:pop .5s ease both}
+.endscr.won{background:repeating-conic-gradient(from 0deg at 50% 50%,#ffd400 0 6deg,#ffe766 6deg 12deg);color:#111}
+.endscr .big{font-size:clamp(34px,7vw,72px);line-height:1}.endscr.won .big{color:#e4002b;-webkit-text-stroke:2px #111}
+.endscr p{margin:.4em auto;font-weight:700}.endscr a{color:inherit}
+.qpanel{padding:16px;border-top:3px solid var(--ink);background:var(--panel)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qhead span{font-weight:800;flex:1 1 auto}
+.qhead button{box-shadow:none;font-size:14px}
+#qtext{font-size:clamp(17px,2.2vw,20px);font-weight:800;margin:12px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{background:var(--bg);color:var(--ink);font-size:17px;text-align:left;min-height:52px}
+.opt.good{background:#1f9d55;color:#fff}.opt.bad{background:#e4002b;color:#fff}
+.opt:disabled{cursor:default;background:var(--bg);color:var(--ink)}.opt:disabled:not(.good):not(.bad){opacity:.55}.opt.good:disabled{background:#1f9d55;color:#fff}.opt.bad:disabled{background:#e4002b;color:#fff}
+[hidden]{display:none!important}
+@media(max-width:600px){.stage2{aspect-ratio:1/1;min-height:0}.spr{width:36%;bottom:12%}#sprC{left:5%}#sprK{right:5%}.fx{width:40%}.endscr .big{font-size:34px}.endscr p{font-size:14.5px}.endscr .row{justify-content:center}.banner span{font-size:22px;padding:4px 14px}.hpbox{width:46%;padding:4px 7px}}
+#qfb{margin-top:12px;font-weight:700;min-height:1.5em}#qfb .hit{color:#1f9d55;animation:none}#qfb .miss{color:var(--red)}
+#qnext{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.banner.show{opacity:1}}
+/* journey */
+.journey{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;margin-top:18px;align-items:start}
+@media(max-width:860px){.journey{grid-template-columns:minmax(0,1fr)}}
+.jmapwrap{border:3px solid var(--ink);border-radius:4px;overflow-x:auto;box-shadow:6px 6px 0 var(--ink);background:#cfe7c2}
+.jmapwrap svg{display:block;width:100%;min-width:720px;height:auto}
+.jstop{cursor:pointer;outline:none}.jstop:hover>g{filter:brightness(1.1)}
+.jstop .jring{opacity:0}.jstop.cur .jring{opacity:1;transform-box:fill-box;transform-origin:center;animation:jpulse 1.5s ease-out infinite}
+@keyframes jpulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2);opacity:0}}
+.jstop.sel>circle:not(.jring),.jstop:focus-visible>circle:not(.jring){stroke:#e4002b;stroke-width:5}
+.jstop.locked{opacity:.8}
+#jtok{filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35));pointer-events:none}
+.jinfo{padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 var(--ink)}
+.jinfo b{font-size:20px;line-height:1.15}.jinfo p{margin:0;font-weight:700}.jno{font-size:13px;font-weight:800;color:var(--red)}
+.jstoryline{font-size:16px;line-height:1.5;margin:10px 0 12px;max-width:820px}.jstoryline b{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+.jinfo p.jstory{font-weight:400;font-size:15px;line-height:1.45;margin:6px 0}
+.jst,.jsoon{color:var(--mute);font-size:14px}.jinfo .tech{margin:2px 0}.jinfo .row button{font-size:14px;padding:6px 12px}
+.qcard{font:inherit;cursor:pointer}.qcard[aria-pressed=true]{outline:4px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.jstop.cur .jring{animation:none}}
+/* quest */
+.qmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-top:16px}
+.qcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:14px 10px;border:3px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--ink)}
+.qcard.live{background:var(--yel);color:#111}.qcard.live:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.qcard.soon{opacity:.65}.qcard .cf svg{width:70px;height:70px}.qcard .cf svg+svg{margin-left:-26px}
+.qcard b{font-family:"Dela Gothic One";font-weight:400;font-size:15px;line-height:1.2}.qcard span{font-size:13px;font-weight:700}
+.qcard .qn{position:absolute;top:6px;left:8px;font-weight:800;color:var(--red)}.qcard .qs{color:var(--red);font-weight:800}
+.qcard.live .qs{color:#111}
+.arch{margin:26px 0 12px}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.ep{padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 var(--ink)}
+.ep.mastered{border-color:#1f9d55;box-shadow:4px 4px 0 #1f9d55}
+.epno{font-size:13px;font-weight:800;color:var(--red)}.epname{font-size:17px;line-height:1.25}
+.tech{align-self:flex-start;font-size:13px;font-weight:800;padding:2px 8px;border-radius:3px;color:#fff}.tech.atk{background:#c8102e}.tech.def{background:#1f7ae0}
+.ep .row button{font-size:14px;padding:6px 10px;min-height:40px}
+.status{font-size:13px;font-weight:700;color:var(--mute)}.ep.mastered .status{color:#1f9d55}
+.mainb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;margin-top:14px;background:#2a1238;color:#fff;border-color:#111}
+.mainb b{display:block;font-size:19px}.mainb span{font-size:14px;font-weight:700;opacity:.9}
+#qplayer{margin-bottom:22px}.qbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:3px solid var(--ink);background:var(--ink);color:var(--bg)}
+.qbar b{font-family:"Dela Gothic One";font-weight:400;font-size:16px}.qbar button{box-shadow:none;min-height:36px;padding:4px 12px;font-size:14px}
+#qtopractice{background:#c8102e;color:#fff}
+.deftag{display:inline-block;background:#1f7ae0;color:#fff;font-size:13px;font-weight:800;padding:2px 8px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.fx.onC{left:10%}
+.champ.soon{opacity:.55;cursor:default}.champ.soon:hover{background:var(--panel);color:var(--ink)}
+@media(max-width:600px){.chead{grid-template-columns:80px minmax(0,1fr)}.chead svg{width:80px;height:80px}.card{grid-template-columns:72px minmax(0,1fr)}.card .pics svg{width:72px;height:72px}.card .pics.two svg{width:46px;height:46px}}
+@media(max-width:700px){.card.full .pics.two{flex-direction:row;gap:12px;justify-content:center}.card.full .pics.two svg{width:120px;height:120px}}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}
+.tcard{padding:18px 20px}.tcard h3{margin:0 0 6px}.tcard p{margin:6px 0}
+.tcard .big{font-family:"Dela Gothic One",sans-serif;font-size:30px;line-height:1}
+.tcard ul{margin:8px 0 0;padding:0;list-style:none}.tcard li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1.5px dashed #d8d2c4;font-size:15px}
+.tcard li{flex-wrap:wrap}.tcard li .row{gap:6px;flex-wrap:nowrap;margin-left:auto}.tcard li button{padding:6px 10px;font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;border:2px solid var(--ink);background:#fff}.pill.dull{background:#c9c3b6}.pill.sharp{background:#ffd400}
+.strike{padding:18px 20px;margin-top:4px}.strhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.strhead h3{margin:0}
+.strscore{font-weight:800}.strhow{margin:6px 0 10px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chips button{padding:6px 12px;font-size:14px;background:#fff;color:var(--ink)}.chips button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sq .qtxt{font-size:18px;font-weight:700;margin:4px 0 10px}.sq .qfig{display:block;max-width:420px;margin:6px 0 10px}.sq .qfig svg{width:100%;height:auto}
+.sq form{display:flex;gap:8px;flex-wrap:wrap}.sq input{font:inherit;font-size:18px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:6px;min-width:0;flex:1 1 180px}
+.sq .sfb{margin-top:10px;min-height:1.4em}.sq .sfb .hit{color:#1a7f37;font-weight:800}.sq .sfb .miss{color:#b3001e;font-weight:800}
+.sq .meta{font-size:13px;color:#555;margin-bottom:4px}
+.ep.box.dull{filter:grayscale(.7);opacity:.85}
+.endscr .prl{list-style:none;padding:0;margin:8px auto 14px;max-width:460px;text-align:left}.endscr .prl li{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.3)}
+.tform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tform input{font:inherit;font-size:20px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;flex:1 1 200px;min-width:0}.tform input.good{background:#d6f5dd;border-color:#1a7f37}.tform input.bad{background:#fde0e0;border-color:#b3001e}.tform .thint{flex-basis:100%;font-size:13px;opacity:.75}.tform{grid-column:1/-1}.tform.why{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.tform.why .thint{flex-basis:auto}.tform.why button{align-self:flex-start}.tform textarea{font:inherit;font-size:18px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;resize:vertical;min-height:84px}.tform textarea.good{background:#d6f5dd;border-color:#1a7f37}.tform textarea.bad{background:#fde0e0;border-color:#b3001e}.whyl{font-weight:800}.whychk{border:3px solid var(--ink);border-radius:8px;padding:10px 12px;background:#fffbe6;margin-top:6px}.whychk p{margin:6px 0}
+.lvst{color:#e0a800;letter-spacing:1px;font-size:16px;-webkit-text-stroke:.4px #6b5200}.lvrow{font-size:13px;font-weight:700;margin:4px 0 2px}
+.ytv{height:100%;display:flex;align-items:stretch}.ytw{text-align:left;background:#fffdf6;border:3px solid var(--ink);border-radius:10px;padding:14px 16px;width:100%;box-sizing:border-box}
+.ytt{font-family:"Dela Gothic One",sans-serif;font-size:22px;color:#c8102e}.ytq{font-weight:700;margin:6px 0 8px}.yts{margin:0 0 10px;padding-left:22px;line-height:1.9;font-size:17px}
+.yts input{font:inherit;font-weight:800;width:5.5em;padding:2px 6px;border:2.5px solid var(--ink);border-radius:5px;background:#fff6c2}.yts input.good{background:#d6f5dd;border-color:#1a7f37}.yts input.bad{background:#fde0e0;border-color:#b3001e}.yts input.shown{background:#e8e3d6}
+.ytfb{min-height:1.3em;font-size:15px}.ytfb .hit{color:#1a7f37;font-weight:800}.ytfb .miss{color:#b3001e;font-weight:800}
+@media (max-width:640px){.stage2{aspect-ratio:auto;height:180px;min-height:0}}
+</style>
+<script src="figs.js"></script>
+<link rel="stylesheet" href="fonts.css">
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span></div>
+  <nav class="scroll" aria-label="Sections"><a href="#cast">Cast</a><a href="#quest">Quest Map</a><a href="#num">Number</a><a href="#alg">Algebra</a><a href="#rat">Ratio</a><a href="#geo">Geometry</a><a href="#pro">Probability</a><a href="#sta">Statistics</a><a href="#kuzure">Villains</a><a href="#final">Final Battle</a><a href="#training">Training</a><a href="#arena">Arena</a></nav>
+</div></div>
+
+<header class="cover band">
+  <svg class="lines" id="lines" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 600"></svg>
+  <div class="wrap">
+    <span class="vol">Year 9 Maths · Vol. 1</span>
+    <h1>SHAPE <span>&amp;</span> CHANCE</h1>
+    <div class="jp">形と運 · katachi to un</div>
+    <div class="lineup" id="lineup" aria-label="The cast: Riku Triazaki, Akano Ikaro, Daichi, Mei, Sora and the twins"></div>
+    <p class="how">How it works: start at the Quest Map. Watch each episode, then win its practice battle (5 out of 6 right) to master the technique. Each technique has three levels to climb: Shoden 初伝 (multiple choice), Chūden 中伝 (half typed) and Okuden 奥伝 (all typed). Master a whole topic and face Kuzure in the main battle (8 out of 10). Mastered techniques dull over time, so keep them sharp with the Daily Patrol in the Training Ground, where every right answer earns XP to rank up from Shoshinsha (beginner) to Densetsu (legend).</p>
+  </div>
+</header>
+
+<section class="band tone" id="cast"><div class="wrap">
+  <h2>The cast</h2>
+  <p>Six fighters, each a master of one topic. When you get stuck, think: “What would they do?”</p>
+  <div class="cast" id="castGrid"></div>
+</div></section>
+
+<section class="band" id="episodes" hidden><div class="wrap">
+  <h2>Anime Theatre</h2>
+  <p>Short episodes for the champions whose full quests come next. Akano’s voiced episodes are in the Geometry quest above.</p>
+  <div class="eps scroll" id="epTabs" role="tablist" aria-label="Episodes"></div>
+  <div class="tv box" id="tv" tabindex="0" aria-label="Episode player. Left and right arrow keys change scene, space plays or pauses.">
+    <div class="stage" id="stage"></div>
+    <div class="ctrl">
+      <button class="ghost" id="prev">Prev</button><button id="play">Play</button><button class="ghost" id="next">Next</button>
+      <div class="segs" id="segs"></div><span class="cnt" id="cnt"></span>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tone" id="quest"><div class="wrap">
+  <h2>Quest Map</h2>
+  <p>Six champions, one for each heading of the Key Stage 3 national curriculum, so every quest matches a topic from class. In each quest, watch an episode, then win its practice battle to master that technique. Master an arc, then face Kuzure in its main battle. Pick a champion to see their journey, and tap any stop on the map.</p>
+  <div class="qmap" id="qmap"></div>
+  <p class="jstoryline" id="jstory"></p>
+  <div class="journey"><div class="jmapwrap" id="jmap"></div><div class="jinfo box" id="jinfo"></div></div>
+  <div class="mainb box" style="margin-top:18px"><div><b class="dg">The Final Battle: Roku-Orochi</b><span>All six champions take turns against the six-headed dragon.</span></div><a class="btn" href="#final">Go to the Final Battle</a></div>
+</div></section>
+
+<section class="band arc" id="num"><div class="wrap">
+  <div><h2>NUMBER</h2><p>Riku Triazaki’s quest: 8 voiced episodes, 8 techniques (4 attack, 4 defence) and the main battle at the Clan Gates, plus 1 side quest.</p></div>
+</div></section>
+<section class="band" id="numq"><div class="wrap">
+  <h3 class="arch">Riku’s quest: numbers, fractions and percentages</h3>
+  <div class="eps" id="arcN"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: Battle at the Clan Gates</b><span id="mainNs"></span></div><button data-main="N">Fight Kuzure</button></div>
+  <h3 class="arch side">Side quests: reciprocals and recurring decimals</h3>
+  <p class="sideq">More of the Key Stage 3 curriculum. These aren’t in the main battle yet, but they count in the Daily Patrol, Strike Training and the Final Battle. Their stories are still to be written.</p>
+  <div class="eps" id="sideN"></div>
+</div></section>
+
+<section class="band arc" id="alg"><div class="wrap">
+  <div><h2>ALGEBRA</h2><p>Daichi’s quest: 8 voiced episodes, 8 techniques (4 attack, 4 defence) and the main battle in the Stone Valley, plus 2 side quests.</p></div>
+</div></section>
+<section class="band" id="algq"><div class="wrap">
+  <h3 class="arch">Daichi’s quest: expressions, equations and graphs</h3>
+  <div class="eps" id="arcA"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: Battle of the Stone Valley</b><span id="mainAs"></span></div><button data-main="A">Fight Kuzure</button></div>
+  <h3 class="arch side">Side quests: simultaneous equations and more graphs</h3>
+  <p class="sideq">More of the Key Stage 3 curriculum. These aren’t in the main battle yet, but they count in the Daily Patrol, Strike Training and the Final Battle. Their stories are still to be written.</p>
+  <div class="eps" id="sideA"></div>
+</div></section>
+
+<section class="band arc" id="rat"><div class="wrap">
+  <div><h2>RATIO <span>AND PROPORTION</span></h2><p>Hikari and Kage’s quest: 6 voiced episodes, 6 techniques (Hikari leads 3 attacks, Kage leads 3 defences) and the main battle at the Rashōmon Gate, plus 2 side quests.</p></div>
+</div></section>
+<section class="band" id="ratq"><div class="wrap">
+  <h3 class="arch">The twins’ quest: ratio, percentages and rates</h3>
+  <div class="eps" id="arcR"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: Battle of Light and Shadow</b><span id="mainRs"></span></div><button data-main="R">Fight Kuzure</button></div>
+  <h3 class="arch side">Side quests: percentages of amounts and converting units</h3>
+  <p class="sideq">More of the Key Stage 3 curriculum. These aren’t in the main battle yet, but they count in the Daily Patrol, Strike Training and the Final Battle. Their stories are still to be written.</p>
+  <div class="eps" id="sideR"></div>
+</div></section>
+
+<section class="band arc" id="geo"><div class="wrap">
+  <div><h2>GEOMETRY <span>AND MEASURES</span></h2><p>Akano Ikaro’s quest: 13 voiced episodes, 13 techniques (7 attack, 6 defence) and two main battles, plus 3 side quests.</p></div>
+</div></section>
+<section class="band" id="geoq"><div class="wrap">
+  <div class="tv box" id="qplayer" hidden>
+    <div class="qbar"><b id="qtitle"></b><button class="ghost" id="qclose">Close</button></div>
+    <div class="stage" id="qstage"></div>
+    <div class="ctrl"><button class="ghost" id="qprev">Prev</button><button id="qplay">Play</button><button class="ghost" id="qnext2">Next</button><button class="ghost" id="qvoice">Voice: on</button><div class="segs" id="qsegs"></div><span class="cnt" id="qcnt"></span><button id="qtopractice">Practice battle</button></div>
+  </div>
+  <h3 class="arch">Arc one: angles, constructions and congruence</h3>
+  <div class="eps" id="arc1"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: the Misty Peaks</b><span id="main1s"></span></div><button data-main="1">Fight Kuzure</button></div>
+  <h3 class="arch">Arc two: measures, Pythagoras and transformations</h3>
+  <div class="eps" id="arc2"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: the Fallen Shrine</b><span id="main2s"></span></div><button data-main="2">Fight Kuzure</button></div>
+  <h3 class="arch side">Side quests: sectors, cones, spheres and bearings</h3>
+  <p class="sideq">More of the Key Stage 3 curriculum. These aren’t in the main battle yet, but they count in the Daily Patrol, Strike Training and the Final Battle. Their stories are still to be written.</p>
+  <div class="eps" id="sideG"></div>
+</div></section>
+
+<section class="band arc" id="pro"><div class="wrap">
+  <div><h2>PROBABILITY</h2><p>Mei’s quest: 8 voiced episodes, 8 techniques (4 attack, 4 defence) and the main battle in the capital.</p></div>
+</div></section>
+<section class="band" id="proq"><div class="wrap">
+  <h3 class="arch">Mei’s quest: chance, sample spaces and tree diagrams</h3>
+  <div class="eps" id="arcP"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: Battle of the Fate Wheel</b><span id="mainPs"></span></div><button data-main="P">Fight Kuzure</button></div>
+</div></section>
+
+<section class="band arc" id="sta"><div class="wrap">
+  <div><h2>STATISTICS</h2><p>Sora’s quest: 6 voiced episodes, 6 techniques (3 attack, 3 defence) and the main battle at the Watchtower, plus 1 side quest.</p></div>
+</div></section>
+<section class="band" id="staq"><div class="wrap">
+  <h3 class="arch">Sora’s quest: averages, charts and scatter graphs</h3>
+  <div class="eps" id="arcS"></div>
+  <div class="mainb box"><div><b class="dg">Main battle: Battle of the Watchtower</b><span id="mainSs"></span></div><button data-main="S">Fight Kuzure</button></div>
+  <h3 class="arch side">Side quests: grouped data</h3>
+  <p class="sideq">More of the Key Stage 3 curriculum. These aren’t in the main battle yet, but they count in the Daily Patrol, Strike Training and the Final Battle. Their stories are still to be written.</p>
+  <div class="eps" id="sideS"></div>
+</div></section>
+
+<section class="band arc" id="chance" hidden><div class="wrap">
+  <div><h2>MORE <span>CHAMPIONS</span></h2><p>Study notes for ratio, probability and statistics. Their full voiced quests are coming next.</p></div>
+</div></section>
+<div id="chanceChaps" hidden></div>
+
+<section class="band vil" id="kuzure"><div class="wrap">
+  <div id="vilPic"></div>
+  <div>
+    <h2>KUZURE <span style="color:#ff4b4b">崩れ</span></h2>
+    <p><b>The Mistake Demon.</b> His name means “crumble”. For centuries he was sealed beneath Mei’s mountain temple, until he slipped free. He never wins a fair fight, so he tricks you into silly slips instead. Learn his tricks and he has nothing left.</p>
+    <p>Kuzure fled to the capital and poured a surge of chaos into the Imperial Archive, waking the dragon that slept beneath it. But the dragon had been using him all along, feeding on the chaos he spread. Every champion’s quest leads back to him:</p>
+    <ul class="kzlinks" id="kzlinks"></ul>
+    <h3 class="kzh">Kuzure’s tricks</h3>
+    <div class="tricks" id="tricks"></div>
+  </div>
+</div>
+<div class="wrap oro-wrap">
+  <div class="oro-head">
+    <div id="oroPic"></div>
+    <div>
+      <span class="kicker">The final boss</span>
+      <h2>ROKU-OROCHI <span style="color:#ff4b4b">六大蛇</span></h2>
+      <p class="oro-sub">The Six-Headed Calamity</p>
+      <p>Long ago, the ancient dragon Roku-Orochi slept beneath the Imperial Archive, coiled around the six sacred scrolls of logic and order. When Kuzure’s surge of chaos woke it, the beast devoured the scrolls. Each of its six necks mutated into a living version of one branch of mathematics, twisted out of shape.</p>
+      <p>Now the land is trapped in shifting terrain, rigged odds and fractured space. The only way to free it is to restore the broken laws of each domain, one head at a time.</p>
+      <div class="oro-final" id="final"><b class="dg">The Final Battle</b><p>Every champion’s trail leads to the Imperial Archive. The six arrive one by one at its gates, and recognise one another from the stories told about Kuzure. Sora’s evidence shows that the seal to stop the dragon lies in the Archive’s records. Each champion takes a turn against the head that swallowed their scroll, until Roku-Orochi falls.</p><div class="fbheads" id="fbHeads"></div><p class="fbst" id="fbStatus"></p><div class="row"><button id="fbStart">Begin the Final Battle</button><button class="ghost" id="fbReset" hidden>Start again from Head 1</button></div></div>
+    </div>
+  </div>
+  <div class="heads" id="heads"></div>
+</div></section>
+
+<section class="band tone" id="training"><div class="wrap">
+  <h2>Training Ground</h2>
+  <p>Mastered techniques go blunt if you don’t use them. Kuzure makes sure of it. A technique dulls after 1 day, then 3, 7, 14 and 30 days, a little longer each time you re-sharpen it. The Daily Patrol finds the ones that need you most.</p>
+  <div class="tgrid">
+   <div class="box tcard" id="patrolCard"></div>
+   <div class="box tcard" id="kzWins"></div>
+  </div>
+  <div class="box strike" id="strike">
+   <div class="strhead"><h3>Strike Training</h3><span class="strscore" id="strScore"></span></div>
+   <p class="strhow">Type your answer, no options to pick from. Fractions like 3/10, decimals like 0.65, ratios like 3:4, coordinates like (2, 5) and algebra like 3n + 4 all work. Units are optional. Every right answer earns 10 XP.</p>
+   <div class="chips" id="strTopics" role="group" aria-label="Choose a topic"></div>
+   <div id="strQ"></div>
+  </div>
+  <div class="foot" style="margin-top:26px"><span>Progress is saved in this browser on this device.</span><button class="ghost" id="reset">Reset all progress</button></div>
+</div></section>
+
+<section class="band" id="arena"><div class="wrap">
+  <h2>Battle Arena</h2>
+  <p>Choose a champion and face Kuzure in a 10-question battle on that champion’s topic. Get it right and your champion attacks. Get it wrong and Kuzure strikes back. Each side has 100 HP, and the first to knock the other down wins. Every rematch brings new questions. Each question matches your level in that technique: multiple choice at Shoden, half typed at Chūden, all typed at Okuden.</p>
+  <div class="champs" id="champSel"></div>
+  <div class="arena box" id="arenaBox" hidden>
+    <div class="stage2" id="stage2"></div>
+    <div class="qpanel">
+      <div class="qhead"><span id="qn"></span><button class="ghost" id="mute">Sound: on</button><button class="ghost" id="quit">Change champion</button></div>
+      <div id="qtext" class="qtext"></div>
+      <div class="opts" id="opts"></div>
+      <div id="qfb" aria-live="polite"></div>
+      <button id="qnext" hidden>Next question</button>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const CAST={
+ akane:{name:'Akano Ikaro',jp:'アカノ・イカロ',role:'Rogue ninja · The Angle Blade',topic:'Geometry and measures',line:'“I see every angle. You can’t hide a single degree from me.”',hair:'#141414',style:'spiky',eye:'#f2a900',outfit:'#151515',acc:'ninja',
+  bio:['Akano was raised in the Kiriyama clan, a secret ninja clan hidden in the mountain mists. From the day he was born, the elders knew he was different. Akano has the <b>Kakugan</b>, the Angle Eye: wherever he looks, every angle glows with its size in degrees.',
+   'The elders planned to turn his gift into a weapon and sell his skills to whoever paid the most. Akano wanted no part of it. One stormy night he broke into the clan shrine, took the ancient chokuto <b>Massugu</b> (“perfectly straight”) from its sealed case, and escaped over the cliffs.',
+   'Now he travels alone as a rogue ninja, with the clan’s hunters always a few steps behind. He uses the Angle Eye to protect people who can’t protect themselves, and he’s still looking for the place where he truly belongs.',
+   'Lately Akano has noticed something worse than the clan’s hunters on his trail. Wherever he goes, angles are bent out of true and paths twist back on themselves. It is the work of Kuzure, the Mistake Demon.'],
+  ability:['Kakugan · the Angle Eye','He sees every angle as a glowing number. In maths terms: he never guesses an angle, he works it out from the rules.'],
+  weapon:['Massugu · ancient chokuto','A straight-bladed sword carried across his back. Legend says it was forged so straight that every cut it makes is a perfect 180° line.'],
+  attacks:[['Angle Slash','One clean cut along a straight line.','Angles on a straight line add to 180°. Around a point, 360°. Where two lines cross, opposite angles are equal.'],
+   ['Parallel Double Strike','Two identical cuts along parallel lines.','Z angles (alternate) are equal, F angles (corresponding) are equal, C angles (co-interior) add to 180°.'],
+   ['180° Search','A half-circle sweep of Massugu. For five seconds, every hidden angle nearby is revealed.','The angles in a triangle add to 180°, so if you know two you can always find the third.']]},
+ riku:{name:'Riku Triazaki',jp:'リク・トライアザキ',role:'Samurai heir · The Number Samurai',topic:'Number',line:'“Three strikes, and never a step skipped.”',hair:'#1b1b2b',style:'none',eye:'#2f6fe0',outfit:'#1f4fbf',acc:'samurai',
+  bio:['Riku is the eldest son of the Chief of the Triazaki clan, and one day he is meant to lead it. He grew up in a castle of blue-tiled roofs, training from dawn until dusk in the clan’s blue and white armour. The clan’s founders built everything on one principle: <b>strength comes in threes</b>.',
+   'Everyone expected him to stay safe behind the castle walls until it was his turn to rule. But when his friends set out to stop Kuzure, Riku made his choice. A leader who hides while his friends fight, he says, is no leader at all.',
+   'So he left with the clan’s blessing, and its doubts. Every battle is his chance to prove he’s worthy of being Clan Chief one day. He is calm, careful and never skips a step, because in his clan a careless samurai is a defeated one.',
+   'Lately, numbers across the clan’s lands have started going wrong: rice counts that don’t add up, tax ledgers that stretch into nonsense. Behind it all is Kuzure, the Mistake Demon. Riku means to stop him.'],
+  ability:['Clan Count','He never skips a step, and he always estimates first, so he knows roughly what an answer should be before he calculates it.'],
+  weapon:['Sankakumaru · ancestral odachi','A great sword taller than Riku himself, carried across his back. Its three-sided blade can split any number down to its prime factors.'],
+  attacks:[['Triple Edge Strike','Three strikes that split a number apart. (Attack)','Prime factor decomposition with factor trees, then the highest common factor and lowest common multiple.'],
+   ['Long Edge Slash','One mighty sweep that cuts giant numbers down to size. (Attack)','Powers, roots and standard form for very large and very small numbers.'],
+   ['Rough Cut Guard','A three-sided guard that stops Kuzure’s tricks. (Defence)','Estimate first by rounding to 1 significant figure, then check the calculator’s answer is close.']]},
+ daichi:{name:'Daichi',jp:'大地',role:'Shrine guardian · The Kitsune Caller',topic:'Algebra',line:'“Kohaku and I keep every equation in balance.”',hair:'#f3f1ec',style:'messy',eye:'#ff8a00',outfit:'#ff8a1f',acc:'kimono',
+  bio:['Daichi was born without a clan name. His spiritual powers showed when he was very young, so he was brought up in a mountain shrine, where the priests taught him to sense the spirits that no one else could see.',
+   'The shrine was home to Kohaku, a white kitsune with an amber-tipped tail. In Japanese legend, foxes are the messengers of the Inari shrines. Daichi and Kohaku grew so close that he can now summon the fox to fight beside him.',
+   'With no clan to honour, Daichi fights for his friends instead. He believes a name is something you earn. He is calm and patient, and he builds every answer one careful layer at a time, just as the shrine’s stone steps were laid.',
+   'Then the shrine’s spirits fell out of balance. Daichi’s Spirit Sense led him to the cause: Kuzure, the Mistake Demon, servant of an ancient dragon waking beneath the capital.'],
+  ability:['Spirit Sense','He feels when something is out of balance. An equation with one side changed and not the other feels wrong to him straight away.'],
+  wlabel:'Companion',weapon:['Kohaku · the shrine kitsune','A white fox spirit with an amber-tipped tail. When Daichi calls, Kohaku appears in a swirl of fox fire to attack, or to shield him from Kuzure’s tricks.'],
+  attacks:[['Balance Stone','Kohaku stands on the shrine scales and keeps both sides level. (Defence)','Do the same to both sides of an equation, then substitute the answer back in to check it.'],
+   ['Pillar Pair','Two torii pillars rise and strike together. (Attack)','Expand a pair of brackets by multiplying every term in one bracket by every term in the other.'],
+   ['Curved Ridge','Fox fire races along the arch of a curve. (Attack)','Draw quadratic and other graphs, and read solutions from where the lines cross.']]},
+ hikari:{name:'Hikari',jp:'光',role:'Twin of Light · The Healer',topic:'Ratio, proportion and rates of change',line:'',pair:{name:'Hikari &amp; Kage',jp:'光 · 影',role:'Street twins of Kyoto · Light and Shadow',line:'“Half for us, half for whoever needs it more. That’s a fair split.”'},hair:'#f1df9a',style:'bob',eye:'#e48a1d',outfit:'#fde4ee',acc:'hikari',mood:'kind',
+  bio:['Hikari and Kage were born in Kyoto, in the years when two feuding lords fought over the city. Their parents were lost in that war, and the twins were left with nothing but each other. They grew up on the streets, sleeping under temple eaves and in the alleys behind the markets.',
+   'Hikari is the light. She is gentle and kind, and she has a gift for healing: herbs, bandages, a calm voice. She looks after the other street kids, and she often gives away what little she has. She wears white and soft pink kimonos.',
+   'Kage is the shadow. He is a trickster and a joker who outsmarts people with quick wit and sleight of hand. He steals from the rich, never the poor, to keep his sister fed and clothed. He wears momohiki trousers and a kosode in blacks and browns.',
+   'Now something is stalking Kyoto’s streets at night. Lanterns go out, and the street kids whisper about a shape with glowing eyes. Hikari wants to protect the children; Kage wants to know what it is. Together they set out through the city to find it.',
+   'The street kids don’t know it yet, but the shape in the dark is Kuzure, the Mistake Demon.'],
+  ability:['Hikari · Healing Light','She mends what’s broken and makes sure everyone gets their fair share. In maths terms: she shares, scales and changes amounts so nothing is lost.'],
+  wlabel:'Ability',weapon:['Kage · Sleight of Hand','It takes a trickster to spot a trick. Kage sees through Kuzure’s swaps and switches, like a big unit dressed up as a small one.'],
+  attacks:[['Fair Split','Hikari shares the spoils so nobody is short-changed. (Attack)','Add the parts, find what one part is worth, then multiply.'],
+   ['Light Shift','A glow that grows or shrinks any amount in one move. (Attack)','Use a single multiplier for any percentage change, including reverse percentages and interest.'],
+   ['Light Speed','Hikari races across the rooftops of Kyoto. (Attack)','Solve any ‘per’ problem: speed, density and other rates.'],
+   ['Unit Mirror','Kage spots a unit that’s been swapped. (Defence)','Going from a big unit to a small one, the number gets bigger.'],
+   ['Shadow Stretch','Shadows grow long, but their corners stay sharp. (Defence)','Lengths change by the scale factor, but angles never change.'],
+   ['Light or Shadow?','Kage asks the trick question before Kuzure can. (Defence)','Decide whether a problem is direct or inverse proportion before calculating.']]},
+ kage:{name:'Kage',jp:'影',role:'Twin of Shadow · The Trickster',topic:'Ratio, proportion and rates of change',line:'',hair:'#1f1a17',style:'messy',eye:'#c98a2b',outfit:'#5a3d2b',acc:'kage',mood:'sly'},
+ mei:{name:'Mei',jp:'命',role:'Wandering priestess · The Fate Reader',topic:'Probability',line:'“It isn’t magic. I just watch carefully, and count.”',hair:'#6b3fa0',style:'long',eye:'#e0407a',outfit:'#b89be6',acc:'miko',mood:'calm',
+  bio:['Mei is a priestess from a temple high in the mountains, where the shrine’s keepers watch the weather, the seasons and the stars. She was raised to listen more than she speaks, and to notice what other people miss.',
+   'Villagers call her a mystic. When Mei says rain is coming, or that a game of chance is rigged, they think she has seen the future. She hasn’t. She uses her intellect and sharp eyes: she counts, she compares, and she works out how likely things are. To her, a prediction is just careful thinking.',
+   'She wears the traditional miko shozoku of a shrine maiden, but in shades of purple instead of the usual red and white.',
+   'When a chaos spirit escaped from her home temple, it began spreading bad luck and confusion wherever it went. Mei set out after it. She travels from village to village on the long road down from the mountains to the capital, sharing her wisdom, helping the people she meets, and battling the spirit each time it strikes.',
+   'The chaos spirit is Kuzure, the Mistake Demon. Mei’s temple kept him sealed for centuries, and she feels it is her duty to bring him back.'],
+  ability:['Keen Observation','People think it’s magic, but it’s maths: she reads what has happened, works out what is likely to happen, and is rarely surprised.'],
+  wlabel:'Tool',weapon:['Omikuji box · fortune sticks','A wooden box of fortune sticks from her temple. Mei uses it to show that every outcome has a chance, and that chance follows rules.'],
+  attacks:[['Fate Scale','No fate is less than never or more than certain. (Defence)','Every probability is between 0 and 1. Impossible is 0, certain is 1.'],
+   ['Fate Number','Mei names the odds before the stick is drawn. (Attack)','Probability = favourable outcomes ÷ total outcomes, when outcomes are equally likely.'],
+   ['Full Destiny','Every path is counted, so nothing is missing. (Defence)','All the outcomes add up to 1, so P(not A) = 1 − P(A).'],
+   ['Future Sight','She tells a village how many times it will happen. (Attack)','Expected outcomes = probability × number of trials.'],
+   ['Fate Grid','A grid of every possible outcome. (Defence)','List outcomes in a fixed order, or use a sample space diagram, so none are missed.'],
+   ['Fate Circles','Overlapping rings of purple light. (Attack)','Sort outcomes into sets with a Venn diagram, then read probabilities from it.'],
+   ['Fate Branches','A tree of possible futures. (Attack)','Multiply along the branches, and add between them.'],
+   ['No Return','What’s drawn can’t be drawn again. (Defence)','Without replacement, take one away from the total after each pick.']]},
+ sora:{name:'Sora',jp:'空',role:'Imperial scout · The Investigator',topic:'Statistics',line:'“One clue is a guess. Gather enough of them, and they tell the truth.”',hair:'#1d2733',style:'pony',eye:'#2f8f88',outfit:'#9c5a3c',acc:'scout',
+  bio:['Sora is the youngest daughter of a high-ranking feudal lord. While her older brothers trained with swords, she learned to listen at court: who said what, to whom, and what the numbers in the tax ledgers really meant.',
+   'She is an expert in investigation and deduction. She gathers information from many sources, such as reports, records, rumours and what she sees for herself, and pieces it together until the pattern is clear. Her discoveries helped raise her father’s standing at court, and they caught the attention of the Emperor himself.',
+   'The Emperor chose Sora for his elite guard and gave her a special mission. Word has reached the capital of mysterious events in distant villages, and he wants the truth.',
+   'Sora travels out from the capital to investigate. She wears fine silk kosode and hakama in muted persimmon brown and teal, and she carries the Emperor’s seal, so every door is open to her.',
+   'Every clue Sora gathers points back to the capital itself, where Kuzure, the Mistake Demon, has woken something ancient beneath the Imperial Archive.'],
+  ability:['Deduction','She never trusts a single report. She collects data, organises it, compares it and lets the evidence decide.'],
+  wlabel:'Rank',weapon:['Imperial Guard · the Emperor’s seal','A small jade seal that marks her as one of the Emperor’s elite guard. With it, any village headman must open his records to her.'],
+  attacks:[['Four Scouts','Four scouts report back at once. (Attack)','Mean, median, mode and range.'],
+   ['Scout’s Choice','Sora lines up the evidence before she judges. (Defence)','Order the data first, and spot outliers before choosing an average.'],
+   ['Scout Report','A village’s records, read in a glance. (Attack)','Find averages from a frequency table.'],
+   ['Map Check','No map fools her twice. (Defence)','Check the scale and the labels, and that pie chart angles add up to 360°.'],
+   ['Twin Lens','Two villages, side by side. (Attack)','Compare two sets of data using an average and a measure of spread.'],
+   ['Hidden Link','A clue that looks like proof isn’t always. (Defence)','Correlation shows a link, not proof that one thing causes the other.']]}
+};
+const K='#111';
+/* story characters: drawn with the same face() style, plus extras */
+const KIT=`<svg viewBox="0 0 120 120" role="img" aria-label="Kitsune"><path d="M84 112Q118 96 112 58Q108 40 98 50Q104 76 80 96Z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M104 48Q110 40 112 58" fill="#ffb020" opacity=".8"/>
+<path d="M18 120Q22 96 60 94Q98 96 102 120Z" fill="#c8102e" stroke="#111" stroke-width="2"/><path d="M40 96L60 112L80 96" fill="none" stroke="#fff" stroke-width="5"/>
+<path d="M26 44L22 6L50 30Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M94 44L98 6L70 30Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M28 36L26 16L42 30Z" fill="#ff8fa3"/><path d="M92 36L94 16L78 30Z" fill="#ff8fa3"/>
+<path d="M22 50Q24 26 60 24Q96 26 98 50Q100 72 82 86L60 100L38 86Q20 72 22 50Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+<path d="M36 60Q44 54 54 62Q46 66 36 60Z" fill="#111"/><path d="M84 60Q76 54 66 62Q74 66 84 60Z" fill="#111"/><circle cx="47" cy="60" r="2.2" fill="#ffb020"/><circle cx="73" cy="60" r="2.2" fill="#ffb020"/>
+<path d="M34 54Q42 46 52 52M86 54Q78 46 68 52" stroke="#c8102e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 36L56 44H64Z" fill="#c8102e"/>
+<path d="M55 84Q60 80 65 84Q60 90 55 84Z" fill="#111"/><path d="M60 88V93M53 95Q60 98 67 95" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M28 74L40 78M28 80L40 81M92 74L80 78M92 80L80 81" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="108" r="5" fill="#ffd400" stroke="#111" stroke-width="1.5"/></svg>`;
+const XTRA={
+ eboshi:()=>`<path d="M42 36Q40 8 64 2Q82 6 78 36Z" fill="#141414" stroke="${K}" stroke-width="2"/><path d="M36 38Q60 28 84 38L84 44Q60 34 36 44Z" fill="#141414" stroke="${K}" stroke-width="1.5"/><path d="M50 30Q60 26 72 30" stroke="#444" stroke-width="2" fill="none"/>`,
+ tall:()=>`<path d="M44 36L46 4L76 4L76 36Z" fill="#141414" stroke="${K}" stroke-width="2"/><path d="M36 38Q60 28 84 38L84 44Q60 34 36 44Z" fill="#141414" stroke="${K}" stroke-width="1.5"/><path d="M70 6Q84 14 96 4" stroke="#141414" stroke-width="3" fill="none"/>`,
+ beard:c=>`<path d="M36 82Q40 116 60 118Q80 116 84 82Q74 96 60 96Q46 96 36 82Z" fill="${c.beard||'#e9e9e9'}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M50 104L56 112M70 104L64 112" stroke="#bdbdbd" stroke-width="1.5"/>`,
+ tache:c=>`<path d="M46 86Q53 80 60 85Q67 80 74 86Q68 91 60 88Q52 91 46 86Z" fill="${c.beard||'#e9e9e9'}" stroke="${K}" stroke-width="1.5"/>`,
+ brows:c=>`<path d="M36 55Q45 50 55 56M84 55Q75 50 65 56" stroke="${c.beard||'#e9e9e9'}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ kasa:()=>`<path d="M4 52L60 12L116 52Q60 44 4 52Z" fill="#d8b46a" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M60 12L30 50M60 12L48 47M60 12L72 47M60 12L90 50" stroke="#a9853f" stroke-width="1.5"/><path d="M32 52Q34 80 40 92M88 52Q86 80 80 92" stroke="#7a4a2a" stroke-width="1.5" fill="none"/>`,
+ jingasa:c=>`<path d="M12 50L60 22L108 50Q60 42 12 50Z" fill="${c.hat||'#2a2a2a'}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="32" r="4.5" fill="#ffd400" stroke="${K}" stroke-width="1.2"/>`,
+ scarf:c=>`<path d="M27 52Q60 26 93 52L93 44Q60 18 27 44Z" fill="${c.hat||'#2f6fe0'}" stroke="${K}" stroke-width="1.8"/><path d="M92 46L106 40L102 52Z" fill="${c.hat||'#2f6fe0'}" stroke="${K}" stroke-width="1.5"/><g fill="#fff">${[38,50,62,74,84].map(x=>`<circle cx="${x}" cy="${40-(x>60?84-x:x-36)*.2}" r="1.6"/>`).join('')}</g>`,
+ stars:()=>`<g fill="#ffd400" stroke="${K}" stroke-width=".8">${[[28,112],[44,106],[78,108],[94,113],[60,116]].map(([x,y])=>`<path d="M${x} ${y-5}L${x+1.6} ${y-1.6}L${x+5} ${y}L${x+1.6} ${y+1.6}L${x} ${y+5}L${x-1.6} ${y+1.6}L${x-5} ${y}L${x-1.6} ${y-1.6}Z"/>`).join('')}</g>`,
+ spear:()=>`<path d="M108 120V14" stroke="#7a4a2a" stroke-width="4"/><path d="M108 0L102 16H114Z" fill="#d8dde3" stroke="${K}" stroke-width="1.5"/><path d="M102 20H114" stroke="#c8102e" stroke-width="4"/>`,
+ coin:()=>`<g transform="translate(88 110)"><circle r="8" fill="#ffd400" stroke="${K}" stroke-width="1.5"/><rect x="-2.5" y="-2.5" width="5" height="5" fill="#a9853f" stroke="${K}" stroke-width="1"/></g>`,
+ brush:()=>`<path d="M96 120L112 82" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><path d="M112 82L116 72L108 78Z" fill="#111"/>`,
+ scroll:()=>`<g transform="translate(88 104) rotate(-20)"><rect x="-10" y="-6" width="20" height="12" fill="#f4e6c8" stroke="${K}" stroke-width="1.5"/><rect x="-12" y="-8" width="4" height="16" rx="2" fill="#7a4a2a"/><rect x="8" y="-8" width="4" height="16" rx="2" fill="#7a4a2a"/></g>`,
+ mon:c=>`<g transform="translate(36 110)"><circle r="7" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M0 -4L3.5 2H-3.5Z" fill="${c.outfit}"/></g><g transform="translate(84 110)"><circle r="7" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M0 -4L3.5 2H-3.5Z" fill="${c.outfit}"/></g>`,
+ armour:()=>`<path d="M10 120L16 102L40 98L44 120Z" fill="#3a3a48" stroke="${K}" stroke-width="2"/><path d="M110 120L104 102L80 98L76 120Z" fill="#3a3a48" stroke="${K}" stroke-width="2"/><path d="M14 108L42 105M12 114L43 112M106 108L78 105M108 114L77 112" stroke="#c8102e" stroke-width="2"/>`,
+ apron:()=>`<path d="M42 102H78L82 120H38Z" fill="#f4f4f4" stroke="${K}" stroke-width="1.5"/>`,
+ halo:()=>`<circle cx="60" cy="56" r="54" fill="none" stroke="#ffd400" stroke-width="4" opacity=".8"/><g stroke="#ffd400" stroke-width="3" stroke-linecap="round" opacity=".8">${[0,30,60,90,120,150,180].map(a=>{const r=a*Math.PI/180;return `<path d="M${60-Math.cos(r)*58} ${56-Math.sin(r)*58}L${60-Math.cos(r)*64} ${56-Math.sin(r)*64}"/>`}).join('')}</g>`,
+ pack:()=>`<path d="M90 100L104 96L108 120H92Z" fill="#7a4a2a" stroke="${K}" stroke-width="1.5"/><path d="M92 104H106" stroke="#d8b46a" stroke-width="2"/>`,
+ leaves:()=>`<g stroke="${K}" stroke-width="1.2">${[[34,30,-30],[48,22,-10],[72,22,10],[86,30,30],[26,112,-40],[94,112,40]].map(([x,y,r])=>`<path d="M0 -8Q7 0 0 8Q-7 0 0 -8Z" transform="translate(${x} ${y}) rotate(${r})" fill="#4caf50"/>`).join('')}</g><circle cx="60" cy="24" r="4" fill="#ff8fa3" stroke="${K}" stroke-width="1"/>`,
+ hood:()=>`<path d="M14 120Q10 40 60 18Q110 40 106 120L92 120Q96 56 60 40Q24 56 28 120Z" fill="#3b1f5c" stroke="${K}" stroke-width="2"/>`,
+ hakama:()=>`<path d="M30 104H90L96 120H24Z" fill="#c8102e" stroke="${K}" stroke-width="1.5"/>`,
+ beads:()=>`<g fill="#7a4a2a" stroke="${K}" stroke-width=".8">${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${40+i*5}" cy="${104+Math.abs(4-i)*-1.2+5}" r="2.6"/>`).join('')}</g>`,
+ kesa:()=>`<path d="M30 120L70 96L96 120Z" fill="#8a1f1f" opacity=".85"/>`,
+ tear:()=>`<path d="M41 76Q38 82 41 86Q44 82 41 76Z" fill="#5fb7ff" stroke="#2a6fb0" stroke-width="1"/>`,
+ abacus:()=>`<g transform="translate(86 104)"><rect x="-12" y="-9" width="24" height="18" rx="2" fill="#a9853f" stroke="${K}" stroke-width="1.5"/><path d="M-10 -3H10M-10 3H10" stroke="${K}" stroke-width="1"/>${[-7,-2,3,8].map(x=>`<circle cx="${x}" cy="-3" r="2" fill="#c8102e"/><circle cx="${x-2}" cy="3" r="2" fill="#2f4f6f"/>`).join('')}</g>`,
+ hammer:()=>`<path d="M100 120L110 86" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><rect x="100" y="78" width="20" height="9" rx="2" transform="rotate(18 110 82)" fill="#8a8f98" stroke="${K}" stroke-width="1.5"/>`,
+ wrinkles:()=>`<path d="M36 79Q40 82 44 80M84 79Q80 82 76 80M52 48Q60 46 68 48" stroke="#c9967a" stroke-width="1.5" fill="none"/>`,
+};
+Object.assign(CAST,{
+ n_advisor:{name:'Advisor',hair:'#9aa0a6',style:'plain',eye:'#5a3d2b',outfit:'#2f4f6f',mood:'calm',beard:'#d6d6d6',x:['wrinkles','tache','beard','eboshi','scroll']},
+ n_stall:{name:'Stall holder',hair:'#3a2a1a',style:'bob',eye:'#7a4a2a',outfit:'#c8102e',mood:'kind',hat:'#2f6fe0',x:['apron','scarf']},
+ n_guardian:{name:'Guardian',hair:'#141414',style:'plain',eye:'#3a2a1a',outfit:'#c8102e',acc:'band',accCol:'#fff',x:['spear']},
+ n_villager:{name:'Villager',hair:'#2a1d14',style:'plain',eye:'#5a3d2b',outfit:'#8a6a3a',x:['kasa']},
+ n_elder:{name:'Village elder',hair:'#e6e6e6',style:'none',eye:'#5a3d2b',outfit:'#5a6b7a',mood:'kind',beard:'#f2f2f2',x:['wrinkles','brows','beard']},
+ n_messenger:{name:'Messenger',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#e08a00',acc:'band',accCol:'#e4002b',x:['scroll']},
+ n_astronomer:{name:'Astronomer',hair:'#cfcfcf',style:'plain',eye:'#2f6fe0',outfit:'#26265a',acc:'glasses',mood:'calm',beard:'#cfcfcf',x:['wrinkles','tache','stars']},
+ n_merchant:{name:'Merchant',hair:'#1b1b1b',style:'plain',eye:'#3a2a1a',outfit:'#2e8b3e',mood:'kind',beard:'#1b1b1b',hat:'#2e8b3e',x:['tache','scarf','coin']},
+ n_accountant:{name:'Accountant',hair:'#2a2a2a',style:'plain',eye:'#3a2a1a',outfit:'#6b4a2a',acc:'glasses',mood:'calm',x:['eboshi','brush']},
+ n_rider:{name:'Rider',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#7a1f1f',hat:'#7a1f1f',x:['jingasa']},
+ n_guard:{name:'Tower guard',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#3a3a48',hat:'#2a2a2a',x:['armour','jingasa','spear']},
+ n_lord:{name:'Lord',hair:'#1b1b2b',style:'plain',eye:'#3a2a1a',outfit:'#5b2a8c',mood:'calm',beard:'#1b1b2b',x:['tache','mon','tall']},
+ n_kitsune:{name:'Kitsune',svg:KIT},
+ n_kohaku:{name:'Kohaku',svg:KIT.replace(/#c8102e/g,'#ff8a1f').replace('aria-label="Kitsune"','aria-label="Kohaku"').replace('fill="#ffb020" opacity=".8"','fill="#ff8a1f" opacity="1"')},
+ n_god:{name:'Shrine god',hair:'#f4f4f4',style:'long',eye:'#ffd400',outfit:'#f4f4f4',mood:'calm',beard:'#ffffff',x:['halo','wrinkles','tache','beard']},
+ n_fortguard:{name:'Fort guard',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#2f4f6f',hat:'#7a4a2a',x:['armour','jingasa','spear']},
+ n_traveller:{name:'Traveller',hair:'#5a3d2b',style:'pony',eye:'#2e8b3e',outfit:'#5a6b7a',mood:'kind',x:['kasa','pack']},
+ n_trader:{name:'Trader',hair:'#3a2a1a',style:'bob',eye:'#7a4a2a',outfit:'#e08a00',mood:'kind',hat:'#c8102e',x:['apron','scarf']},
+ n_foreign:{name:'Foreign merchant',hair:'#c9a227',style:'messy',eye:'#7a5cff',outfit:'#3b1f5c',mood:'calm',beard:'#c9a227',x:['tache','coin','hood']},
+ n_keeper:{name:'Shrine keeper',hair:'#9aa0a6',style:'plain',eye:'#7a5cff',outfit:'#f4f4f4',mood:'kind',x:['eboshi','wrinkles','hakama']},
+ n_monk:{name:'Monk',hair:'#e6e6e6',style:'none',eye:'#5a3d2b',outfit:'#e08a00',mood:'calm',x:['wrinkles','beads','kesa']},
+ n_mother:{name:'Mother',hair:'#1b1b1b',style:'long',eye:'#5a3d2b',outfit:'#6b7fa8',mood:'calm',x:['tear']},
+ n_lender:{name:'Moneylender',hair:'#141414',style:'plain',eye:'#7a5cff',outfit:'#1f4d3a',mood:'kind',beard:'#141414',x:['tache','coin','abacus']},
+ n_customer:{name:'Customer',hair:'#5a3d2b',style:'pony',eye:'#2e8b3e',outfit:'#c8102e',mood:'calm',x:['tear']},
+ n_builder:{name:'Builder',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#5a6b7a',acc:'band',accCol:'#fff',x:['hammer']},
+ n_agent:{name:'Shinobi agent',hair:'#141414',style:'pony',eye:'#c8102e',outfit:'#26262e',x:['hood','scarf']},
+ n_soldier:{name:'Soldier',hair:'#141414',style:'plain',eye:'#2a1d14',outfit:'#7a1f1f',hat:'#3a3a48',x:['armour','jingasa','brows']},
+ n_owner:{name:'Teahouse owner',hair:'#1b1b1b',style:'bob',eye:'#5a3d2b',outfit:'#2e8b3e',mood:'kind',x:['apron','brows']},
+ n_admin:{name:'Chief administrator',hair:'#6b6b6b',style:'plain',eye:'#3a2a1a',outfit:'#26265a',acc:'glasses',mood:'calm',x:['eboshi','brush','mon','wrinkles']},
+ n_attend:{name:'Attendant',hair:'#1b1b1b',style:'bob',eye:'#5a3d2b',outfit:'#4fa3c7',mood:'kind',x:['apron']},
+ n_gateg:{name:'Gate guardian',hair:'#cfd6ff',style:'long',eye:'#ffd400',outfit:'#26265a',mood:'calm',beard:'#e6eaff',x:['halo','wrinkles','spear']},
+ n_steward:{name:'Steward',hair:'#3a3a3a',style:'plain',eye:'#3a2a1a',outfit:'#6b4a2a',mood:'calm',x:['eboshi','scroll','tache']},
+ n_maiden:{name:'Shrine maiden',hair:'#141414',style:'long',eye:'#c8102e',outfit:'#f4f4f4',mood:'kind',acc:'band',accCol:'#c8102e',x:['hakama']},
+ n_lkeep:{name:'Lighthouse keeper',hair:'#cfcfcf',style:'messy',eye:'#2f6fe0',outfit:'#1f3a5a',mood:'kind',beard:'#e6e6e6',x:['wrinkles','beard','scarf']},
+ n_novice:{name:'Novice',hair:'#e6c9a8',style:'none',eye:'#5a3d2b',outfit:'#e08a00',mood:'kind',x:['beads']},
+ n_pilgrim:{name:'Pilgrim',hair:'#3a2a1a',style:'pony',eye:'#5a3d2b',outfit:'#f4f4f4',x:['kasa','pack','tear']},
+ n_seer:{name:'Weather-seer',hair:'#9aa0a6',style:'long',eye:'#7a5cff',outfit:'#5b6fa8',mood:'calm',x:['wrinkles','stars','hood']},
+ n_gambler:{name:'Gambler',hair:'#1b1b1b',style:'messy',eye:'#2e8b3e',outfit:'#8a3a3a',x:['coin','brows','tear']},
+ n_farmer:{name:'Farmer',hair:'#2a1d14',style:'plain',eye:'#5a3d2b',outfit:'#7a8a3a',acc:'band',accCol:'#fff',x:['kasa','leaves']},
+ n_child:{name:'Child',hair:'#1b1b1b',style:'bob',eye:'#5a3d2b',outfit:'#ff8a1f',mood:'kind',x:['tear']},
+ n_emperor:{name:'Emperor',hair:'#141414',style:'plain',eye:'#3a2a1a',outfit:'#c9a227',mood:'calm',beard:'#141414',x:['tall','tache','mon']},
+ n_headman:{name:'Headman',hair:'#5a5a5a',style:'plain',eye:'#3a2a1a',outfit:'#8a6a3a',mood:'kind',beard:'#5a5a5a',x:['tache','wrinkles','coin']},
+ n_clerk:{name:'Clerk',hair:'#2a2a2a',style:'plain',eye:'#3a2a1a',outfit:'#5a6b7a',acc:'glasses',x:['brush']},
+ n_hmaster:{name:'Harbour master',hair:'#3a2a1a',style:'plain',eye:'#2f6fe0',outfit:'#1f3a5a',hat:'#1f3a5a',beard:'#3a2a1a',x:['kasa','tache','scroll']},
+ n_garden:{name:'Garden spirit',hair:'#2e8b3e',style:'long',eye:'#7fd17f',outfit:'#bfe6b0',mood:'calm',x:['leaves']},
+});
+const NPCK={'Advisor':'n_advisor','Stall holder':'n_stall','Guardian':'n_guardian','Villager':'n_villager','Village elder':'n_elder','Messenger':'n_messenger','Astronomer':'n_astronomer','Merchant':'n_merchant','Accountant':'n_accountant','Rider':'n_rider','Tower guard':'n_guard','Lord':'n_lord','Kitsune':'n_kitsune','Kohaku':'n_kohaku','Shrine god':'n_god','Fort guard':'n_fortguard','Traveller':'n_traveller','Garden spirit':'n_garden','Trader':'n_trader','Foreign merchant':'n_foreign','Shrine keeper':'n_keeper','Monk':'n_monk','Mother':'n_mother','Moneylender':'n_lender','Customer':'n_customer','Builder':'n_builder','Shinobi agent':'n_agent','Soldier':'n_soldier','Teahouse owner':'n_owner','Chief administrator':'n_admin','Attendant':'n_attend','Gate guardian':'n_gateg','Steward':'n_steward','Shrine maiden':'n_maiden','Lighthouse keeper':'n_lkeep','Novice':'n_novice','Pilgrim':'n_pilgrim','Weather-seer':'n_seer','Gambler':'n_gambler','Farmer':'n_farmer','Child':'n_child','Emperor':'n_emperor','Headman':'n_headman','Clerk':'n_clerk','Harbour master':'n_hmaster'};
+function face(k){
+ if(k==='kuzure')return villain();
+ const c=CAST[k];if(c.svg)return c.svg;if(c.pup)return puppet(c,'head');if(c.img)return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}"><image href="${c.img}" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;let s='';
+ if(c.style==='long')s+=`<path d="M24 64Q22 18 60 18Q98 18 96 64L102 112L80 106L82 76L38 76L40 106L18 112Z" fill="${c.hair}" stroke="${K}" stroke-width="2"/>`;
+ if(c.style==='messy')s+=`<path d="M24 62Q20 26 60 20Q100 26 96 62L101 90L90 82L92 100L80 86L82 66H38L40 86L28 100L30 82L19 90Z" fill="${c.hair}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M88 30Q120 34 116 84L108 74L110 100L100 84L98 104L92 78Q100 52 86 40Z" fill="${c.hair}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M86 36L94 42" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round"/>`;
+ if(c.style==='pony')s+=`<path d="M82 34Q122 40 112 104Q106 78 88 62Z" fill="${c.hair}" stroke="${K}" stroke-width="2"/>`;
+ if(c.style==='bob')s+=`<path d="M24 66Q20 18 60 18Q100 18 96 66L97 94L78 94L80 72L40 72L42 94L23 94Z" fill="${c.hair}" stroke="${K}" stroke-width="2"/>`;
+ if(c.acc==='samurai')s+=`<path d="M18 116L102 24" stroke="#26324a" stroke-width="9" stroke-linecap="round"/><path d="M18 116L102 24" stroke="#ffffff" stroke-width="1.5"/><path d="M98 17L110 28" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><path d="M104 22L117 7" stroke="#f4f4f4" stroke-width="6" stroke-linecap="round"/><path d="M107 19l-3-3M110 15l-3-3M113 11l-3-3" stroke="#1f4fbf" stroke-width="1.6"/>`;
+ if(c.acc==='ninja')s+=`<path d="M100 116L18 40" stroke="#2a2a2a" stroke-width="9" stroke-linecap="round"/><path d="M100 116L18 40" stroke="#c8102e" stroke-width="1.5"/><path d="M11 43L21 33" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/><path d="M15 37L2 25" stroke="#b3001e" stroke-width="6" stroke-linecap="round"/><path d="M11 33l3-4M7 30l3-4" stroke="${K}" stroke-width="1.3"/>`;
+ s+=`<path d="M16 120Q20 99 60 99Q100 99 104 120Z" fill="${c.outfit}" stroke="${K}" stroke-width="2"/>`;
+ if(c.acc==='kimono')s+=`<path d="M16 120Q20 99 60 99Q100 99 104 120Z" fill="#ff8a1f" stroke="${K}" stroke-width="2"/><g fill="none" stroke="#fff" stroke-width="1.8">${[[24,118],[36,113],[84,113],[96,118],[30,120],[90,120]].map(([x,y])=>`<path d="M${x-6} ${y}a6 6 0 0 1 12 0M${x-3} ${y}a3 3 0 0 1 6 0"/>`).join('')}</g><path d="M42 99L62 120M78 99L58 120" stroke="#fff" stroke-width="7"/><path d="M42 99L62 120M78 99L58 120" stroke="${K}" stroke-width="1.2" fill="none"/><path d="M47 99L62 114L73 99" fill="#fff" stroke="${K}" stroke-width="1.2"/>`;
+ if(c.acc==='samurai')s+=`<path d="M10 120L16 102L40 98L44 120Z" fill="#2f6fe0" stroke="${K}" stroke-width="2"/><path d="M110 120L104 102L80 98L76 120Z" fill="#2f6fe0" stroke="${K}" stroke-width="2"/><path d="M14 108L42 105M12 114L43 112M106 108L78 105M108 114L77 112" stroke="#fff" stroke-width="2"/><path d="M44 101L60 116L76 101" fill="none" stroke="#fff" stroke-width="4"/><path d="M48 120V110M60 120V116M72 120V110" stroke="#fff" stroke-width="2"/>`;
+ if(c.acc==='scout')s+=`<path d="M40 100L60 120L80 100" fill="none" stroke="#2f7f7a" stroke-width="8"/><path d="M40 100L60 120L80 100" fill="none" stroke="#e9e2d0" stroke-width="2"/><g transform="translate(84 110)">${[0,45,90,135].map(a=>`<ellipse rx="1.6" ry="5" transform="rotate(${a})" fill="#d9a92b"/>`).join('')}<circle r="2" fill="#f4d36b" stroke="${K}" stroke-width=".8"/></g>`;
+ if(c.acc==='miko')s+=`<path d="M40 100L60 120L80 100" fill="none" stroke="#fff" stroke-width="8"/><path d="M40 100L60 120L80 100" fill="none" stroke="#5b2a8c" stroke-width="3"/><path d="M18 114Q22 104 34 102M102 114Q98 104 86 102" stroke="#8a63c9" stroke-width="2" fill="none"/>`;
+ if(c.acc==='hikari')s+=`<path d="M40 100L60 120L80 100" fill="none" stroke="#fff" stroke-width="7"/><path d="M40 100L60 120L80 100" fill="none" stroke="#f39bb8" stroke-width="2.5"/><path d="M22 116Q60 108 98 116" fill="none" stroke="#f39bb8" stroke-width="3"/>`;
+ if(c.acc==='kage')s+=`<path d="M40 100L60 120L80 100" fill="none" stroke="#1a1a1a" stroke-width="7"/><path d="M24 112L30 120M90 112L96 120" stroke="#3b2618" stroke-width="2"/><g transform="translate(92 104)"><circle r="7" fill="#d9a92b" stroke="${K}" stroke-width="1.5"/><rect x="-2.2" y="-2.2" width="4.4" height="4.4" fill="#5a3d2b" stroke="${K}" stroke-width="1"/></g>`;
+ if(c.acc==='ninja')s+=`<path d="M30 120L44 105L58 120M62 120L76 105L90 120" stroke="#c8102e" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M40 101L60 112L80 101" stroke="#c8102e" stroke-width="3" fill="none"/>`;
+ s+=`<rect x="52" y="90" width="16" height="12" fill="#ffe0c7"/>`;
+ s+=`<path d="M30 58Q30 92 60 102Q90 92 90 58Q90 28 60 28Q30 28 30 58Z" fill="#ffe0c7" stroke="${K}" stroke-width="2"/>`;
+ for(const x of [47,73])s+=`<ellipse cx="${x}" cy="70" rx="7.5" ry="9" fill="#fff" stroke="${K}" stroke-width="1.5"/><ellipse cx="${x}" cy="72" rx="5.5" ry="7" fill="${c.eye}"/><ellipse cx="${x}" cy="73" rx="2.6" ry="3.6" fill="${K}"/><circle cx="${x-2}" cy="68" r="2" fill="#fff"/><path d="M${x-9} 63Q${x} 57 ${x+9} 63" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ s+=c.mood==='kind'||c.mood==='calm'?`<path d="M38 57Q46 52 54 55M82 57Q74 52 66 55" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`:c.mood==='sly'?`<path d="M37 56L54 59M84 50Q75 50 66 56" stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M37 55L54 59M83 55L66 59" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
+ s+=c.mood==='kind'?`<path d="M52 87Q60 94 68 87" stroke="${K}" stroke-width="2" fill="#fff" stroke-linecap="round"/>`:c.mood==='sly'?`<path d="M52 89Q61 92 69 84" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<path d="M54 88Q60 92 66 88" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="40" cy="82" rx="5" ry="2.5" fill="#ff7a8a" opacity=".45"/><ellipse cx="80" cy="82" rx="5" ry="2.5" fill="#ff7a8a" opacity=".45"/>`;
+ if(c.acc==='ninja')s+=`<path d="M31 76Q46 82 60 80Q74 82 89 76Q88 94 60 102Q32 94 31 76Z" fill="#1c1c1c" stroke="${K}" stroke-width="1.5"/><path d="M52 93L60 87L68 93" stroke="#c8102e" stroke-width="2" fill="none"/>`;
+ if(c.style==='messy')s+=`<path d="M26 64L21 47L30 41L27 27L40 31L44 18L54 27L60 13L67 26L78 18L80 32L93 28L90 42L99 48L94 64Q86 50 74 48L68 57L60 46L52 57L46 48Q34 50 26 64Z" fill="${c.hair}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`;
+ else if(c.style!=='none')s+=c.style==='spiky'
+  ?`<path d="M28 66L15 44L31 47L27 20L45 35L53 8L66 31L80 11L84 37L105 31L94 53L93 66Q86 48 71 49L63 39L54 51Q38 47 28 66Z" fill="${c.hair}" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`
+  :`<path d="M28 66Q24 22 60 22Q96 22 92 66Q86 49 74 47L66 56L58 45L48 54Q36 50 28 66Z" fill="${c.hair}" stroke="${K}" stroke-width="2"/>`;
+ if(c.acc==='scout')s+=`<path d="M86 36L96 30L98 40Z" fill="#2f7f7a" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/><path d="M97 34L106 44M97 36L103 50" stroke="#2f7f7a" stroke-width="2.5" stroke-linecap="round"/>`;
+ if(c.acc==='miko')s+=`<path d="M20 98L28 94L30 104L22 108Z" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M92 94L100 98L98 108L90 104Z" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M21 98L29 94M91 94L99 98" stroke="#7b47b8" stroke-width="2"/><g transform="rotate(15 88 36)"><rect x="80" y="28" width="15" height="15" rx="3" fill="#fff" stroke="${K}" stroke-width="1.5"/><circle cx="84" cy="32" r="1.5"/><circle cx="87.5" cy="35.5" r="1.5"/><circle cx="91" cy="39" r="1.5"/></g>`;
+ if(c.acc==='hikari')s+=`<g transform="translate(86 34)">${[0,72,144,216,288].map(a=>`<ellipse rx="3.6" ry="6" transform="rotate(${a}) translate(0 -5)" fill="#ffc2d6" stroke="${K}" stroke-width="1"/>`).join('')}<circle r="2.4" fill="#f39bb8"/></g>`;
+ if(c.acc==='band')s+=`<path d="M29 47Q60 38 91 47L91 54Q60 45 29 54Z" fill="${c.accCol}" stroke="${K}" stroke-width="1.5"/>`;
+ if(c.acc==='ninja')s+=`<path d="M29 47Q60 38 91 47L91 54Q60 45 29 54Z" fill="#c8102e" stroke="${K}" stroke-width="1.5"/><rect x="51" y="40" width="18" height="10" rx="2" fill="#1c1c1c" stroke="${K}"/><path d="M55 48L64 42M55 48H66" stroke="#c8102e" stroke-width="1.8" fill="none"/><path d="M91 48L104 44M91 52L102 56" stroke="#c8102e" stroke-width="3" stroke-linecap="round"/>`;
+ if(c.acc==='samurai')s+=`<g transform="translate(0 -6)"><path d="M30 60L40 48L48 58L56 47L64 58L72 47L80 58L90 60L90 52L30 52Z" fill="#1b1b2b" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M20 54Q20 18 60 16Q100 18 100 54Z" fill="#2f6fe0" stroke="${K}" stroke-width="2"/><path d="M34 26Q60 18 86 26M27 38Q60 28 93 38" stroke="#fff" stroke-width="2.5" fill="none"/>
+  <path d="M14 52H106L102 59H18Z" fill="#f4f4f4" stroke="${K}" stroke-width="2"/>
+  <path d="M18 58L12 84L28 80L30 60Z" fill="#2f6fe0" stroke="${K}" stroke-width="2"/><path d="M102 58L108 84L92 80L90 60Z" fill="#2f6fe0" stroke="${K}" stroke-width="2"/>
+  <path d="M15 70L29 68M95 68L105 70" stroke="#fff" stroke-width="2"/>
+  <path d="M60 7L74 42H46Z" fill="#ffd400" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M60 19L66 36H54Z" fill="#2f6fe0"/></g>`;
+ if(c.acc==='tri')s+=`<path d="M51 116L60 103L69 116Z" fill="#ffd400" stroke="${K}" stroke-width="1.5"/>`;
+ if(c.acc==='die')s+=`<g transform="rotate(15 86 36)"><rect x="78" y="28" width="16" height="16" rx="3" fill="#fff" stroke="${K}" stroke-width="1.5"/><circle cx="82" cy="32" r="1.6"/><circle cx="86" cy="36" r="1.6"/><circle cx="90" cy="40" r="1.6"/></g>`;
+ if(c.acc==='glasses')s+=`<g fill="none" stroke="${K}" stroke-width="2"><rect x="37" y="61" width="20" height="18" rx="4"/><rect x="63" y="61" width="20" height="18" rx="4"/><path d="M57 68H63"/></g>`;
+ if(c.x)s+=c.x.map(n=>XTRA[n](c)).join('');
+ return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}">${s}</svg>`;
+}
+let ppN=0;
+function puppet(c,mode){
+ const P=c.pup,id='pp'+(++ppN),d=(Math.random()*5).toFixed(2),im=(f,cls)=>`<image${cls?` class="${cls}" style="animation-delay:-${d}s"`:''} href="${f}" width="800" height="800"/>`;
+ let L=P.kind==='daichi'?im('daichi-tail.png','pp-tail')+im('daichi-earL.png','pp-earL')+im('daichi-earR.png','pp-earR')+im('daichi-base.png'):im('akano-art.png');
+ if(P.glow)L+=`<defs><radialGradient id="${id}g"><stop offset="0" stop-color="#ffb020" stop-opacity=".95"/><stop offset=".45" stop-color="#ff6a00" stop-opacity=".5"/><stop offset="1" stop-color="#ff3a00" stop-opacity="0"/></radialGradient></defs><circle class="pp-glow" style="animation-delay:-${d}s" cx="${P.glow[0]}" cy="${P.glow[1]}" r="12" fill="url(#${id}g)"/>`;
+ L+=`<g class="pp-blink" style="animation-delay:-${d}s">${P.eyes.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#fff4ec"/><path d="M${x} ${y+h*.45}q${w/2} ${h*.4} ${w} 0" stroke="#2a1a14" stroke-width="1.7" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+ const g=`<g class="pp-breath" style="animation-delay:-${d}s">${L}</g>`;
+ if(mode==='full'){const [x,y,w,h]=P.box;return `<svg class="fullsvg" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${c.name}, full-length artwork">${g}</svg>`}
+ const [x0,y0,S]=P.head;return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}"><g transform="scale(${(120/S).toFixed(5)}) translate(${-x0} ${-y0})">${g}</g></svg>`;
+}
+function villain(cls=''){
+ return `<svg class="${cls}" viewBox="0 0 120 120" role="img" aria-label="Kuzure"><path d="M12 120Q12 30 60 12Q108 30 108 120Z" fill="#3a1650" stroke="${K}" stroke-width="2"/><path d="M32 70Q32 36 60 32Q88 36 88 70Q88 100 60 104Q32 100 32 70Z" fill="#0b0b10"/><path d="M37 60L56 70L40 75Z" fill="#ff2a2a"/><path d="M83 60L64 70L80 75Z" fill="#ff2a2a"/><path d="M42 86L48 93L54 86L60 93L66 86L72 93L78 86Q60 101 42 86Z" fill="#fff"/><path d="M60 12L55 25L64 30L57 42" stroke="#ff2a2a" fill="none" stroke-width="2.5"/></svg>`;
+}
+
+/* cover */
+{let l='';for(let i=0;i<64;i++){const a=i/64*Math.PI*2,w=(i%3?.012:.03);l+=`<path d="M500 330L${500+Math.cos(a-w)*1200} ${330+Math.sin(a-w)*1200}L${500+Math.cos(a+w)*1200} ${330+Math.sin(a+w)*1200}Z" fill="#fff" opacity="${i%2?.55:.3}"/>`}
+ document.getElementById('lines').innerHTML=l;}
+document.getElementById('lineup').innerHTML=['mei','akane','riku','daichi','sora'].map((k,i)=>face(k).replace('<svg',`<svg class="${i===2?'big':''}"`)).join('');
+
+/* cast */
+const castCards=[['riku'],['akane'],['daichi'],['hikari','kage'],['mei'],['sora']];
+document.getElementById('castGrid').innerHTML=castCards.map(ks=>{
+ const c0=CAST[ks[0]],c=c0.pair?{...c0,...c0.pair}:c0,two=ks.length>1;
+ if(c.bio)return `<article class="card box full"><div class="pics ${two?'two':''}">${two?ks.map(face).join(''):c.pup?puppet(c,'full'):c.full?`<img class="fullimg" src="${c.full}" alt="${c.name}, full-length artwork">`:face(ks[0])}</div><div>
+ <span class="role">${c.role}</span><h3>${c.name} <span class="jpn">${c.jp}</span></h3><span class="tag">${c.topic}</span>
+ <p class="quote">${c.line}</p>${c.bio.map(t=>`<p>${t}</p>`).join('')}${c.credit?`<p class="credit">${c.credit}</p>`:''}
+ <div class="kit"><div><b>Ability</b><span class="dg">${c.ability[0]}</span><p>${c.ability[1]}</p></div><div><b>${c.wlabel||'Weapon'}</b><span class="dg">${c.weapon[0]}</span><p>${c.weapon[1]}</p></div></div>
+ <div class="atk"><b>Attacks</b>${c.attacks.map(a=>`<div><span class="dg">${a[0]}</span><p>${a[1]}</p><p class="mth">${a[2]}</p></div>`).join('')}</div></div></article>`;
+ return `<div class="card box"><div class="pics ${two?'two':''}">${ks.map(face).join('')}</div><div>
+ <span class="role">${two?'The Twins':c.role}</span><h3>${two?'Hikari &amp; Kage':c.name} <span style="font-family:'M PLUS Rounded 1c';font-weight:700;font-size:15px">${two?'光 · 影':c.jp}</span></h3>
+ <span class="tag">${c.topic}</span><p>${two?'“One of us takes the light share, one takes the shadow share. Always fair.”':c.line}</p></div></div>`}).join('');
+
+/* figures */
+const ZFC=(shape,lab,pts)=>`<svg viewBox="0 0 150 120"><g stroke="currentColor" stroke-width="2.5" fill="none"><path d="M8 30H142M8 90H142"/><path d="M40 110L100 10"/></g><path d="M134 26L142 30L134 34M134 86L142 90L134 94" stroke="currentColor" stroke-width="2" fill="none"/><path d="${shape}" stroke="#e4002b" stroke-width="6" fill="none" stroke-linejoin="round" opacity=".85"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#ffd400" stroke="#111" stroke-width="1.5"/><text x="${p[0]}" y="${p[1]+4.5}" font-size="13" font-weight="800" text-anchor="middle" fill="#111">${lab}</text>`).join('')}</svg>`;
+const FIG={
+ zfc:`<div class="figrow">
+  <div class="fig box">${ZFC('M20 30L88 30L52 90L130 90','a',[[72,40],[68,80]])}<b>Z-Fang: alternate angles are equal</b></div>
+  <div class="fig box">${ZFC('M40 110L100 10M88 30L130 30M52 90L130 90','a',[[104,20],[68,80]])}<b>F-Fang: corresponding angles are equal</b></div>
+  <div class="fig box">${ZFC('M130 30L88 30L52 90L130 90','?',[[98,42],[66,78]])}<b>C-Fang: co-interior angles add to 180°</b></div></div>`,
+ tri:`<div class="figrow"><div class="fig box"><svg viewBox="0 0 220 160"><path d="M30 130H190V20Z" fill="rgba(255,212,0,.35)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M174 130V114H190" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 130L190 20" stroke="#e4002b" stroke-width="5"/><text x="110" y="152" font-size="16" font-weight="800" text-anchor="middle" fill="currentColor">a</text><text x="204" y="80" font-size="16" font-weight="800" fill="currentColor">b</text><text x="92" y="64" font-size="18" font-weight="800" fill="#e4002b">c</text></svg><b>c is the hypotenuse, opposite the right angle</b></div>
+  <div class="fig box" style="display:grid;place-items:center"><div class="dg" style="font-size:clamp(28px,4vw,40px)">c² = a² + b²</div><b>Square · Add · Root (long side)<br>Square · Subtract · Root (short side)</b></div></div>`,
+ search:`<div class="srch box" id="srch"><div><b class="dg" style="font-size:20px">Try it: 180° Search</b><p>Work out a, b, c and d yourself first. Then use Akano’s 180° Search to reveal them for five seconds.</p>
+  <button data-search>Use 180° Search</button>
+  <ul class="v"><li>a = 65°: Angle Slash, cross cut (vertically opposite)</li><li>b = 115°: Angle Slash (180 − 65)</li><li>c = 65°: Parallel Double Strike: corresponding angles (F shape)</li><li>d = 115°: Parallel Double Strike: co-interior angles (C shape), 180 − 65</li></ul></div>
+  <svg viewBox="0 0 340 200" role="img" aria-label="Two parallel lines cut by a transversal, one angle 65 degrees, four unknown angles a to d"><g stroke="currentColor" stroke-width="3" fill="none"><path d="M20 50H320M20 150H320M118 190L202 10"/><path d="M300 44L310 50L300 56M300 144L310 150L300 156" stroke-width="2"/></g>
+  <text x="207" y="38" text-anchor="middle" font-size="17" font-weight="800" fill="#e4002b">65°</text>
+  ${[['a',161,69,'65°'],['b',167,32,'115°'],['c',161,140,'65°'],['d',121,134,'115°']].map(l=>`<text class="q" x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${l[0]}</text><text class="v" x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="16" font-weight="800" fill="#e4002b">${l[3]}</text>`).join('')}</svg></div>`,
+ scale:`<div class="scale box"><b>Mei's Fate Scale</b><div class="track"><span class="mk" style="left:0">0</span><span class="mk" style="left:25%">0.25</span><span class="mk" style="left:50%">0.5</span><span class="mk" style="left:75%">0.75</span><span class="mk end" style="left:100%">1</span>
+  <span class="mk lo" style="left:0;transform:none">impossible</span><span class="mk lo" style="left:25%">unlikely</span><span class="mk lo" style="left:50%">even chance</span><span class="mk lo" style="left:75%">likely</span><span class="mk lo end" style="left:100%">certain</span></div></div>`
+};
+
+/* chapters */
+const CH=[
+ {arc:'chance',who:'hikari',title:'The Twins’ Fair Split',sub:'Ratio & proportion',intro:'Hikari and Kage share everything perfectly. A ratio compares amounts. Proportion means scaling amounts up or down together.',
+  tech:[['Simplify Seal','Divide both sides by the highest common factor.','12 : 18 → both ÷ 6 → 2 : 3'],['Fair Split','Add the parts → find one part → multiply.','£40 in 3 : 5 → 8 parts → £5 each → £15 and £25'],['Part Mirror','Know one share? Find one part from it.','Boys : girls 2 : 3, 10 boys → 1 part = 5 → 15 girls'],['One-Unit Jump','Find the cost of ONE, then scale.','4 pens £3.20 → 1 pen 80p → 7 pens £5.60']],
+  fig:'',strip:[['kuzure','Share £40 in the ratio 3 : 5. You two will fight over it!'],['hikari','Fair Split! First count the parts: 3 + 5 = 8.'],['kage','£40 ÷ 8 = £5 per part\n3 × 5 = £15 · 5 × 5 = £25','m'],['hikari','£15 and £25. Check: 15 + 25 = 40. Fair!']]},
+ {arc:'chance',who:'mei',title:'The Fate Reader',sub:'Probability',intro:'Mei can’t see exactly what will happen, only how likely it is. Probability is always a number from 0 to 1, written as a fraction, decimal or percentage.',
+  tech:[['Fate Number','P = number of ways it can happen ÷ total outcomes.','Dice, P(even) = 3/6 = 1/2'],['Fate Scale','0 = impossible, 1 = certain. Never above 1, never below 0.','P = 1.3? Kuzure got you.'],['Shadow Fate','P(not A) = 1 − P(A).','P(rain) 0.3 → P(no rain) 0.7'],['Full Destiny','All the outcomes’ probabilities add to 1.','Red 0.2, blue 0.5 → other 0.3'],['Future Sight','Expected number = probability × number of tries.','P(head) 0.5, 40 flips → expect 20']],
+  fig:'scale',strip:[['kuzure','Bag: 3 red, 5 blue, 2 green. Pick 200 times. How many reds?'],['mei','First, the Fate Number. 3 reds out of 10 counters.'],['mei','P(red) = 3/10 = 0.3\n0.3 × 200 = 60','m'],['mei','Expect about 60. Not guaranteed, just expected.']]},
+ {arc:'chance',who:'sora',title:'The Scout',sub:'Averages & range',intro:'Sora scouts any list of numbers and reports back four ways. Golden rule: put the numbers in order first.',
+  tech:[['Mean Scout','Add them all up, divide by how many there are.','3, 5, 10 → 18 ÷ 3 = 6'],['Median Scout','Put them in order and take the middle one. With two middles, go halfway between them.','2, 4, 9, 11 → halfway between 4 and 9 = 6.5'],['Mode Scout','The value that appears most often.','2, 5, 5, 8 → mode 5'],['Range Scout','Biggest − smallest. Shows how spread out the numbers are.','2 to 11 → range 9']],
+  fig:'',strip:[['kuzure','Scores: 4, 7, 2, 9, 7. Four averages? Too many to remember!'],['sora','Line them up first: 2, 4, 7, 7, 9.'],['sora','Mean 29 ÷ 5 = 5.8\nMedian 7 · Mode 7\nRange 9 − 2 = 7','m'],['sora','Once they’re in order, three of them are easy.']]}
+];
+const chHTML=(c,i)=>`<section class="band chap" id="ch${i+1}"><div class="wrap">
+ <div class="chead">${face(c.who)}<div><div class="chno">Chapter ${i+1} · ${c.sub}</div><h2>${c.title}</h2><p>${c.intro}</p><button class="ghost watch" data-watch="${i}">Watch Episode ${i+1}</button></div></div>
+ <div class="techs">${c.tech.map(t=>`<div class="tech box"><div class="nm">${t[0]}</div><div class="rule">${t[1]}</div><div class="ex">${t[2]}</div></div>`).join('')}</div>
+ ${c.fig?c.fig.split(' ').map(k=>FIG[k]).join(''):''}
+ <div class="striph">Battle replay</div>
+ <div class="strip">${c.strip.map((p,j)=>`<div class="pan"><span class="num">${j+1}</span>${face(p[0])}<div class="bub ${p[2]?'math':p[0]==='kuzure'?'bad':''}">${p[1].replace(/\n/g,'<br>')}</div></div>`).join('')}</div>
+</div></section>`;
+document.getElementById('chanceChaps').innerHTML=CH.map((c,i)=>c.arc==='chance'?chHTML(c,i):'').join('');
+
+/* villain */
+document.getElementById('vilPic').innerHTML=villain('big');
+function orochi(){
+ const K='#120818';
+ const H=[ // [baseX,baseY ctrl, headX,headY, angle, flip, colour, dark, motif]
+  [210,330,120,280, 85,160,-10,1,'#b08d57','#6e5532','beads'],
+  [250,320,175,170,160,45,-30,1,'#4b3f9e','#2c2463','brackets'],
+  [285,315,250,120,255,20,-5,1,'#d9a92b','#8a6a14','coin'],
+  [315,315,350,120,345,20,5,0,'#c8102e','#6e0718','tri'],
+  [350,320,425,170,440,45,30,0,'#e8e4f0','#8f86a3','slip'],
+  [390,330,480,280,515,160,10,0,'#d8cfb8','#7c7058','graph']];
+ let necks='',heads='';
+ for(const [bx,by,cx,cy,hx,hy,ang,flip,col,dk,m] of H){
+  const d=`M${bx} ${by}Q${cx} ${cy} ${hx} ${hy+18}`;
+  necks+=`<path d="${d}" stroke="${K}" stroke-width="40" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${dk}" stroke-width="32" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" opacity=".55" stroke-dasharray="2 9"/>`;
+  const f=flip?-1:1;
+  let mo='';
+  if(m==='beads')mo=[0,1,2].map(i=>`<circle cx="${18+i*11}" cy="-12" r="4" fill="#ff5a3c" stroke="${K}" stroke-width="1.5"/>`).join('');
+  if(m==='brackets')mo=`<text x="22" y="-8" font-size="17" font-weight="800" fill="#c9b8ff" font-family="Georgia,serif" transform="scale(${f} 1)" text-anchor="middle" style="transform-box:fill-box">(x</text>`;
+  if(m==='coin')mo=`<circle cx="30" cy="-12" r="8" fill="#7fc8a2" stroke="${K}" stroke-width="1.5"/><rect x="27" y="-15" width="6" height="6" fill="${dk}"/>`;
+  if(m==='tri')mo=`<path d="M18 -6L30 -24L42 -6Z" fill="none" stroke="#ffd400" stroke-width="2.5"/>`;
+  if(m==='slip')mo=`<rect x="20" y="-28" width="9" height="22" rx="1" fill="#fff8e0" stroke="${K}" stroke-width="1.3" transform="rotate(-15 24 -17)"/><rect x="33" y="-26" width="9" height="20" rx="1" fill="#fff8e0" stroke="${K}" stroke-width="1.3" transform="rotate(10 37 -16)"/>`;
+  if(m==='graph')mo=`<path d="M16 -8L26 -16L34 -11L46 -22" stroke="#2a1d12" stroke-width="2" fill="none"/><circle cx="46" cy="-22" r="2.5" fill="#2a1d12"/>`;
+  heads+=`<g transform="translate(${hx} ${hy}) rotate(${ang}) scale(${f*1.35} 1.35)">
+   <path d="M-6 -4Q-14 -30 4 -40Q-2 -26 8 -18Z" fill="${dk}" stroke="${K}" stroke-width="2"/>
+   <path d="M-8 2Q-8 -20 14 -22Q46 -24 66 -6L80 0L64 6Q52 8 44 10L62 18Q52 26 30 26Q4 28 -6 18Z" fill="${col}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M44 10L62 18" stroke="${K}" stroke-width="2"/><path d="M48 12L50 18M55 14L56 20" stroke="#fff" stroke-width="2.5"/>
+   <path d="M64 -4Q74 -14 86 -12M60 6Q72 14 84 22" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <ellipse cx="34" cy="-6" rx="7" ry="4.5" fill="#ff2a2a" stroke="${K}" stroke-width="1.5" class="oro-eye"/><ellipse cx="35" cy="-6" rx="1.6" ry="3.5" fill="${K}"/>
+   ${mo}</g>`;
+ }
+ return `<svg viewBox="-20 -60 640 480" class="oro" role="img" aria-label="Roku-Orochi, a six-headed serpent dragon">
+  <defs><radialGradient id="oroGlow" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="300" cy="360" rx="260" ry="90" fill="url(#oroGlow)"/>
+  ${necks}
+  <path d="M150 420Q160 330 300 310Q440 330 450 420Z" fill="#3b1d4f" stroke="${K}" stroke-width="4"/>
+  ${[0,1,2,3,4].map(r=>[0,1,2,3,4,5,6].map(i=>`<path d="M${185+i*38+(r%2)*19} ${345+r*16}q10 -10 20 0" stroke="#5a2e75" stroke-width="2.5" fill="none"/>`).join('')).join('')}
+  ${heads}</svg>`;
+}
+
+document.getElementById('oroPic').innerHTML=orochi();
+const KZL=[['riku','Riku','twists numbers across his clan’s lands.'],['daichi','Daichi','throws the shrine’s spirits out of balance.'],[['hikari','kage'],'Hikari & Kage','is the shape stalking Kyoto’s streets at night.'],['akane','Akano','bends angles out of true on his road.'],['mei','Mei','is the chaos spirit that escaped her temple.'],['sora','Sora','is behind the mysterious events in the distant villages.']];
+document.getElementById('kzlinks').innerHTML=KZL.map(([f,n,t])=>`<li><span class="kzf">${[].concat(f).map(face).join('')}</span><span><b>${n}:</b> Kuzure ${t}</span></li>`).join('');
+const FBS=[
+ 'The first head breathes a cloud of scrambled digits that jumbles the Archive’s shelves. Riku orders them with Rank Order, cuts the flames into fractions with Common Blade, blocks the flipped signs with Sign Strike, and catches the head’s huge scale with Long Edge Slash. Then he lands the finishing blow with Triple Edge Strike, on the prime-numbered scales.',
+ 'The second head is armoured in letters and unknowns. Daichi sorts its scales with Foundation Stones and breaks the armour apart with Pillar Pair. Formula Forge powers him up, Balance Stone keeps his footing on the tilting neck, Boundary Wall holds back its swipes, and Stepping Stones lets him predict its next pattern of strikes.',
+ 'The third head keeps changing size. Kage converts its reach into units the twins can use, while Hikari uses ratios, scale factors and rates to work out how fast it grows, and when it will strike. Together, they use inverse proportion to shrink it as fast as it swells.',
+ 'The fourth head twists its body into impossible angles. Akano reads every angle to find the weak joints, and uses Pythagoras and trigonometry to climb to its eyes. He rings it in with circles and areas, rebuilds the Archive’s shattered pillars from their nets and volumes, and uses reflection, rotation and enlargement to turn the head’s own shadow against it.',
+ 'The fifth head spins like the Fate Wheel, striking at random. Mei draws a tree diagram to see which strike is most likely, and updates it after every one, as the head’s fire is used up without replacement. She places its final strike on the 0 to 1 scale, and steps out of its way.',
+ 'The last head hides behind noise and false numbers. Sora separates the outliers from the pattern, and plots the head’s movements on a scatter graph. Her line of best fit shows where it will strike next.'];
+const HEADS=[
+ ['#b08d57','Number','riku','Riku','Kazu-no-Kiba','The Fang of Infinite Division','You dare count against eternity, little mortal? Watch as I stretch your petty numbers into the microscopic void, or crush you beneath powers of ten too vast for your mind to hold!','Impossible… you reduced my infinity to a single, exact figure…'],
+ ['#7b6cff','Algebra','daichi','Daichi','Henka-no-Kubi','The Coiled Enigma','Truth is whatever I substitute it to be! Try to balance my scales when every variable shifts in the dark and every bracket hides a trap!','My unknowns… solved? Who stripped away my veil?!'],
+ ['#d9a92b','Ratio, proportion and rates of change',['hikari','kage'],'Hikari & Kage','Hiritsu-no-Gama','The Maw of Unfair Exchange','Give me an inch, and I shall take a league! In my domain, the more strength you gather, the weaker your strikes become, for every ratio bends to my greed!','The scales… they hang completely level…'],
+ ['#e2203f','Geometry and measures','akane','Akano','Kikagaku-no-Me','The Prism-Eyed Tyrant','Step onto my grid and lose your bearings! I shall rotate the earth beneath your feet, shatter your right angles, and trap you in a labyrinth with no shortest path!','Every angle… every hypotenuse… locks back into place…'],
+ ['#e8e4f0','Probability','mei','Mei','Unmei-no-Kiri','The Whisperer of Rigged Fate','Why fight when fate has already decided your ruin? Draw from my branches. Every path leads to zero, and the odds are always one hundred percent in my favour!','A one-in-a-million strike… how did you foresee the branch?!'],
+ ['#d8cfb8','Statistics','sora','Sora','Kiroku-no-Uroko','The Hydra of Lies','Look at the trend, little scholar: your defeat is guaranteed! I hide my weaknesses behind false averages and bury the truth beneath a mountain of skewed data!','You saw past the outliers… straight to the true median…']];
+document.getElementById('heads').innerHTML=HEADS.map(([c,t,f,n,nm,ti,q,d],i)=>`<article class="head" style="--hc:${c}"><span class="hn">Head ${i+1} · ${t}</span><h3>${nm}</h3><p class="ht">${ti}</p><div class="hby">${[].concat(f).map(face).join('')}<span>Faced by <b>${n}</b></span></div><q>${q}</q><p class="hd"><b>When defeated:</b> “${d}”</p></article>`).join('');
+
+function oroHead(i){const H=[['#b08d57','#6e5532','beads'],['#4b3f9e','#2c2463','brackets'],['#d9a92b','#8a6a14','coin'],['#c8102e','#6e0718','tri'],['#e8e4f0','#8f86a3','slip'],['#d8cfb8','#7c7058','graph']][i],[col,dk,m]=H,K='#120818';
+ let mo='';if(m==='beads')mo=[0,1,2].map(k=>`<circle cx="${18+k*11}" cy="-12" r="4" fill="#ff5a3c" stroke="${K}" stroke-width="1.5"/>`).join('');if(m==='brackets')mo=`<text x="22" y="-8" font-size="17" font-weight="800" fill="#c9b8ff" font-family="Georgia,serif">(x</text>`;if(m==='coin')mo=`<circle cx="30" cy="-12" r="8" fill="#7fc8a2" stroke="${K}" stroke-width="1.5"/><rect x="27" y="-15" width="6" height="6" fill="${dk}"/>`;if(m==='tri')mo=`<path d="M18 -6L30 -24L42 -6Z" fill="none" stroke="#ffd400" stroke-width="2.5"/>`;if(m==='slip')mo=`<rect x="20" y="-28" width="9" height="22" rx="1" fill="#fff8e0" stroke="${K}" stroke-width="1.3" transform="rotate(-15 24 -17)"/><rect x="33" y="-26" width="9" height="20" rx="1" fill="#fff8e0" stroke="${K}" stroke-width="1.3" transform="rotate(10 37 -16)"/>`;if(m==='graph')mo=`<path d="M16 -8L26 -16L34 -11L46 -22" stroke="#2a1d12" stroke-width="2" fill="none"/><circle cx="46" cy="-22" r="2.5" fill="#2a1d12"/>`;
+ const d='M150 210Q170 130 110 92';return `<svg viewBox="0 0 200 210" role="img" aria-label="${HEADS[i][4]}"><path d="${d}" stroke="${K}" stroke-width="44" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${dk}" stroke-width="36" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="14" fill="none" stroke-linecap="round" opacity=".55" stroke-dasharray="2 9"/>
+ <g transform="translate(104 86) rotate(-12) scale(-1.7 1.7)"><path d="M-6 -4Q-14 -30 4 -40Q-2 -26 8 -18Z" fill="${dk}" stroke="${K}" stroke-width="2"/><path d="M-8 2Q-8 -20 14 -22Q46 -24 66 -6L80 0L64 6Q52 8 44 10L62 18Q52 26 30 26Q4 28 -6 18Z" fill="${col}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M44 10L62 18" stroke="${K}" stroke-width="2"/><path d="M48 12L50 18M55 14L56 20" stroke="#fff" stroke-width="2.5"/><path d="M64 -4Q74 -14 86 -12M60 6Q72 14 84 22" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="-6" rx="7" ry="4.5" fill="#ff2a2a" stroke="${K}" stroke-width="1.5" class="oro-eye"/><ellipse cx="35" cy="-6" rx="1.6" ry="3.5" fill="${K}"/>${mo}</g></svg>`}
+const FBC=[['riku',[101,109]],['daichi',[201,210]],['twins',[401,408]],['akane',[1,16]],['mei',[501,508]],['sora',[301,307]]];
+const FBA=[['Infinite Fang!','Power of Ten Crush!'],['Shifting Variable!','Broken Bracket!'],['Greedy Exchange!','Warped Scale!'],['Fractured Grid!','Shattered Angle!'],['Rigged Fate!','Branch of Ruin!'],['Skewed Data!','False Average!']];
+const FBT=[['Your numbers stretch into the void!','Too vast for your mind!'],['Every bracket hides a trap!','Truth is whatever I substitute!'],['Every ratio bends to my greed!','The more you gather, the weaker you strike!'],['Lost on my grid!','No shortest path for you!'],['The odds are always mine!','Every path leads to zero!'],['Your defeat is guaranteed by the trend!','The truth is buried in my data!']];
+let fb={h:0,won:0};try{fb=Object.assign(fb,JSON.parse(localStorage.getItem('shapechance-final')||'{}'))}catch(e){}
+const saveFb=()=>{try{localStorage.setItem('shapechance-final',JSON.stringify(fb))}catch(e){}};
+const mainsWon=()=>{let m={};try{m=(JSON.parse(localStorage.getItem('shapechance-quest')||'{}').m)||{}}catch(e){}return ['N','A','R',1,2,'P','S'].filter(k=>m[k]).length};
+function drawFinal(){const el=document.getElementById('fbHeads');if(!el)return;
+ el.innerHTML=HEADS.map(([c,t,f,n,nm],i)=>`<div class="fbh ${i<fb.h?'cut':''} ${i===fb.h&&!fb.won?'next':''}" style="--hc:${c}">${[].concat(f).map(face)[0]}${nm}</div>`).join('');
+ const mw=mainsWon();document.getElementById('fbStatus').textContent=fb.won?'Victory! Roku-Orochi has fallen. Fight it again any time.':`${fb.h} of 6 heads severed · ${mw} of 7 main battles won${mw<7?' (best tackled once all seven are won, but you can try it now)':' · ready!'}`;
+ document.getElementById('fbStart').textContent=fb.won?'Fight Roku-Orochi again':fb.h?`Continue: Head ${fb.h+1}, ${HEADS[fb.h][3]}`:'Begin the Final Battle';document.getElementById('fbReset').hidden=!(fb.h&&!fb.won)}
+function finalBattle(k){const [cid,[a,b]]=FBC[k],hd=HEADS[k],Q=window.QUEST;if(!Q)return;const pools=[];Q.EPS.filter(e=>e.n>=a&&e.n<=b).forEach(e=>Q.QG[e.n].forEach(g=>pools.push(()=>{const q=Object.assign(g(),{tech:e.tech,n:e.n,tp:e.t});q.q=q.q.replace(/^Kuzure:/,hd[4]+':');return q})));
+ let last=-1;const make=()=>Q.levelQs(()=>{let r;do{r=Rn(0,pools.length-1)}while(r===last&&pools.length>1);last=r;return pools[r]()},6);
+ const c=CHAMPS.find(x=>x.id===cid);
+ const lvT=Q.lvlSummary(Q.EPS.filter(e=>e.n>=a&&e.n<=b).map(e=>e.n));
+ startBattle(cid,{champ:c,n:6,dmgC:25,dmgK:25,make,onAnswer:Q.logAns,title:`Final Battle · Head ${k+1} of 6 · ${lvT}`,foe:{name:hd[4],svg:oroHead(k),atk:FBA[k],taunt:FBT[k],col:hd[0]},
+  intro:()=>{B.busy=true;const e=$('endscr');e.hidden=false;e.className='endscr fbin';e.innerHTML=`<div class="dg big" style="color:${hd[0]}">${hd[4]}</div><p><b>${hd[5]}</b> · Head ${k+1} of 6 · ${hd[1]}</p><p class="fbq">“${hd[6]}”</p><p><b>${hd[3]}</b> steps forward. ${FBS[k]}</p><div class="row"><button data-fbgo>Fight!</button></div>`},
+  endHtml:won=>{if(won){fb.h=Math.max(fb.h,k+1);if(k===5)fb.won=1;saveFb();drawFinal();
+    if(k===5)return `<div class="dg big">ROKU-OROCHI FALLS!</div><div class="fbfaces">${['riku','daichi','hikari','kage','akane','mei','sora'].map(face).join('')}</div><p class="fbq">“${hd[7]}”</p><p>Sora’s evidence breaks the dragon’s hold on Kuzure, and the six champions strike together as the last head falls. Freed from Roku-Orochi’s control, Kuzure is sealed in the Archive by Mei, with every champion’s help.</p><p>The six scrolls of logic and order are restored. The shifting terrain settles, and the odds are fair again. 見事 (mígoto): splendid, champions!</p><div class="row"><button data-fbagain>Fight again from Head 1</button><button class="ghost" data-fbback>Back to the villains</button></div>`;
+    return `<div class="dg big">HEAD SEVERED!</div><p class="fbq">${hd[4]}: “${hd[7]}”</p><p><b>${hd[3]}</b> restores the scroll of ${hd[1].toLowerCase()}. ${5-k} head${5-k===1?'':'s'} left.</p><div class="row"><button data-fbnext="${k+1}">Next: Head ${k+2}, ${HEADS[k+1][3]} vs ${HEADS[k+1][4]}</button><button class="ghost" data-fbback>Rest for now</button></div>`}
+   return `<div class="dg big">${hd[4].toUpperCase()} HOLDS…</div><p>The head is still standing. ${c.study||''}</p><div class="row"><button data-fbnext="${k}">Try Head ${k+1} again</button><button class="ghost" data-fbback>Back to the villains</button></div>`}})}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-fbgo]')){$('endscr').hidden=true;B.busy=false}
+ const n=t.closest('[data-fbnext]');if(n)finalBattle(+n.dataset.fbnext);
+ if(t.closest('[data-fbagain]')){fb={h:0,won:0};saveFb();drawFinal();finalBattle(0)}
+ if(t.closest('[data-fbback]')){$('arenaBox').hidden=true;document.getElementById('final').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}});
+document.getElementById('fbStart').addEventListener('click',()=>{if(fb.won){fb={h:0,won:0};saveFb();drawFinal()}finalBattle(Math.min(fb.h,5))});
+document.getElementById('fbReset').addEventListener('click',()=>{fb={h:0,won:0};saveFb();drawFinal()});
+drawFinal();setInterval(drawFinal,4000);
+
+const TR=[['Forgot the root','Leaves c² as the answer in Pythagoras.','Counter: always finish with √.'],['Radius swap','Uses the diameter in π × r².','Counter: halve the diameter first.'],['Missing half','Forgets the ½ in triangle and trapezium area.','Counter: say “half” out loud.'],['Wrong split','Divides by one number of the ratio, not the total parts.','Counter: add the parts first.'],['Impossible fate','Gives a probability bigger than 1.','Counter: check it’s between 0 and 1.'],['Messy median','Takes the middle of an unsorted list.','Counter: order first, always.']];
+document.getElementById('tricks').innerHTML=TR.map(t=>`<div class="trick"><b>${t[0]}</b>${t[1]} <span>${t[2]}</span></div>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-search]');if(!b||b.disabled)return;const box=document.getElementById('srch');let n=5;box.classList.add('on');b.disabled=true;b.textContent=`180° Search active: ${n}`;
+ const t=setInterval(()=>{n--;if(n>0){b.textContent=`180° Search active: ${n}`;return}clearInterval(t);box.classList.remove('on');b.disabled=false;b.textContent='Use 180° Search'},1000)});
+/* ===== Anime Theatre ===== */
+const P=(cx,cy,r,deg)=>[cx+r*Math.cos(deg*Math.PI/180),cy-r*Math.sin(deg*Math.PI/180)].map(n=>n.toFixed(1));
+const T=(x,y,t,d,extra='')=>`<text class="pop" style="animation-delay:${d}s" x="${x}" y="${y}" ${extra} font-size="17" font-weight="800" fill="currentColor">${t}</text>`;
+const TRI=`<path class="draw" d="M40 160H250V30Z" fill="rgba(255,212,0,.3)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M234 160V144H250" fill="none" stroke="currentColor" stroke-width="2"/>`;
+const V={
+ line180(a,la,lb){const [ex,ey]=P(150,140,125,a),[r1x,r1y]=P(150,140,34,a),[l1x,l1y]=P(150,140,26,a),[tx,ty]=P(150,140,62,a/2),[ux,uy]=P(150,140,56,(180+a)/2);
+  return `<svg viewBox="0 0 300 175"><path class="draw" d="M15 140H285" stroke="currentColor" stroke-width="3"/><path class="draw" style="animation-delay:.6s" d="M150 140L${ex} ${ey}" stroke="currentColor" stroke-width="3"/>
+  <path class="pop" style="animation-delay:1.3s" d="M184 140A34 34 0 0 0 ${r1x} ${r1y}" fill="none" stroke="#e4002b" stroke-width="3"/><path class="pop" style="animation-delay:1.5s" d="M${l1x} ${l1y}A26 26 0 0 0 124 140" fill="none" stroke="#1f7ae0" stroke-width="3"/>
+  ${T(tx,+ty+6,la,1.5,'text-anchor="middle"')}${T(ux,+uy+6,lb,1.7,'text-anchor="middle"')}${T(150,168,'180° on a straight line',2.2,'text-anchor="middle" font-size="13"')}</svg>`},
+ zfc(){return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%">`+[['M20 30L88 30L52 90L130 90','a',[[72,40],[68,80]],'Z equal'],['M40 110L100 10M88 30L130 30M52 90L130 90','a',[[104,20],[68,80]],'F equal'],['M130 30L88 30L52 90L130 90','?',[[98,42],[66,78]],'C = 180°']].map((z,i)=>`<div>${ZFC(z[0],z[1],z[2]).replace('stroke="#e4002b"',`class="draw" style="animation-delay:${i*1.3}s" stroke="#e4002b"`)}<b class="dg" style="font-size:16px">${z[3]}</b></div>`).join('')+'</div>'},
+ tri(a,b,c){return `<svg viewBox="0 0 320 200">${TRI}<path class="draw" style="animation-delay:.9s" d="M40 160L250 30" stroke="#e4002b" stroke-width="5"/>${T(145,188,a,1.6,'text-anchor="middle"')}${T(262,100,b,1.8)}${T(126,84,c,2,'fill="#e4002b" text-anchor="middle"').replace('fill="currentColor" ','')}</svg>`},
+ trian(a,b,c){return `<svg viewBox="0 0 320 200">${TRI}${T(70,152,a,1.2)}${T(228,150,b,1.4,'text-anchor="end"')}${T(240,72,c,1.6,'text-anchor="end"')}</svg>`},
+ half(b,h){return `<svg viewBox="0 0 330 205"><path class="pop" style="animation-delay:1.7s" d="M40 160H260V30Z" fill="#ffd400" opacity=".75"/><path class="draw" d="M40 30H260V160H40Z" fill="none" stroke="currentColor" stroke-width="3"/><path class="draw" style="animation-delay:.9s" d="M40 160L260 30" stroke="#e4002b" stroke-width="3" stroke-dasharray="8 6"/>${T(150,188,b,1.2,'text-anchor="middle"')}${T(270,100,h,1.4)}${T(205,140,'½',2.2,'font-size="26" text-anchor="middle"')}</svg>`},
+ cyl(r,l){return `<svg viewBox="0 0 330 205"><path class="draw" d="M80 45H250M80 155H250" stroke="currentColor" stroke-width="3"/><path class="draw" d="M250 45A26 55 0 0 1 250 155" fill="none" stroke="currentColor" stroke-width="3"/><ellipse class="pop" style="animation-delay:.6s" cx="80" cy="100" rx="26" ry="55" fill="#ffd400" stroke="currentColor" stroke-width="3"/><path class="draw" style="animation-delay:1.2s" d="M80 100V45" stroke="#e4002b" stroke-width="3"/><path class="draw" style="animation-delay:1.4s" d="M80 178H250" stroke="currentColor" stroke-width="2"/>${T(90,80,r,1.5,'fill="#e4002b"').replace('fill="currentColor" ','')}${T(165,198,l,1.7,'text-anchor="middle"')}${T(80,108,'face',1,'font-size="12" text-anchor="middle" fill="#111"').replace('fill="currentColor" ','')}</svg>`},
+ blocks(n1,n2,lab){let s='',x=10,d=0;const W=(n1+n2)*52+44,g=(n,fill,ink,name)=>{const x0=x;for(let i=0;i<n;i++){s+=`<g class="pop" style="animation-delay:${(d+=.18)}s"><rect x="${x}" y="34" width="46" height="46" rx="4" fill="${fill}" stroke="#111" stroke-width="2"/><text x="${x+23}" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="${ink}">${lab}</text></g>`;x+=52}s+=T((x0+x-6)/2,108,name,d+.3,'text-anchor="middle" font-size="15"');x+=24};
+  g(n1,'#f1df9a','#111','Hikari');g(n2,'#2d2d44','#fff','Kage');return `<svg viewBox="0 0 ${W} 120">${s}</svg>`},
+ scale(v,lab){return `<svg viewBox="0 0 300 150"><defs><linearGradient id="fg"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#ffd400"/><stop offset="1" stop-color="#e4002b"/></linearGradient></defs><rect x="30" y="72" width="240" height="16" rx="8" fill="url(#fg)" stroke="currentColor" stroke-width="2.5"/>
+  ${[[30,'0','impossible'],[150,'0.5','even'],[270,'1','certain']].map(t=>`<text x="${t[0]}" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">${t[1]}</text><text x="${t[0]}" y="126" text-anchor="middle" font-size="11" fill="currentColor">${t[2]}</text>`).join('')}
+  <g class="slide" style="--x:${v*240}px"><path d="M30 68L21 50H39Z" fill="#e4002b" stroke="#111" stroke-width="1.5"/><text x="30" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${lab}</text></g></svg>`},
+ spin(){let s='';for(let k=0;k<8;k++){const [x0,y0]=P(150,100,70,90-k*45),[x1,y1]=P(150,100,70,90-(k+1)*45);s+=`<path d="M150 100L${x0} ${y0}A70 70 0 0 1 ${x1} ${y1}Z" fill="${[0,3,5].includes(k)?'#e4002b':'#fff'}" stroke="#111" stroke-width="2"/>`}
+  return `<svg viewBox="0 0 300 200"><g class="spin">${s}<circle cx="150" cy="100" r="6" fill="#111"/></g><path d="M150 40L140 18H160Z" fill="#111"/><text x="150" y="192" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">8 equal sections · 3 red</text></svg>`},
+ sort(arr){const n=arr.length,ord=arr.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),pos=[];ord.forEach((o,r)=>pos[o[1]]=r);const mid=n%2?[(n-1)/2]:[n/2-1,n/2];
+  return `<div class="tiles" data-n="${n}">${arr.map((v,i)=>`<div class="tile" data-to="${pos[i]}" data-mid="${mid.includes(pos[i])?1:''}" style="width:calc(${100/n}% - 8px);left:calc(${i*100/n}% + 4px)">${v}</div>`).join('')}<small>smallest → biggest, middle in red</small></div>`}
+};
+const EP=[
+ {t:'The Twins’ Fair Split',k:'比',r:'hi · ratio',sc:[
+  {w:'hikari',s:'A ratio compares amounts. 2 : 3 means that for every 2 I get, Kage gets 3. That’s 5 parts altogether.',v:['blocks',2,3,''],l:['!2 : 3 → 2 + 3 = 5 parts']},
+  {w:'kuzure',s:'Share £50 in the ratio 2 : 3. Go on, fight over it!',v:['blocks',2,3,'?']},
+  {w:'kage',s:'Fair Split! Count the parts, find what one part is worth, then multiply.',v:['blocks',2,3,'£10'],l:['!Add the parts: 2 + 3 = 5','£50 ÷ 5 = £10 per part','Hikari: 2 × £10 = £20','>Kage: 3 × £10 = £30']},
+  {w:'hikari',s:'Always check: £20 + £30 = £50. Nothing left over, so it’s right.',v:['blocks',2,3,'£10']},
+  {w:'kuzure',s:'New attack! 3 apples cost 90p. How much do 7 apples cost?'},
+  {w:'kage',s:'One-Unit Jump! Find the price of ONE apple first, then scale up.',l:['!Find one, then multiply','90p ÷ 3 = 30p each','7 × 30p = 210p','>= £2.10']},
+  {w:'hikari',s:'Two moves to remember: add the parts to share, and find one to scale.',l:['!Share: add parts → one part → multiply','!Scale: find one → multiply']}]},
+ {t:'The Fate Reader',k:'確率',r:'kakuritsu · probability',sc:[
+  {w:'mei',s:'Probability is how likely something is. It goes from 0, impossible, to 1, certain. A coin landing heads is 0.5.',v:['scale',.5,'heads'],l:['!0 = impossible · 1 = certain']},
+  {w:'mei',s:'The Fate Number: count the ways it can happen, then divide by all the possible outcomes.',v:['spin'],l:['!P = ways it can happen ÷ total outcomes']},
+  {w:'kuzure',s:'This spinner has 8 equal sections and 3 are red. What is P(red)? And P(not red)?',v:['spin']},
+  {w:'mei',s:'3 red sections out of 8. Then Shadow Fate for everything else.',v:['scale',.375,'3/8'],l:['!P = favourable ÷ total','>P(red) = 3/8','!P(not) = 1 − P','>P(not red) = 1 − 3/8 = 5/8']},
+  {w:'kuzure',s:'Spin it 40 times. How many reds will you get? Exactly!',v:['spin']},
+  {w:'mei',s:'Future Sight: multiply the probability by the number of spins.',v:['spin'],l:['!Expected = P × number of tries','3/8 × 40 = 120 ÷ 8','>= 15 reds']},
+  {w:'mei',s:'About 15, not exactly 15. Fate tells you what’s likely, never what’s promised.',l:['!Between 0 and 1, always','!P(not) = 1 − P','!Expected = P × tries']}]},
+ {t:'The Scout',k:'平均',r:'heikin · average',sc:[
+  {w:'sora',s:'Four scouts report on any list: mean, median, mode and range. First rule: line the numbers up in order.',l:['!Mean: add ÷ how many','!Median: middle value','!Mode: most common','!Range: biggest − smallest']},
+  {w:'kuzure',s:'Scores: 6, 2, 8, 2, 7. Find all four. Too many for you!',v:['sort',[6,2,8,2,7]]},
+  {w:'sora',s:'Ordered: 2, 2, 6, 7, 8. Now each scout reports back.',v:['sort',[6,2,8,2,7]],l:['>Mean: 25 ÷ 5 = 5','>Median: middle = 6','>Mode: 2 (appears twice)','>Range: 8 − 2 = 6']},
+  {w:'kuzure',s:'An even number of values: 10, 4, 8, 6. There’s no middle! Ha!',v:['sort',[10,4,8,6]]},
+  {w:'sora',s:'Two in the middle? Go halfway between them.',v:['sort',[10,4,8,6]],l:['Order: 4, 6, 8, 10','Middle two: 6 and 8','>Median = (6 + 8) ÷ 2 = 7']},
+  {w:'sora',s:'Order first, every time. Then Kuzure has nowhere to hide.',l:['!Order first','!Even count: halfway between the middle two']}]}
+];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=document.getElementById('stage'),playB=document.getElementById('play'),segs=document.getElementById('segs'),tabs=document.getElementById('epTabs');
+let ep=0,sc=0,playing=false,tm=[],typ=null;
+const later=(f,ms)=>tm.push(setTimeout(f,ms));
+const scs=()=>[{title:1},...EP[ep].sc];
+const visH=(v,e)=>v?V[v[0]](...v.slice(1)):`<div class="kjv"><div class="kj">${e.k}</div><div>${e.r}</div></div>`;
+const dur=S=>S.title?3000:(RM?0:S.s.length*32)+500+(S.l?S.l.length*1500:0)+2600;
+function tilesGo(mid){const t=stage.querySelector('.tiles');if(!t)return;const n=+t.dataset.n;t.querySelectorAll('.tile').forEach(e=>{e.style.left=`calc(${e.dataset.to*100/n}% + 4px)`;if(mid&&e.dataset.mid)e.classList.add('mid')})}
+function ui(){const L=scs();segs.innerHTML=L.map((s,j)=>`<button class="${j<=sc?'on':''}" data-seg="${j}" aria-label="Scene ${j+1}"></button>`).join('');
+ document.getElementById('cnt').textContent=`${sc+1} / ${L.length}`;
+ playB.textContent=playing?'Pause':(sc===L.length-1?'Replay':'Play');
+ tabs.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.tab===ep))}
+function stop(){tm.forEach(clearTimeout);tm=[];clearInterval(typ)}
+function finish(){stop();const S=scs()[sc];if(S.title)return;document.getElementById('say').textContent=S.s;stage.querySelectorAll('.board div').forEach(d=>d.classList.add('on'));tilesGo(true)}
+function show(){
+ stop();const e=EP[ep],S=scs()[sc];
+ if(S.title)stage.innerHTML=`<div class="ttl"><span class="epn">Episode ${ep+1}</span><h3>${e.t}</h3><div class="kj">${e.k}</div><div style="font-weight:800">${e.r}</div></div>`;
+ else{
+  stage.innerHTML=`<div class="sc"><div class="vis">${visH(S.v,e)}</div><div class="side"><div class="whorow">${face(S.w)}<div class="bub ${S.w==='kuzure'?'bad':''}" id="say"></div></div>${S.l?`<div class="board">${S.l.map(x=>`<div class="${x[0]==='!'?'tk':x[0]==='>'?'ans':''}">${x.replace(/^[!>]/,'')}</div>`).join('')}</div>`:''}</div></div>`;
+  const say=document.getElementById('say');
+  if(RM)say.textContent=S.s;else{let k=0;typ=setInterval(()=>{k+=2;say.textContent=S.s.slice(0,k);if(k>=S.s.length)clearInterval(typ)},64)}
+  const t0=RM?0:S.s.length*32+500;
+  stage.querySelectorAll('.board div').forEach((d,j)=>later(()=>d.classList.add('on'),t0+j*1500));
+  later(()=>tilesGo(false),RM?0:900);later(()=>tilesGo(true),RM?0:2300);
+ }
+ if(playing)later(adv,dur(S));
+ ui();
+}
+function adv(){if(sc<scs().length-1){sc++;show()}else{playing=false;ui()}}
+function setEp(i,auto){ep=i;sc=0;playing=!!auto;show()}
+function go(d){const L=scs();if(d>0){if(sc<L.length-1){sc++;show()}else if(ep<EP.length-1)setEp(ep+1,playing)}else{if(sc>0){sc--;show()}else if(ep>0){ep--;sc=scs().length-1;show()}}}
+tabs.innerHTML=EP.map((e,i)=>`<button role="tab" data-tab="${i}">Ep ${i+1}: ${e.t}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setEp(+b.dataset.tab,false)});
+segs.addEventListener('click',e=>{const b=e.target.closest('[data-seg]');if(b){sc=+b.dataset.seg;show()}});
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+function toggle(){const L=scs();if(playing){playing=false;finish();ui()}else{playing=true;if(sc===L.length-1&&playB.textContent==='Replay')sc=0;show()}}
+playB.addEventListener('click',toggle);
+document.getElementById('tv').addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}if(e.key===' '){toggle();e.preventDefault()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(!b)return;setEp(+b.dataset.watch,true);document.getElementById('episodes').scrollIntoView({behavior:RM?'auto':'smooth'})});
+show();
+
+/* ===== Battle Arena ===== */
+const Rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Rn(0,a.length-1)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Rn(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fN=v=>Number.isInteger(v)?String(v):String(+v.toFixed(2));
+const d1=v=>v.toFixed(1);
+const gbp=p=>'£'+(p/100).toFixed(2);
+function mk(q,ans,ds,ex,unit=''){
+ const u=v=>typeof v==='number'?fN(v)+unit:v,A=u(ans),set=[A];
+ const val=x=>{const t=String(x).replace(/[£¥%°]|\s?(cm|mm|km|kg|ml|m|g|l)[²³]?$/g,'').replace(/−/g,'-').trim();let m=t.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+$/.test(t)?+t:NaN},same=(x,y)=>{const a=val(x),b=val(y);return !isNaN(a)&&!isNaN(b)&&Math.abs(a-b)<1e-9&&String(x).replace(/[\d.\/\s−-]/g,'')===String(y).replace(/[\d.\/\s−-]/g,'')};
+ for(const d of ds){if(typeof d==='number'&&(!isFinite(d)||d<=0))continue;const s=u(d);if(!set.some(z=>z===s||same(z,s)))set.push(s);if(set.length===4)break}
+ let k=1;while(set.length<4&&k<60){const sg=(k%2?1:-1)*Math.ceil(k/2);k++;let c=null;
+  if(typeof ans==='number'){const v=ans+sg*(ans>=40?10:2);if(v>0)c=u(v)}
+  else{let m=A.match(/^(\d+)\/(\d+)$/);if(m){const nu=+m[1]+sg;if(nu>0)c=`${nu}/${m[2]}`}
+   else if(m=A.match(/^(£?)(\d+(?:\.(\d+))?)(.*)$/)){const dp=m[3]?m[3].length:0,n=+m[2],v=n+sg*(n>=20?5:1);if(v>0)c=m[1]+v.toFixed(dp)+m[4]}}
+  if(c&&!set.some(z=>z===c||same(z,c)))set.push(c)}
+ return {q,a:A,opts:shuf(set),ex};
+}
+const GEN={
+ akane:[
+  ()=>{const a=Rn(25,155),x=180-a;return mk(`Two angles sit on a straight line. One is ${a}°. Find the other.`,x,[360-a,a,x+10],`Angle Slash: angles on a line add to 180°. 180 − ${a} = ${x}°`,'°')},
+  ()=>{let a,b;do{a=Rn(60,150);b=Rn(50,150)}while(360-a-b<30);const x=360-a-b;return mk(`Three angles meet at a point: ${a}°, ${b}° and x. Find x.`,x,[180-a-b,x+10,a+b],`Full spin: angles around a point add to 360°. 360 − ${a} − ${b} = ${x}°`,'°')},
+  ()=>{const a=Rn(30,85),b=Rn(30,85),x=180-a-b;return mk(`A triangle has angles of ${a}° and ${b}°. Find the third angle.`,x,[360-a-b,a+b,x+10],`180° Search: triangle angles add to 180°. 180 − ${a} − ${b} = ${x}°`,'°')},
+  ()=>{let a,b,c,x;do{a=Rn(70,130);b=Rn(70,130);c=Rn(60,120);x=360-a-b-c}while(x<40||x>170);return mk(`A quadrilateral has angles of ${a}°, ${b}° and ${c}°. Find the fourth.`,x,[x+10,x-10,180-x],`180° Search ×2: a quadrilateral adds to 360°. 360 − ${a+b+c} = ${x}°`,'°')},
+  ()=>{const a=Rn(25,155);return mk(`Two straight lines cross. One angle is ${a}°. What is the angle vertically opposite it?`,a,[180-a,360-a,a+10],`Cross cut: vertically opposite angles are equal, so ${a}°`,'°')},
+  ()=>{const a=Rn(30,150);return mk(`Two parallel lines are cut by a transversal. An angle in a Z shape is ${a}°. Find its alternate angle.`,a,[180-a,360-a,a+10],`Parallel Double Strike: alternate angles (Z shape) are equal, so ${a}°`,'°')},
+  ()=>{const a=Rn(30,150);return mk(`Parallel lines are cut by a transversal. An angle in an F shape is ${a}°. Find its corresponding angle.`,a,[180-a,360-a,a-10],`Parallel Double Strike: corresponding angles (F shape) are equal, so ${a}°`,'°')},
+  ()=>{let a;do{a=Rn(30,150)}while(a===90);return mk(`Two angles make a C shape between parallel lines. One is ${a}°. Find the other.`,180-a,[a,360-a,180-a+10],`Parallel Double Strike: co-interior angles (C shape) add to 180°. 180 − ${a} = ${180-a}°`,'°')}],
+ riku:[
+  ()=>{const b=Rn(1,9),xs=shuf([`0.${b}`,`0.${b-1>0?b-1:b+1}${Rn(5,9)}`,`0.${b}0${Rn(1,9)}`,`0.0${Rn(1,9)}${b}`]);const best=[...xs].sort((p,q)=>+q-+p)[0];return W(mk(`Which of these decimals is the largest?`,best,xs.filter(v=>v!==best),`Rank Order: line up the place value columns. ${[...xs].sort((p,q)=>+q-+p).join(' > ')}`),'Rank Order')},
+  ()=>{const xs=[];while(xs.length<4){const v=Rn(-9,9);if(!xs.includes(v))xs.push(v)}const mnv=Math.min(...xs),f=v=>v<0?'−'+(-v):String(v);return W(mk(`Which number is the smallest: ${xs.map(f).join(', ')}?`,f(mnv),xs.filter(v=>v!==mnv).map(f),`Rank Order: on a number line, the smallest number is furthest left. ${f(mnv)} is the smallest`),'Rank Order',QF.numline(xs))},
+  ()=>{let a,b,h;do{h=pick([2,3,4,5,6,8,9,12]);a=h*Rn(2,7);b=h*Rn(2,7)}while(a===b||gcd(a,b)!==h);return W(mk(`Find the highest common factor (HCF) of ${a} and ${b}.`,h,[a*b/h,h*2,Math.min(a,b)],`Triple Edge Strike: list the factors, or split into primes. The biggest number that divides both ${a} and ${b} is ${h}`),'Triple Edge Strike')},
+  ()=>{let a,b;do{a=Rn(3,12);b=Rn(3,12)}while(a===b);const l=a*b/gcd(a,b);return W(mk(`Find the lowest common multiple (LCM) of ${a} and ${b}.`,l,[a*b===l?l*2:a*b,gcd(a,b),l+Math.min(a,b)],`Triple Edge Strike: the first number in both times tables is ${l}`),'Triple Edge Strike')},
+  ()=>{const [n,f,w]=pick([[60,'2² × 3 × 5',['2 × 3 × 10','4 × 15','2 × 3 × 5']],[72,'2³ × 3²',['2 × 36','8 × 9','2² × 3³']],[90,'2 × 3² × 5',['9 × 10','2 × 3 × 15','2² × 3 × 5']],[84,'2² × 3 × 7',['4 × 21','2 × 6 × 7','2 × 3 × 7']],[100,'2² × 5²',['10 × 10','4 × 25','2 × 5²']],[126,'2 × 3² × 7',['2 × 63','6 × 21','2 × 3 × 7²']]]);return W(mk(`Write ${n} as a product of its prime factors.`,f,w,`Triple Edge Strike: keep splitting with a factor tree until every branch ends in a prime. ${n} = ${f}`),'Triple Edge Strike')},
+  ()=>{const a=Rn(2,9),b=Rn(2,9),f=v=>v<0?'−'+(-v):String(v),[q,ans,w,ex]=pick([[`(−${a}) × ${b}`,-a*b,[a*b,-(a+b),a+b],`a negative times a positive is negative`],[`(−${a}) × (−${b})`,a*b,[-a*b,-(a+b),a+b],`a negative times a negative is positive`],[`−${a} − ${b}`,-a-b,[b-a===-a-b?a+b+1:b-a,a+b,a-b===-a-b?-a+b+2:a-b],`start at −${a} and go down ${b} more`],[`−${a} + ${b}`,b-a,[-a-b,a+b,a-b],`start at −${a} and go up ${b}`],[`${a} − (−${b})`,a+b,[a-b,-a-b,-(a+b)+1],`subtracting a negative is the same as adding`]]);
+   return W(mk(`Work out ${q}.`,f(ans),[...new Set(w.filter(v=>v!==ans))].map(f).concat([f(ans+10),f(ans-1),f(ans+2)]),`Sign Strike: ${ex}, so ${q} = ${f(ans)}`),'Sign Strike')},
+  ()=>{const [a,b,c,d]=pick([[1,2,1,3],[1,3,1,4],[2,3,1,4],[1,4,2,5],[3,4,1,6],[2,5,1,3],[1,6,3,8],[2,7,1,2]]),L=b*d/gcd(b,d),n=a*L/b+c*L/d,g=gcd(n,L);return W(mk(`Work out ${a}/${b} + ${c}/${d}.`,`${n/g}/${L/g}`,[`${a+c}/${b+d}`,`${a*c}/${b*d}`,`${n/g+1}/${L/g}`],`Common Blade: make the denominators the same. ${a}/${b} = ${a*L/b}/${L} and ${c}/${d} = ${c*L/d}/${L}, so the total is ${n}/${L}${g>1?` = ${n/g}/${L/g}`:''}`),'Common Blade')},
+  ()=>{const [f,n]=pick([['2/3',Rn(2,12)*3],['3/4',Rn(2,12)*4],['2/5',Rn(2,12)*5],['5/6',Rn(2,10)*6],['3/8',Rn(2,8)*8]]),[p,q]=f.split('/').map(Number);return W(mk(`Find ${f} of ${n}.`,n/q*p,[n/p,n*p,n/q],`Common Blade: divide by the bottom, times by the top. ${n} ÷ ${q} = ${n/q}, × ${p} = ${n/q*p}`),'Common Blade')},
+  ()=>{const m=Rn(11,99)/10,e=Rn(3,7),v=Math.round(m*10**e);const sup=k=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');return W(mk(`Write ${v.toLocaleString('en-GB')} in standard form.`,`${m} × 10${sup(e)}`,[`${m} × 10${sup(e+1)}`,`${m*10} × 10${sup(e-1)}`,`${m} × 10${sup(e-1)}`],`Long Edge Slash: put the decimal point after the first digit (${m}), then count how many places it moved: ${e}`),'Long Edge Slash')},
+  ()=>{const b=pick([2,3,5,7]),x=Rn(2,6),y=Rn(2,6),sup=k=>String(k).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');return W(mk(`Simplify ${b}${sup(x)} × ${b}${sup(y)} as a single power.`,`${b}${sup(x+y)}`,[`${b}${sup(x*y)}`,`${b*b}${sup(x+y)}`,`${b}${sup(Math.abs(x-y)||1)}`],`Long Edge Slash: multiplying powers of the same number, add the powers. ${x} + ${y} = ${x+y}`),'Long Edge Slash')},
+  ()=>{const s=pick([4,5,6,7,8,9,10,11,12,13,15]);return W(mk(`Find √${s*s}.`,s,[s*s/2,s+1,s*2],`Long Edge Slash: which number times itself makes ${s*s}? ${s} × ${s} = ${s*s}`),'Long Edge Slash')},
+  ()=>{const p=pick([5,10,15,20,25,30,35,40,45,60,75]),n=Rn(2,20)*20;return W(mk(`Find ${p}% of £${n}.`,'£'+fN(p*n/100),['£'+fN(n*p/10),'£'+fN(n-p*n/100),'£'+fN(p+n/100)],`Hundred Guard: ${p}% is ${p}/100. £${n} ÷ 100 × ${p} = £${fN(p*n/100)}. It’s less than £${n}, which makes sense`),'Hundred Guard')},
+  ()=>{const p=pick([10,20,25,30,40,50]),n=Rn(2,20)*10,up=pick([1,0]),v=up?n*(1+p/100):n*(1-p/100);return W(mk(`A £${n} jacket is ${up?'increased':'reduced'} by ${p}%. What is the new price?`,'£'+fN(v),['£'+fN(up?n*(1-p/100):n*(1+p/100)),'£'+fN(n*p/100),'£'+fN(up?n+p:n-p)],`Hundred Guard: ${up?'an increase means the answer must be MORE':'a reduction means the answer must be LESS'} than £${n}. ${p}% of £${n} = £${fN(n*p/100)}, so £${fN(v)}`),'Hundred Guard')},
+  ()=>{const a=Rn(1,6)*100+Rn(5,95),b=Rn(15,95);return W(mk(`Add £${(a/100).toFixed(2)} and ${b}p.`,gbp(a+b),['£'+(a/100+b).toFixed(2),gbp(a+b*10),gbp(a+b-10)],`Clan Ledger: change everything to the same unit first. ${b}p = £${(b/100).toFixed(2)}, so £${(a/100).toFixed(2)} + £${(b/100).toFixed(2)} = ${gbp(a+b)}`),'Clan Ledger')},
+  ()=>{if(Math.random()<.5){const v=Rn(21,95)/10,r=Math.round(v*1000);return W(mk(`How many grams are in ${v} kg?`,r,[Math.round(v*100),Math.round(v*10),r*10],`Clan Ledger: 1 kg = 1000 g, so ${v} × 1000 = ${r} g`,' g'),'Clan Ledger')}const h=Rn(2,5),m=Rn(5,55);return W(mk(`How many minutes are in ${h} hours and ${m} minutes?`,h*60+m,[h*100+m,h+m,h*60],`Clan Ledger: 1 hour = 60 minutes, so ${h} × 60 + ${m} = ${h*60+m}`,' minutes'),'Clan Ledger')},
+  ()=>{const a=Rn(11,99)+Rn(1,9)/10,b=Rn(2,9)+Rn(1,9)/10,r1=v=>{const p=10**Math.floor(Math.log10(v));return Math.round(v/p)*p},e=r1(a)*r1(b);return W(mk(`Estimate ${a.toFixed(1)} × ${b.toFixed(1)} by rounding each number to 1 significant figure.`,e,[Math.round(a)*Math.round(b),e*10,r1(a)+r1(b)],`Rough Cut Guard: ${a.toFixed(1)} ≈ ${r1(a)} and ${b.toFixed(1)} ≈ ${r1(b)}, so ${r1(a)} × ${r1(b)} = ${e}`),'Rough Cut Guard')},
+  ()=>{const v=Rn(1000,99999)/1000,dp=pick([1,2]);return W(mk(`Round ${v} to ${dp} decimal place${dp>1?'s':''}.`,v.toFixed(dp),[(Math.floor(v*10**dp)/10**dp===+v.toFixed(dp)?(Math.ceil(v*10**dp)/10**dp):Math.floor(v*10**dp)/10**dp).toFixed(dp),v.toFixed(dp===1?2:1),String(Math.round(v))],`Rough Cut Guard: look at the next digit. 5 or more rounds up; 4 or less stays. ${v} → ${v.toFixed(dp)}`),'Rough Cut Guard')}],
+ geoP:[
+  ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[20,21,29]]).map(v=>v*pick([1,1,2]));return mk(`A right-angled triangle has short sides of ${a} cm and ${b} cm. Find the hypotenuse.`,c,[a+b,a*a+b*b,c+1],`Hypotenuse Cut: ${a}² + ${b}² = ${a*a+b*b}, and √${a*a+b*b} = ${c} cm`,' cm')},
+  ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[12,16,20]]);return mk(`The hypotenuse is ${c} cm and one short side is ${b} cm. Find the other short side.`,a,[+Math.sqrt(c*c+b*b).toFixed(1),c-b,c*c-b*b],`Hypotenuse Cut: ${c}² − ${b}² = ${c*c-b*b}, and √${c*c-b*b} = ${a} cm`,' cm')},
+  ()=>{let a,b;do{a=Rn(2,9);b=Rn(2,9)}while(a===b||Number.isInteger(Math.hypot(a,b)));const c=Math.hypot(a,b);return mk(`Short sides of ${a} cm and ${b} cm. Find the hypotenuse to 1 decimal place.`,d1(c)+' cm',[(a+b)+' cm',(a*a+b*b)+' cm',d1(Math.sqrt(Math.abs(a*a-b*b)))+' cm'],`Hypotenuse Cut: ${a}² + ${b}² = ${a*a+b*b}, √${a*a+b*b} = ${c.toFixed(3)}… ≈ ${d1(c)} cm`)},
+  ()=>mk('In a right-angled triangle, where is the hypotenuse?','Opposite the right angle',['Next to the right angle','It’s the shortest side','It can be any side'],'Hypotenuse Cut: the hypotenuse is opposite the right angle, and it’s always the longest side'),
+  ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);return mk(`A triangle has sides ${a} cm, ${b} cm and ${c} cm. Which calculation checks it’s right-angled?`,`${a}² + ${b}² = ${c}²`,[`${a} + ${b} = ${c}`,`${c}² + ${b}² = ${a}²`,`${a} × ${b} = ${c}`],`Hypotenuse Cut: the two short sides squared add up to the longest side squared. ${a*a} + ${b*b} = ${c*c}`)}],
+ geoA:[
+  ()=>{const l=Rn(4,15),w=Rn(3,12);return mk(`A rectangle is ${l} cm by ${w} cm. Find its area.`,l*w,[2*(l+w),l+w,l*w+10],`Field Sweep: ${l} × ${w} = ${l*w} cm²`,' cm²')},
+  ()=>{const b=Rn(2,10)*2,h=Rn(3,12);return mk(`A triangle has base ${b} cm and height ${h} cm. Find its area.`,b*h/2,[b*h,b+h,b*h/4],`Area Guard: ½ × ${b} × ${h} = ${b*h/2} cm²`,' cm²')},
+  ()=>{const b=Rn(4,14),h=Rn(3,10);return mk(`A parallelogram has base ${b} cm and perpendicular height ${h} cm. Find its area.`,b*h,[b*h/2,2*(b+h),b+h],`Field Sweep: ${b} × ${h} = ${b*h} cm²`,' cm²')},
+  ()=>{const a=Rn(3,10),c=a+Rn(2,8),h=Rn(2,6)*2;return mk(`A trapezium has parallel sides ${a} cm and ${c} cm, and height ${h} cm. Find its area.`,(a+c)*h/2,[(a+c)*h,a*c,a+c+h],`Field Sweep: ½ × (${a} + ${c}) × ${h} = ${(a+c)*h/2} cm²`,' cm²')},
+  ()=>{const r=Rn(3,9);return mk(`A circle has radius ${r} cm. Find its area to 1 decimal place.`,d1(Math.PI*r*r)+' cm²',[d1(Math.PI*4*r*r)+' cm²',d1(2*Math.PI*r)+' cm²',d1(Math.PI*r)+' cm²',d1(2*Math.PI*r*r)+' cm²'],`Field Sweep: π × ${r}² = ${d1(Math.PI*r*r)} cm²`)},
+  ()=>{const d=Rn(3,20);return mk(`A circle has diameter ${d} cm. Find its circumference to 1 decimal place.`,d1(Math.PI*d)+' cm',[d1(Math.PI*d/2)+' cm',d1(2*Math.PI*d)+' cm',d1(Math.PI*d*d/4)+' cm'],`Area Guard: π × ${d} = ${d1(Math.PI*d)} cm`)},
+  ()=>{const A=Rn(6,30),l=Rn(3,12);return mk(`A prism has cross-section area ${A} cm² and length ${l} cm. Find its volume.`,A*l,[A+l,A*l/2,A*l*2],`Fortress Breaker: ${A} × ${l} = ${A*l} cm³`,' cm³')},
+  ()=>{const r=Rn(2,6),h=Rn(3,10);return mk(`A cylinder has radius ${r} cm and length ${h} cm. Find its volume to 1 decimal place.`,d1(Math.PI*r*r*h)+' cm³',[d1(2*Math.PI*r*h)+' cm³',d1(4*Math.PI*r*r*h)+' cm³',d1(Math.PI*r*h)+' cm³'],`Fortress Breaker: π × ${r}² × ${h} = ${d1(Math.PI*r*r*h)} cm³`)}],
+ twins:[
+  ()=>{let m,n;do{m=Rn(1,7);n=Rn(2,9)}while(m===n||gcd(m,n)!==1);const k=Rn(2,8);return W(mk(`Simplify the ratio ${m*k} : ${n*k}.`,`${m} : ${n}`,[`${n} : ${m}`,`${m+1} : ${n+1}`,`${m} : ${n+1}`],`Fair Split: divide both sides by ${k}. ${m*k} ÷ ${k} = ${m}, ${n*k} ÷ ${k} = ${n}`),'Fair Split')},
+  ()=>{let m,n;do{m=Rn(1,5);n=Rn(2,7)}while(m===n);const p=Rn(2,12),T=(m+n)*p,big=Math.max(m,n);return W(mk(`Share £${T} in the ratio ${m} : ${n}. How much is the larger share?`,'£'+big*p,['£'+Math.min(m,n)*p,'£'+p,`£${Math.round(T/big)}`],`Fair Split: ${m} + ${n} = ${m+n} parts. £${T} ÷ ${m+n} = £${p} per part. ${big} × £${p} = £${big*p}`),'Fair Split',QF.bars(m,n,m+(m>1?' parts':' part'),n+(n>1?' parts':' part')))},
+  ()=>{let m,n;do{m=Rn(2,5);n=Rn(2,7)}while(m===n);const p=Rn(2,9);return W(mk(`Boys : girls is ${m} : ${n}. There are ${m*p} boys. How many girls are there?`,n*p,[m*p+(n-m),n*m*p,n*p+p],`Fair Split: ${m} parts = ${m*p} boys, so 1 part = ${p}. ${n} × ${p} = ${n*p} girls`),'Fair Split',QF.bars(m,n,'boys: '+m*p,'girls: ?'))},
+  ()=>{const q=Rn(2,6),e=Rn(4,30)*5,r=q+Rn(1,6);return W(mk(`${q} pens cost ${gbp(q*e)}. How much do ${r} pens cost?`,gbp(r*e),[gbp(q*e+(r-q)*100),gbp(q*e*2),gbp(r*e+e)],`Light or Shadow? More pens cost more, so it’s direct proportion. ${gbp(q*e)} ÷ ${q} = ${e}p each. ${r} × ${e}p = ${gbp(r*e)}`),'Light or Shadow?')},
+  ()=>{const w=pick([2,3,4,6]),d=pick([6,12,24]),w2=pick([2,3,4,6,8,12].filter(v=>v!==w&&w*d%v===0));return W(mk(`${w} builders take ${d} days to build a wall. How long would ${w2} builders take, working at the same rate?`,w*d/w2,[d*w2/w,d+w2-w>0?d+w2-w:d+1,w*d],`Light or Shadow? More builders means FEWER days, so it’s inverse proportion. ${w} × ${d} = ${w*d} builder-days. ${w*d} ÷ ${w2} = ${w*d/w2} days`,' days'),'Light or Shadow?')},
+  ()=>{const [big,small,k,v]=pick([['m','cm',100,Rn(2,9)+Rn(1,9)/10],['km','m',1000,Rn(2,9)+Rn(1,9)/10],['kg','g',1000,Rn(1,9)+Rn(1,9)/10],['litres','ml',1000,Rn(1,5)+Rn(1,9)/10]]),ans=Math.round(v*k);return W(mk(`Convert ${v} ${big} into ${small}.`,ans,[Math.round(v*k/10),Math.round(v*k*10),v],`Unit Mirror: going from a big unit to a small one, the number gets bigger. 1 ${big==='litres'?'litre':big} = ${k} ${small}, so ${v} × ${k} = ${ans} ${small}`,' '+small),'Unit Mirror')},
+  ()=>{const [cm,km]=pick([[3,2],[4,5],[6,2],[5,3],[7,4],[2.5,2]]);return W(mk(`On a map, 1 cm stands for ${km} km. Two temples are ${cm} cm apart on the map. How far apart are they really?`,cm*km,[cm+km,cm*km*10,km],`Shadow Stretch: every length is multiplied by the scale. ${cm} × ${km} = ${fN(cm*km)} km`,' km'),'Shadow Stretch',QF.map(cm,`1 cm : ${km} km`))},
+  ()=>{const p=pick([10,15,20,25,30,40]),n=Rn(4,30)*10,up=pick([1,0]),mult=up?1+p/100:1-p/100;return W(mk(`What single multiplier ${up?'increases':'decreases'} an amount by ${p}%?`,fN(mult),[fN(p/100),fN(up?1-p/100:1+p/100),fN(1+p/10)],`Light Shift: start at 100%, then ${up?'add':'take away'} ${p}%: ${up?100+p:100-p}% = ${fN(mult)}`),'Light Shift')},
+  ()=>{const p=pick([10,20,25,50]),o=Rn(4,30)*10,v=o*(1+p/100);return W(mk(`After a ${p}% increase, a price is £${fN(v)}. What was the original price?`,'£'+o,['£'+fN(v*(1-p/100)),'£'+fN(v-p),'£'+fN(v/p)],`Light Shift: the multiplier is ${fN(1+p/100)}. Divide to reverse it: £${fN(v)} ÷ ${fN(1+p/100)} = £${o}`),'Light Shift')},
+  ()=>{const s=pick([4,5,6,8,10,12,15,20]),t=pick([2,3,4,5]);return W(mk(`Kage runs across the rooftops at ${s} m/s for ${t} seconds. How far does he go?`,s*t,[s+t,s/t,s*t*2],`Light Speed: distance = speed × time = ${s} × ${t} = ${s*t} m`,' m'),'Light Speed')},
+  ()=>{const s=pick([30,40,45,50,60,80]),t=pick([2,3,4]);return W(mk(`A cart travels ${s*t} km in ${t} hours. What is its average speed?`,s,[s*t*t,s*t-t,s+t],`Light Speed: speed = distance ÷ time = ${s*t} ÷ ${t} = ${s} km/h`,' km/h'),'Light Speed')}],
+ mei:[
+  ()=>{const r=Rn(1,6),b=Rn(1,6),g=Rn(1,6),N=r+b+g,[nm,c]=pick([['red',r],['blue',b],['green',g]]);return W(mk(`A bag has ${r} red, ${b} blue and ${g} green counters. What is the probability of picking ${nm}?`,`${c}/${N}`,[`${c}/${N-c}`,`${N-c}/${N}`,`1/${N}`,`1/3`],`Fate Number: ${c} ${nm} out of ${N} counters = ${c}/${N}`),'Fate Number')},
+  ()=>{const p=Rn(5,95)/100;return W(mk(`The probability of rain is ${fN(p)}. What is the probability it doesn’t rain?`,+(1-p).toFixed(2),[p,+(1+p).toFixed(2),0.5],`Full Destiny: all the outcomes add up to 1. 1 − ${fN(p)} = ${fN(+(1-p).toFixed(2))}`),'Full Destiny')},
+  ()=>{const p=pick([.1,.2,.25,.3,.4,.5,.6,.75]),n=pick([20,40,60,80,100,120,200]);return W(mk(`The probability of winning a game is ${p}. You play ${n} times. How many wins do you expect?`,p*n,[n-p*n,p*n/2,p*n+10],`Future Sight: probability × number of trials. ${p} × ${n} = ${fN(p*n)}`),'Future Sight')},
+  ()=>{const [ev,k]=pick([['an even number',3],['a number greater than 4',2],['a 6',1],['a number less than 3',2],['an odd number',3],['a 1, 2 or 3',3],['a number greater than 1',5]]);return W(mk(`You roll a fair six-sided dice. What is the probability of rolling ${ev}?`,`${k}/6`,[`${6-k}/6`,`${k}/12`,`${k+1}/6`,`1/${k+1}`],`Fate Number: ${k} of the 6 outcomes are ${ev}, so ${k}/6`),'Fate Number')},
+  ()=>{const a=Rn(1,5)/10,b=Rn(1,4)/10,c=+(1-a-b).toFixed(1);return W(mk(`A spinner lands on red, blue or green. P(red) = ${a} and P(blue) = ${b}. What is P(green)?`,c,[+(a+b).toFixed(1),+(1-a).toFixed(1),+(1+a+b).toFixed(1)],`Full Destiny: all outcomes add to 1. 1 − ${a} − ${b} = ${c}`),'Full Destiny')},
+  ()=>W(mk('Which of these could NOT be a probability?',pick(['1.2','1.5','−0.3','2']),['0.7','1/4','0','0.05'],'Fate Scale: every probability is between 0 and 1'),'Fate Scale'),
+  ()=>{const [t,k]=pick([['a total of 7',6],['a double',6],['a total of 10',3],['a total of 2',1],['a total of 9',4],['a total of 12',1]]);return W(mk(`Two fair dice are rolled and the scores are added. Use the sample space grid: what is the probability of ${t}?`,`${k}/36`,[`${k}/12`,`${k}/6`,`1/${t.match(/\d+/)?t.match(/\d+/)[0]:2}`],`Fate Grid: there are 6 × 6 = 36 outcomes, and ${k} of them give ${t}. So ${k}/36`),'Fate Grid',QF.dice2())},
+  ()=>{const a=Rn(2,9),ab=Rn(1,6),b=Rn(2,9),o=Rn(1,6),N=a+ab+b+o;return W(mk(`The Venn diagram shows ${N} villagers who play football (F) and tennis (T). What is the probability that a villager chosen at random plays both?`,`${ab}/${N}`,[`${a+ab}/${N}`,`${ab}/${a+ab+b}`,`${o}/${N}`],`Fate Circles: ‘both’ is the overlap. ${ab} out of ${N} = ${ab}/${N}`),'Fate Circles',QF.venn(a,ab,b,o,'Football','Tennis'))},
+  ()=>{const p=pick([.2,.3,.4,.6]),q=+(1-p).toFixed(1);return W(mk(`The probability of rain each day is ${p}. Using the tree diagram, what is the probability it rains on BOTH days?`,fN(+(p*p).toFixed(2)),[fN(+(p+p).toFixed(2)),fN(p),fN(+(p*q).toFixed(2))],`Fate Branches: multiply along the branches. ${p} × ${p} = ${fN(+(p*p).toFixed(2))}`),'Fate Branches',QF.tree([String(p),String(q),String(p),String(q)],['Rain','No rain'],['Rain','No rain']))},
+  ()=>{const r=Rn(2,6),b=Rn(2,6),N=r+b;return W(mk(`A bag has ${r} red and ${b} blue sweets. Mei takes a red one and eats it. What is the probability the next sweet is red?`,`${r-1}/${N-1}`,[`${r}/${N}`,`${r-1}/${N}`,`${r}/${N-1}`],`No Return: after each pick, take one away. There are now ${r-1} red out of ${N-1} sweets`),'No Return',QF.bag([[r,'#e03b3b'],[b,'#3a6ff0']]))}],
+ sora:[
+  ()=>{const xs=[Rn(1,20),Rn(1,20),Rn(1,20),Rn(1,20)],s=xs.reduce((a,b)=>a+b),opts=[];for(let v=1;v<=20;v++)if((s+v)%5===0)opts.push(v);xs.push(pick(opts));const S=s+xs[4],m=S/5,o=[...xs].sort((a,b)=>a-b);return W(mk(`Find the mean of ${xs.join(', ')}.`,m,[S,o[2],m+1],`Four Scouts, mean: add them up, ${S}, then divide by how many there are: ${S} ÷ 5 = ${m}`),'Four Scouts')},
+  ()=>{const n=pick([5,7]),xs=Array.from({length:n},()=>Rn(1,30)),o=[...xs].sort((a,b)=>a-b),md=o[(n-1)/2];return W(mk(`Find the median of ${xs.join(', ')}.`,md,[xs[(n-1)/2],o[(n-1)/2+1],o[(n-1)/2-1]],`Scout’s Choice: order the data first: ${o.join(', ')}. The middle value is ${md}`),'Scout’s Choice')},
+  ()=>{const xs=Array.from({length:6},()=>Rn(1,30)),o=[...xs].sort((a,b)=>a-b),md=(o[2]+o[3])/2;return W(mk(`Find the median of ${xs.join(', ')}.`,md,[(xs[2]+xs[3])/2,o[2],o[3]],`Scout’s Choice: order first: ${o.join(', ')}. Halfway between ${o[2]} and ${o[3]} is ${fN(md)}`),'Scout’s Choice')},
+  ()=>{const base=shuf([...Array(20)].map((_,i)=>i+1)).slice(0,5),mo=base[0],xs=shuf([...base,mo,mo]),o=[...xs].sort((a,b)=>a-b);return W(mk(`Find the mode of ${xs.join(', ')}.`,mo,[o[3],Math.max(...xs),Math.min(...xs)],`Four Scouts, mode: ${mo} appears three times, more than any other value`),'Four Scouts')},
+  ()=>{const xs=Array.from({length:6},()=>Rn(1,40)),mx=Math.max(...xs),mn=Math.min(...xs);return W(mk(`Find the range of ${xs.join(', ')}.`,mx-mn,[mx,mx+mn,mx-mn+1],`Four Scouts, range: biggest − smallest = ${mx} − ${mn} = ${mx-mn}`),'Four Scouts')},
+  ()=>{const f=[Rn(1,6),Rn(2,8),Rn(1,6),Rn(1,5)],vals=[0,1,2,3],mo=vals[f.indexOf(Math.max(...f))];if(f.filter(v=>v===Math.max(...f)).length>1)f[vals.indexOf(mo)]++;const tot=f.reduce((a,b)=>a+b),sum=f.reduce((a,v,i)=>a+v*vals[i],0);
+   return pick([()=>W(mk(`Sora counted the lanterns outside each house. Using the frequency table, what is the modal number of lanterns?`,mo,[Math.max(...f),vals.filter(v=>v!==mo)[0],tot],`Scout Report: the mode is the value with the highest frequency, not the frequency itself. Most houses had ${mo}`),'Scout Report',QF.table(vals.map((v,i)=>[v,f[i]]),['Lanterns','Houses'])),
+    ()=>W(mk(`Using the frequency table, how many lanterns were there altogether?`,sum,[tot,vals.reduce((a,b)=>a+b),sum+tot],`Scout Report: multiply each value by its frequency, then add: ${f.map((v,i)=>vals[i]+' × '+v).join(' + ')} = ${sum}`),'Scout Report',QF.table(vals.map((v,i)=>[v,f[i]]),['Lanterns','Houses']))])()},
+  ()=>{const a=pick([60,80,90,100,120]),b=pick([40,60,70,90]),c=pick([30,45,50,60]),d=360-a-b-c;return W(mk(`A pie chart shows how travellers reached a village. Three angles are ${a}°, ${b}° and ${c}°. What is the missing angle?`,d,[180-a-b-c>0?180-a-b-c:d+20,a+b+c,d+10],`Map Check: the angles in a pie chart add up to 360°. 360 − ${a} − ${b} − ${c} = ${d}°`,'°'),'Map Check',QF.pie([a,b,d,c],[a+'°',b+'°','?',c+'°']))},
+  ()=>{const ma=Rn(10,20),ra=Rn(3,8),mb=ma+pick([-3,3,4]),rb=ra+pick([6,8,10]);return W(mk(`Village A: mean ${ma} rice sacks, range ${ra}. Village B: mean ${mb}, range ${rb}. Which statement is true?`,`Village A’s harvests were more consistent`,[`Village B’s harvests were more consistent`,`Both villages were equally consistent`,`Village ${mb>ma?'A':'B'} had the higher average`],`Twin Lens: compare an average AND the spread. A smaller range means more consistent, so Village A`),'Twin Lens')},
+  ()=>{const [kind,pts,xl,yl]=pick([['positive',[[5,10],[12,22],[20,30],[28,42],[36,48],[44,62],[55,70],[66,84],[78,92]],'Hours practised','Score'],['negative',[[5,90],[14,82],[22,70],[30,64],[40,52],[50,44],[60,30],[72,22],[85,12]],'Temperature','Hot drinks sold'],['no',[[6,40],[14,82],[22,20],[33,64],[42,35],[51,88],[60,15],[70,55],[82,70]],'Shoe size','Test score']]);
+   return W(mk(`What type of correlation does the scatter graph show?`,kind==='no'?'No correlation':kind[0].toUpperCase()+kind.slice(1)+' correlation',['Positive correlation','Negative correlation','No correlation','Proof that one causes the other'].filter(o=>o!==(kind==='no'?'No correlation':kind[0].toUpperCase()+kind.slice(1)+' correlation')),`Hidden Link: ${kind==='positive'?'as one goes up, so does the other':kind==='negative'?'as one goes up, the other goes down':'the points show no pattern'}. Correlation shows a link, not proof of cause`),'Hidden Link',QF.scatter(pts,xl,yl))}]
+};
+GEN.akane=[...GEN.akane,...GEN.geoP,...GEN.geoA];delete GEN.geoP;delete GEN.geoA;
+
+{const mn=n=>n<0?'−'+(-n):String(n),tm=(c,v,first)=>{if(c===0)return '';const a=Math.abs(c),co=(a===1&&v)?'':a;return (c<0?(first?'−':' − '):(first?'':' + '))+co+v},ex=(...ts)=>{let o='';ts.forEach(([c,v])=>{o+=tm(c,v,o==='')});return o||'0'};
+const f4=q=>{let k=1;while(q.opts.length<4&&k<30){const sg=(k%2?1:-1)*Math.ceil(k/2);k++;const m=[...q.a.matchAll(/\d+/g)];if(!m.length)break;const L=m[m.length-1],v=+L[0]+sg;if(v<0)continue;const c=q.a.slice(0,L.index)+v+q.a.slice(L.index+L[0].length);if(!q.opts.includes(c))q.opts.push(c)}q.opts=shuf(q.opts);return q};
+GEN.daichi=[
+ ()=>{const a=Rn(2,7),b=Rn(2,9),c=Rn(1,6),d=Rn(1,6);return f4(mk(`Simplify ${ex([a,'x'],[b,'y'],[c,'x'],[d,'y'])}.`,ex([a+c,'x'],[b+d,'y']),[`${a+b+c+d}xy`,ex([a+c,'x'],[b-d,'y']),ex([a+b,'x'],[c+d,'y'])],`Foundation Stones: only like terms combine. ${ex([a,'x'],[c,'x'])} = ${a+c}x and ${ex([b,'y'],[d,'y'])} = ${b+d}y`))},
+ ()=>{const k=Rn(2,9),b=Rn(1,9),sg=pick([1,-1]);return f4(mk(`Expand ${k}(x ${sg>0?'+':'−'} ${b}).`,ex([k,'x'],[sg*k*b,'']),[ex([k,'x'],[sg*b,'']),ex([1,'x'],[sg*k*b,'']),ex([k,'x'],[sg*(k+b),''])],`Pillar Pair: multiply every term inside by ${k}: ${k} × x = ${k}x and ${k} × ${mn(sg*b)} = ${mn(sg*k*b)}`))},
+ ()=>{const a=Rn(1,7),b=Rn(1,7)*pick([1,-1]);return f4(mk(`Expand (x + ${a})(x ${b<0?'−':'+'} ${Math.abs(b)}).`,ex([1,'x²'],[a+b,'x'],[a*b,'']),[ex([1,'x²'],[a*b,'']),ex([1,'x²'],[a*b,'x'],[a+b,'']),ex([1,'x²'],[a+b,'x'],[a+b,''])],`Pillar Pair: x × x = x², x × ${mn(b)} + ${a} × x = ${a+b===0?'0, so no x term':ex([a+b,'x'])}, and ${a} × ${mn(b)} = ${mn(a*b)}`))},
+ ()=>{const a=Rn(2,9),x=Rn(-5,12),b=Rn(1,20),c=a*x+b;return f4(mk(`Solve ${a}x + ${b} = ${mn(c)}.`,`x = ${mn(x)}`,[`x = ${mn(Math.round((c+b)/a))}`,`x = ${mn(c-b)}`,`x = ${mn(x+1)}`],`Balance Stone: subtract ${b} from both sides (${a}x = ${mn(c-b)}), then divide both sides by ${a}: x = ${mn(x)}`))},
+ ()=>{const x=Rn(1,9);let a,c;do{a=Rn(3,9);c=Rn(1,a-1)}while(a===c);const b=Rn(1,12),d=a*x+b-c*x;return f4(mk(`Solve ${a}x + ${b} = ${c===1?'':c}x + ${d}.`,`x = ${x}`,[`x = ${mn(Math.round((d+b)/(a+c)))||x+2}`,`x = ${d-b}`,`x = ${x+1}`],`Balance Stone: take ${c===1?'':c}x from both sides (${ex([a-c,'x'],[b,''])} = ${d}), then ${ex([a-c,'x'])} = ${d-b}, so x = ${x}`))},
+ ()=>{const x=Rn(2,6),y=Rn(1,9),a=Rn(2,5);return f4(mk(`Find the value of ${a}x² − y when x = ${x} and y = ${y}.`,a*x*x-y,[(a*x)**2-y,a*2*x-y,a*x*x+y],`Formula Forge: x² = ${x*x}, so ${a} × ${x*x} − ${y} = ${a*x*x-y}. Square before you multiply`))},
+ ()=>{const d=Rn(2,9),c=Rn(-6,8),t=[1,2,3,4].map(n=>d*n+c);return f4(mk(`Find the nth term of the sequence ${t.join(', ')}, …`,ex([d,'n'],[c,'']),[ex([1,'n'],[d,'']),ex([d,'n'],[t[0],'']),ex([c||1,'n'],[d,''])],`Stepping Stones: it goes up by ${d}, so ${d}n. ${d} × 1 = ${d}, and the first term is ${mn(t[0])}, so add ${mn(c)}`))},
+ ()=>{const m=Rn(-6,7)||3,c=Rn(-9,9)||4;return f4(mk(`What is the gradient of y = ${ex([m,'x'],[c,''])}?`,mn(m),[mn(c),ex([m,'x']),mn(-m)],`Grid Guard: in y = mx + c, the gradient is the number in front of x: ${mn(m)}`))},
+ ()=>{const a=Rn(2,6),x=Rn(1,9),b=Rn(1,12),c=a*x+b;return f4(mk(`Solve ${a}x + ${b} < ${c}.`,`x < ${x}`,[`x > ${x}`,`x < ${c-b}`,`x < ${mn(Math.round((c+b)/a))}`,`x ≤ ${x}`].filter(o=>o!==`x < ${x}`),`Boundary Wall: subtract ${b} from both sides (${a}x < ${c-b}), then divide by ${a}: x < ${x}`))}
+];}
+{const TN={akane:['Angle Slash','Parallel Double Strike','180° Search','Kakugan Guard','Steady Blade','Clan Seal','Hypotenuse Cut','Area Guard','Shadow Sight','Fortress Breaker','Spin Step','Echo Blade'],daichi:['Foundation Stones','Pillar Pair','Formula Forge','Balance Stone','Boundary Wall','Grid Guard','Curved Ridge','Stepping Stones']};
+ const RN={'Full spin':'Angle Slash','Cross cut':'Angle Slash','Field Sweep':'Area Guard','180° Search ×2':'180° Search'};
+ for(const id in TN)GEN[id]=GEN[id].map(g=>()=>{const q=g();if(q.ex)for(const k in RN)if(q.ex.startsWith(k))q.ex=RN[k]+q.ex.slice(k.length);if(!q.tech){const t=TN[id].find(n=>q.ex&&q.ex.startsWith(n));if(t)q.tech=t}return q})}
+const CHAMPS=[
+ {id:'akane',faces:['akane'],name:'Akano Ikaro',topic:'Geometry and measures',ch:0,study:'Rewatch the <a href="#geo">Geometry episodes</a> for any technique that slipped, then try again.',atk:['Angle Slash!','Parallel Double Strike!','180° Search!','Hypotenuse Cut!','Area Guard!','Fortress Breaker!'],col:'#c8102e',fx:'slash'},
+ {id:'riku',faces:['riku'],name:'Riku Triazaki',topic:'Number',ch:0,study:'Rewatch the <a href="#num">Number episodes</a> for any technique that slipped, then try again.',atk:['Triple Edge Strike!','Sign Strike!','Common Blade!','Long Edge Slash!'],col:'#2f6fe0',fx:'triple'},
+ {id:'daichi',faces:['daichi'],name:'Daichi',topic:'Algebra',ch:0,study:'Rewatch the <a href="#alg">Algebra episodes</a> for any technique that slipped, then try again.',atk:['Pillar Pair!','Formula Forge!','Boundary Wall!','Curved Ridge!'],col:'#ff8a1f',fx:'kitsune'},
+ {id:'twins',faces:['hikari','kage'],name:'Hikari & Kage',topic:'Ratio and proportion',study:'Rewatch the <a href="#rat">Ratio episodes</a> for any technique that slipped, then try again.',ch:1,atk:['Fair Split!','Light Shift!','Light Speed!'],col:'#7a5cff',fx:'twin'},
+ {id:'mei',faces:['mei'],name:'Mei',topic:'Probability',study:'Rewatch the <a href="#pro">Probability episodes</a> for any technique that slipped, then try again.',ch:2,atk:['Fate Number!','Future Sight!','Fate Circles!','Fate Branches!'],col:'#e0407a',fx:'star'},
+ {id:'sora',faces:['sora'],name:'Sora',topic:'Statistics',study:'Rewatch the <a href="#sta">Statistics episodes</a> for any technique that slipped, then try again.',ch:3,atk:['Four Scouts!','Scout Report!','Twin Lens!'],col:'#1a8a8a',fx:'arrows'}
+];
+const KATK=['Crumble Curse!','Mistake Wave!','Slip Strike!','Kuzure Crush!'];
+const KTAUNT=['You fell for my trick!','Ha! A silly slip!','Crumble, little hero!','My tricks are working!'];
+const CHIT=['Direct hit!','Clean strike!','Kuzure staggers!','Critical hit!'];
+const DMG_C=17,DMG_K=20;
+let medals={};try{medals=JSON.parse(localStorage.getItem('shapechance-arena')||'{}')}catch(e){medals={}}
+const saveMedals=()=>{try{localStorage.setItem('shapechance-arena',JSON.stringify(medals))}catch(e){}};
+const $=id=>document.getElementById(id);
+const champSel=$('champSel');
+function drawChamps(){champSel.innerHTML=CHAMPS.map(c=>c.soon?`<button class="champ soon" disabled><span class="cf">${c.faces.map(face).join('')}</span><span class="cn">${c.name}</span><span class="ct">${c.topic}</span><span class="cw">Quest coming soon</span></button>`:`<button class="champ" data-champ="${c.id}"><span class="cf">${c.faces.map(face).join('')}</span><span class="cn">${c.name}</span><span class="ct">${c.topic}</span><span class="cw">${medals[c.id]?`Wins: ${medals[c.id]}`:'Not yet won'}</span></button>`).join('')}
+drawChamps();
+const FX={
+ kitsune:c=>`<svg viewBox="0 0 100 100"><path d="M20 70Q10 40 30 20Q34 40 44 44Q50 38 56 44Q66 40 70 20Q90 40 80 70Q66 92 50 92Q34 92 20 70Z" fill="#fff" stroke="#111" stroke-width="3"/><path d="M30 20L36 36M70 20L64 36" stroke="${c}" stroke-width="5"/><path d="M36 60l8 4M64 60l-8 4" stroke="#c8102e" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="76" r="4" fill="#111"/><path d="M8 60q-6-14 6-26M92 60q6-14-6-26M14 88q-10-8-6-22M86 88q10-8 6-22" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+ shield:()=>`<svg viewBox="0 0 100 100"><path d="M50 6L88 20V48C88 72 70 88 50 96C30 88 12 72 12 48V20Z" fill="#1f7ae0" fill-opacity=".55" stroke="#fff" stroke-width="6"/><path d="M50 22V80M30 46H70" stroke="#fff" stroke-width="6"/></svg>`,
+ slash:c=>`<svg viewBox="0 0 100 100"><path d="M10 90L90 10" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M10 90L90 10" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M20 30L80 70" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M20 30L80 70" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`,
+ triple:c=>`<svg viewBox="0 0 100 100">${[[8,62],[28,82],[48,102]].map(([a,b],i)=>`<path d="M${a} ${b}L${a+50} ${b-58}" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity="${1-i*.15}"/><path d="M${a} ${b}L${a+50} ${b-58}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join('')}<path d="M20 90H90V25Z" fill="none" stroke="#ffd400" stroke-width="5" stroke-linejoin="round"/></svg>`,
+ tri:c=>`<svg viewBox="0 0 100 100"><path d="M15 85H85V15Z" fill="${c}" fill-opacity=".35" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M15 85L85 15" stroke="#ffd400" stroke-width="7"/><path d="M73 85V73H85" fill="none" stroke="#fff" stroke-width="4"/></svg>`,
+ block:c=>`<svg viewBox="0 0 100 100"><path d="M20 35L50 20L80 35V70L50 85L20 70Z" fill="${c}" stroke="#111" stroke-width="4"/><path d="M20 35L50 50L80 35M50 50V85" stroke="#111" stroke-width="4" fill="none"/></svg>`,
+ twin:c=>`<svg viewBox="0 0 100 100"><circle cx="35" cy="50" r="24" fill="#f1df9a" stroke="#fff" stroke-width="5"/><circle cx="65" cy="50" r="24" fill="#2d2d44" stroke="${c}" stroke-width="5"/><path d="M50 10V90" stroke="#fff" stroke-width="5" stroke-dasharray="8 6"/></svg>`,
+ star:c=>`<svg viewBox="0 0 100 100"><path d="M50 5L61 38L95 38L67 58L78 92L50 71L22 92L33 58L5 38L39 38Z" fill="${c}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="38" y="38" width="24" height="24" rx="4" fill="#fff"/><circle cx="45" cy="45" r="3"/><circle cx="55" cy="55" r="3"/></svg>`,
+ arrows:c=>`<svg viewBox="0 0 100 100">${[25,50,75].map(y=>`<path d="M5 ${y}H75M62 ${y-10}L78 ${y}L62 ${y+10}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`
+};
+const stage2=$('stage2');
+stage2.innerHTML=`<svg class="abg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1238"/><stop offset=".55" stop-color="#c8102e"/><stop offset="1" stop-color="#ffb347"/></linearGradient>
+ <radialGradient id="flr" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#d9c7a3"/><stop offset="1" stop-color="#8a7350"/></radialGradient></defs>
+ <rect width="800" height="450" fill="url(#sky)"/>
+ <circle cx="400" cy="150" r="70" fill="#ffd400" opacity=".85"/>
+ ${[...Array(48)].map((_,i)=>`<circle cx="${8+i*16.5}" cy="${232+((i*7)%3)*6}" r="9" fill="#1a0c22"/>`).join('')}
+ <rect x="0" y="240" width="800" height="40" fill="#1a0c22"/>
+ ${[60,250,550,740].map(x=>`<rect x="${x-14}" y="120" width="28" height="160" fill="#5a4636" stroke="#111" stroke-width="3"/><path d="M${x-14} 130h28v60l-14 -12l-14 12z" fill="${x<400?'#c8102e':'#3a1650'}" stroke="#111" stroke-width="2"/>`).join('')}
+ <ellipse cx="400" cy="380" rx="520" ry="130" fill="url(#flr)" stroke="#111" stroke-width="4"/>
+ <ellipse cx="400" cy="380" rx="300" ry="70" fill="none" stroke="#6b5636" stroke-width="3" stroke-dasharray="14 10"/>
+ <ellipse cx="190" cy="392" rx="95" ry="18" fill="#000" opacity=".25"/><ellipse cx="610" cy="392" rx="95" ry="18" fill="#000" opacity=".25"/></svg>
+ <div class="hpbox l"><b id="hpNameC"></b><div class="hpbar"><i id="hpC"></i></div><span id="hpTC"></span></div>
+ <div class="hpbox r"><b id="hpNameK">Kuzure</b><div class="hpbar"><i id="hpK"></i></div><span id="hpTK"></span></div>
+ <div class="spr" id="sprC"></div><div class="spr" id="sprK">${villain()}</div>
+ <div class="fxl" id="fxl"></div><div class="banner" id="banner"></div><div class="endscr" id="endscr" hidden></div>`;
+const B={};window.SCB=B;
+let actx=null,muted=false;
+function snd(kind){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,g=actx.createGain();g.connect(actx.destination);
+ const tone=(type,f0,f1,d,v,st=0)=>{const o=actx.createOscillator(),gg=actx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t+st);o.frequency.exponentialRampToValueAtTime(f1,t+st+d);gg.gain.setValueAtTime(v,t+st);gg.gain.exponentialRampToValueAtTime(.001,t+st+d);o.connect(gg);gg.connect(g);o.start(t+st);o.stop(t+st+d)};
+ const noise=(d,v,f,st=0)=>{const b=actx.createBuffer(1,actx.sampleRate*d,actx.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/x.length);const s=actx.createBufferSource(),fl=actx.createBiquadFilter(),gg=actx.createGain();fl.type='bandpass';fl.frequency.setValueAtTime(f,t+st);fl.frequency.exponentialRampToValueAtTime(f*3,t+st+d);gg.gain.value=v;s.buffer=b;s.connect(fl);fl.connect(gg);gg.connect(g);s.start(t+st)};
+ if(kind==='atk'){noise(.3,.7,600);tone('sine',180,45,.4,.8,.25)}
+ if(kind==='kz'){tone('sawtooth',140,50,.6,.25);tone('sine',70,35,.6,.7,.3)}
+ if(kind==='win')[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.35,.35,i*.13));
+ if(kind==='lose')[392,330,262,196].forEach((f,i)=>tone('triangle',f,f*.98,.4,.3,i*.18));
+}catch(e){}}
+function hpPaint(){
+ const pc=Math.max(0,B.hc),pk=Math.max(0,B.hk);
+ $('hpC').style.width=pc+'%';$('hpK').style.width=pk+'%';
+ $('hpC').style.background=pc>50?'#1f9d55':pc>25?'#ffb400':'#e4002b';$('hpK').style.background=pk>50?'#1f9d55':pk>25?'#ffb400':'#e4002b';
+ $('hpTC').textContent=`${pc} HP`;$('hpTK').textContent=`${pk} HP`;
+}
+function anim(el,cls,ms){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),ms)}
+function banner(text,col){const b=$('banner');b.innerHTML=`<span style="--bc:${col}">${text}</span>`;anim(b,'show',1300)}
+function float(text,side,col){const d=document.createElement('div');d.className='dmg '+side;d.style.color=col;d.textContent=text;$('fxl').appendChild(d);setTimeout(()=>d.remove(),1300)}
+function startBattle(id,o){
+ o=o||{};const c=o.champ||CHAMPS.find(x=>x.id===id);let qs;
+ if(o.make)qs=o.make();else{const pool=GEN[id];let last=-1;const gen=()=>{let k;do{k=Rn(0,pool.length-1)}while(k===last&&pool.length>1);last=k;return pool[k]()};
+  if(window.QUEST&&QUEST.levelQs){qs=QUEST.levelQs(gen,10);if(!o.onAnswer)o.onAnswer=QUEST.logAns}else{qs=[];for(let i=0;i<10;i++)qs.push(gen())}}
+ Object.assign(B,{c,qs,o,n:o.n||qs.length,dc:o.dmgC||DMG_C,dk:o.dmgK||DMG_K,i:0,hc:100,hk:100,ok:0,streak:0,busy:false,over:false});
+ $('arenaBox').hidden=false;$('endscr').hidden=true;
+ if(c.poses)Object.values(c.poses).forEach(f=>{new Image().src=f});
+ $('sprC').innerHTML=c.poses?`<div class="posed"><img src="${c.poses.ready}" alt="${c.name}"></div>`:`<div class="${c.faces.length>1?'pair':''}">${c.faces.map(face).join('')}</div>`;
+ $('hpNameC').textContent=c.name;$('hpNameK').textContent=o.foe?o.foe.name:'Kuzure';$('sprK').innerHTML=o.foe?o.foe.svg:villain();$('sprK').classList.toggle('oro',!!o.foe);hpPaint();showQ();if(o.intro)o.intro();$('quit').textContent=o.foe?'Leave the Final Battle':o.make?'Back to the quest':'Change champion';
+ $('arenaBox').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+ banner(o.title?'FIGHT!':'FIGHT!','#ffd400');snd('atk');
+}
+function showQ(){
+ const q=B.qs[B.i];B.busy=false;if(B.o.onShow)B.o.onShow(q);clearTimeout(B.pt);setPose('think');if(!q.def)B.pt=setTimeout(()=>{if(!B.busy&&!B.over)setPose('ready')},2500);
+ $('qn').textContent=`${B.o.title?B.o.title+' · ':''}Question ${B.i+1} of ${B.n}`;
+ $('qtext').innerHTML=(q.def?`<span class="deftag">Defence: spot ${B.o.foe?B.o.foe.name:'Kuzure'}’s trick</span>`:'')+q.q.replace(/</g,'&lt;');
+ {const fg=q.fig||(window.QF?QF.auto(q.q):'');if(fg)$('qtext').innerHTML+=`<span class="qfig">${fg}</span>`;}
+ $('opts').innerHTML=q.explain?`<form class="tform why" id="tform" autocomplete="off"><label class="whyl" for="tin">Answer in your own words, and say why</label><textarea id="tin" rows="3" placeholder="Because…"></textarea><button type="submit">Explain</button><span class="thint">Level up: no options this time. Write your reason in a sentence.</span></form>`:q.typed?`<form class="tform" id="tform" autocomplete="off"><input id="tin" aria-label="Type your answer" placeholder="Type your answer" inputmode="text"><button type="submit">Strike!</button><span class="thint">Typed answer · fractions, decimals, units optional</span></form>`:q.opts.map((o,j)=>`<button class="opt" data-opt="${j}">${o}</button>`).join('');
+ if(q.typed||q.explain)setTimeout(()=>{const t=$('tin');if(t)t.focus({preventScroll:true})},60);
+ $('qfb').innerHTML='';$('qnext').hidden=true;
+}
+function answer(j){
+ if(B.busy||B.over)return;B.busy=true;clearTimeout(B.pt);
+ const q=B.qs[B.i],typed=typeof j==='object',right=typed?j.ok:q.opts[j]===q.a,c=B.c;$('qfb').innerHTML='';if(B.o.onAnswer)B.o.onAnswer(q,right);
+ if(typed){const t=$('tin');t.disabled=true;t.classList.add(right?'good':'bad');$('tform').querySelector('button').disabled=true}
+ else document.querySelectorAll('#opts .opt').forEach((b,k)=>{b.disabled=true;if(q.opts[k]===q.a)b.classList.add('good');else if(k===j)b.classList.add('bad')});
+ if(right){
+  B.ok++;B.streak++;
+  if(q.def){banner('BLOCKED! '+(q.tech||''),'#1f7ae0');snd('atk');const sh=document.createElement('div');sh.className='fx onC';sh.innerHTML=FX.shield();$('fxl').appendChild(sh);setTimeout(()=>sh.remove(),900);}
+  else banner(q.tech?q.tech+'!':c.atk[(B.streak-1)%c.atk.length],c.col);
+  if(!q.def)snd('atk');anim($('sprC'),'lunge-r',800);setPose('attack',1000);
+  setTimeout(()=>{const f=document.createElement('div');f.className='fx onK';f.innerHTML=FX[c.fx](c.col);$('fxl').appendChild(f);setTimeout(()=>f.remove(),900);
+   anim($('sprK'),'hit',700);B.hk=Math.max(0,B.hk-B.dc);hpPaint();float(`−${B.dc}`,'onK','#ffd400')},q.def?600:350);
+  $('qfb').innerHTML=`<b class="hit">${q.explain?'Well explained!':q.def?'Trick spotted, counter-attack!':pick(CHIT)}</b> ${q.explain?`<b>${q.a}.</b> ${q.explain.m}`:q.ex}`;
+ }else{
+  B.streak=0;banner(pick(B.o.foe?B.o.foe.atk:KATK),B.o.foe?B.o.foe.col:'#3a1650');snd('kz');anim($('sprK'),'lunge-l',800);
+  setTimeout(()=>{const f=document.createElement('div');f.className='orb';$('fxl').appendChild(f);setTimeout(()=>f.remove(),700)},150);
+  setTimeout(()=>{anim($('sprC'),'hit',700);B.hc=Math.max(0,B.hc-B.dk);hpPaint();float(`−${B.dk}`,'onC','#ff5a5a')},550);
+  setTimeout(()=>{if(!B.over)setPose('teach')},1250);
+  $('qfb').innerHTML=`<b class="miss">${B.o.foe?B.o.foe.name:'Kuzure'}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> The answer was <b>${q.a}</b>. ${q.explain?q.explain.m:q.ex}`;
+ }
+ setTimeout(()=>{
+  if(B.hk<=0||B.hc<=0||B.i>=B.n-1)return endBattle(B.hk<=0||(B.hc>0&&B.hk<B.hc));
+  $('qnext').hidden=false;$('qnext').focus({preventScroll:true});
+ },1300);
+}
+function setPose(k,ms){const c=B.c,img=$('sprC').querySelector('.posed img');if(!c||!c.poses||!img||!c.poses[k])return;img.src=c.poses[k];if(ms)setTimeout(()=>{if(!B.over)img.src=c.poses.ready},ms)}
+function endBattle(won){
+ B.over=true;const c=B.c,e=$('endscr'),o=B.o,quest=!!o.make;
+ if(won){setPose('win');if(!quest){medals[c.id]=(medals[c.id]||0)+1;saveMedals();drawChamps()}if(o.onWin)o.onWin();snd('win');anim($('sprK'),'ko',1600)}else{snd('lose');anim($('sprC'),'ko',1600)}
+ const back=quest?'<button class="ghost" data-backq>Back to the quest</button>':'<button class="ghost" data-pickc>Choose another champion</button>';
+ const study=o.study||c.study||`Read <a href="#ch${c.ch}">Chapter ${c.ch}</a> again, or watch its episode, then come back stronger.`;
+ setTimeout(()=>{e.hidden=false;e.className='endscr '+(won?'won':'lost');
+  if(o.endHtml){e.innerHTML=o.endHtml(won);return}
+  e.innerHTML=won?`<div class="dg big">VICTORY!</div><p><b>${c.name}</b> ${c.faces.length>1?'defeat':'defeats'} Kuzure with ${B.ok} correct answer${B.ok===1?'':'s'}.</p><p>${quest&&o.title&&o.title.startsWith('Practice')?'Technique mastered! ':''}見事 (mígoto): splendid!</p><div class="row"><button data-again>Rematch</button>${back}</div>`
+  :`<div class="dg big">KUZURE WINS…</div><p>This time. ${study}</p><div class="row"><button data-again>Rematch</button>${back}</div>`},1100);
+}
+champSel.addEventListener('click',e=>{const b=e.target.closest('[data-champ]');if(b&&!b.disabled)startBattle(b.dataset.champ)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b)answer(+b.dataset.opt)});
+$('opts').addEventListener('submit',e=>{e.preventDefault();const q=B.qs[B.i],t=$('tin');if(!q||!(q.typed||q.explain)||!t||!t.value.trim()||B.busy)return;
+ if(q.explain&&!q.check(t.value)){t.readOnly=true;$('tform').querySelector('button').disabled=true;
+  $('qfb').innerHTML=`<div class="whychk"><b>Compare your answer with this one.</b><p><b>${q.a}.</b> ${q.explain.m}</p><p>Does yours give the same reason?</p><div class="row"><button data-self="1">Yes, mine says that</button><button class="ghost" data-self="0">No, I missed it</button></div></div>`;return}
+ answer({ok:!!q.check(t.value),why:!!q.explain})});
+$('qfb').addEventListener('click',e=>{const b=e.target.closest('[data-self]');if(!b)return;const q=B.qs[B.i];if(!q||!q.explain||B.busy)return;answer({ok:b.dataset.self==='1',why:true})});
+$('qnext').addEventListener('click',()=>{B.i++;if(B.i<B.n)showQ()});
+const toQuest=()=>{$('arenaBox').hidden=true;$('quest').scrollIntoView({behavior:RM?'auto':'smooth'})};
+$('endscr').addEventListener('click',e=>{if(e.target.closest('[data-again]'))startBattle(B.c.id,B.o);if(e.target.closest('[data-backq]'))toQuest();if(e.target.closest('[data-pickc]')){$('arenaBox').hidden=true;$('arena').scrollIntoView({behavior:RM?'auto':'smooth'})}});
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Sound: off':'Sound: on'});
+$('quit').addEventListener('click',()=>{if(B.o&&B.o.foe){$('arenaBox').hidden=true;return document.getElementById('final').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}if(B.o&&B.o.make)return toQuest();$('arenaBox').hidden=true;$('arena').scrollIntoView({behavior:RM?'auto':'smooth'})});
+window.__arena={GEN,mk,startBattle,answer,B};
+window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
+
+}
+</script>
+<script src="quest.js"></script>
+</body>
+</html>
