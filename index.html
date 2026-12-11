@@ -381,19 +381,42 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .ytfb{min-height:1.3em;font-size:15px}.ytfb .hit{color:#1a7f37;font-weight:800}.ytfb .miss{color:#b3001e;font-weight:800}
 @media (max-width:640px){.stage2{aspect-ratio:auto;height:180px;min-height:0}}
 </style>
+<script src="s80.js"></script>
 <script src="figs.js"></script>
+<style>
+/* 80s cel anime look */
+.sr,.ttl80 .sr,.loc80 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.animtog{flex:none;font:800 12.5px "M PLUS Rounded 1c",sans-serif;background:#1a0a3a;color:#35e7ff;border:2px solid #35e7ff;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
+.animtog[aria-pressed="false"]{color:#ffd23f;border-color:#ffd23f}
+.t80 canvas{display:block;width:100%;aspect-ratio:16/9;border:4px solid #111;border-radius:4px;box-shadow:6px 6px 0 #111;background:#0b0a2a}
+.cover.s80c .vol,.cover.s80c h1,.cover.s80c .jp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage2 .c80{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage2.s80 .abg,.stage2.s80 .spr,.stage2.s80 .fx,.stage2.s80 .orb{display:none!important}
+.stage2.s80 .endscr{background:rgba(11,10,42,.86);color:#fff4d6}
+.stage2.s80 .endscr .big{color:#ffd23f}
+.ttl80{position:absolute;inset:0;background:#0b0a2a}
+.ttl80 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ttl80 .stretch{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0}
+.loc80{width:100%}
+.loc80 canvas,.vidv video{display:block;width:100%;aspect-ratio:16/9;border-radius:3px;background:#0b0a2a}
+.vidv{width:100%}
+.vis:has(.loc80),.vis:has(.vidv){padding:0;overflow:hidden;background:#0b0a2a}
+.whorow>img.p80{width:84px;height:84px;flex:none;border:2.5px solid var(--ink);border-radius:50%;animation:slin .5s ease both;background:#251050}
+@media(max-width:700px){.animtog{font-size:11px;padding:3px 9px}.ttl80 canvas{object-fit:contain}.stage2 .c80{object-position:50% 40%}}
+</style>
 <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
 
 <div class="bar"><div class="wrap">
-  <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span></div>
+  <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span><button class="animtog" id="animTog" type="button" aria-pressed="true">Animations: Full</button></div>
   <nav class="scroll" aria-label="Sections"><a href="#cast">Cast</a><a href="#quest">Quest Map</a><a href="#num">Number</a><a href="#alg">Algebra</a><a href="#rat">Ratio</a><a href="#geo">Geometry</a><a href="#pro">Probability</a><a href="#sta">Statistics</a><a href="#kuzure">Villains</a><a href="#final">Final Battle</a><a href="#training">Training</a><a href="#arena">Arena</a></nav>
 </div></div>
 
-<header class="cover band">
+<header class="cover band s80c">
   <svg class="lines" id="lines" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 600"></svg>
   <div class="wrap">
+    <div class="t80"><canvas aria-hidden="true"></canvas></div>
     <span class="vol">Year 9 Maths · Vol. 1</span>
     <h1>SHAPE <span>&amp;</span> CHANCE</h1>
     <div class="jp">形と運 · katachi to un</div>
@@ -1203,6 +1226,8 @@ stage2.innerHTML=`<svg class="abg" viewBox="0 0 800 450" preserveAspectRatio="xM
  <div class="hpbox r"><b id="hpNameK">Kuzure</b><div class="hpbar"><i id="hpK"></i></div><span id="hpTK"></span></div>
  <div class="spr" id="sprC"></div><div class="spr" id="sprK">${villain()}</div>
  <div class="fxl" id="fxl"></div><div class="banner" id="banner"></div><div class="endscr" id="endscr" hidden></div>`;
+let V80=null;if(window.S80){stage2.insertAdjacentHTML('afterbegin','<canvas class="c80" aria-hidden="true"></canvas>');stage2.classList.add('s80');V80=S80.battle(stage2.querySelector('.c80'))}
+const PLATE80={akane:['mountain',3],riku:['village',2],daichi:['bridge',5],twins:['lantern',7],mei:['inari',11],sora:['mountain',13]};
 const B={};window.SCB=B;
 let actx=null,muted=false;
 function snd(kind){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,g=actx.createGain();g.connect(actx.destination);
@@ -1233,6 +1258,7 @@ function startBattle(id,o){
  $('hpNameC').textContent=c.name;$('hpNameK').textContent=o.foe?o.foe.name:'Kuzure';$('sprK').innerHTML=o.foe?o.foe.svg:villain();$('sprK').classList.toggle('oro',!!o.foe);hpPaint();showQ();if(o.intro)o.intro();$('quit').textContent=o.foe?'Leave the Final Battle':o.make?'Back to the quest':'Change champion';
  $('arenaBox').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
  banner(o.title?'FIGHT!':'FIGHT!','#ffd400');snd('atk');
+ if(V80){const pl=o.foe?['castle',9]:PLATE80[c.id]||['village',2];V80.set({champ:c.id,name:c.name,col:c.col,kind:pl[0],seed:pl[1],sky:o.foe?'night':undefined,foe:o.foe?{name:o.foe.name,col:o.foe.col}:null});V80.say(c.name,o.foe?'This ends here!':'Let’s go!',false,1.6)}
 }
 function showQ(){
  const q=B.qs[B.i];B.busy=false;if(B.o.onShow)B.o.onShow(q);clearTimeout(B.pt);setPose('think');if(!q.def)B.pt=setTimeout(()=>{if(!B.busy&&!B.over)setPose('ready')},2500);
@@ -1253,11 +1279,12 @@ function answer(j){
   if(q.def){banner('BLOCKED! '+(q.tech||''),'#1f7ae0');snd('atk');const sh=document.createElement('div');sh.className='fx onC';sh.innerHTML=FX.shield();$('fxl').appendChild(sh);setTimeout(()=>sh.remove(),900);}
   else banner(q.tech?q.tech+'!':c.atk[(B.streak-1)%c.atk.length],c.col);
   if(!q.def)snd('atk');anim($('sprC'),'lunge-r',800);setPose('attack',1000);
+  if(V80)V80.strike(q.def?'Blocked! '+(q.tech||''):q.tech?q.tech+'!':c.atk[(B.streak-1)%c.atk.length]);
   setTimeout(()=>{const f=document.createElement('div');f.className='fx onK';f.innerHTML=FX[c.fx](c.col);$('fxl').appendChild(f);setTimeout(()=>f.remove(),900);
    anim($('sprK'),'hit',700);B.hk=Math.max(0,B.hk-B.dc);hpPaint();float(`−${B.dc}`,'onK','#ffd400')},q.def?600:350);
   $('qfb').innerHTML=`<b class="hit">${q.explain?'Well explained!':q.def?'Trick spotted, counter-attack!':pick(CHIT)}</b> ${q.explain?`<b>${q.a}.</b> ${q.explain.m}`:q.ex}`;
  }else{
-  B.streak=0;banner(pick(B.o.foe?B.o.foe.atk:KATK),B.o.foe?B.o.foe.col:'#3a1650');snd('kz');anim($('sprK'),'lunge-l',800);
+  B.streak=0;{const kat=pick(B.o.foe?B.o.foe.atk:KATK);banner(kat,B.o.foe?B.o.foe.col:'#3a1650');if(V80)V80.counter(kat)}snd('kz');anim($('sprK'),'lunge-l',800);
   setTimeout(()=>{const f=document.createElement('div');f.className='orb';$('fxl').appendChild(f);setTimeout(()=>f.remove(),700)},150);
   setTimeout(()=>{anim($('sprC'),'hit',700);B.hc=Math.max(0,B.hc-B.dk);hpPaint();float(`−${B.dk}`,'onC','#ff5a5a')},550);
   setTimeout(()=>{if(!B.over)setPose('teach')},1250);
@@ -1270,14 +1297,14 @@ function answer(j){
 }
 function setPose(k,ms){const c=B.c,img=$('sprC').querySelector('.posed img');if(!c||!c.poses||!img||!c.poses[k])return;img.src=c.poses[k];if(ms)setTimeout(()=>{if(!B.over)img.src=c.poses.ready},ms)}
 function endBattle(won){
- B.over=true;const c=B.c,e=$('endscr'),o=B.o,quest=!!o.make;
+ B.over=true;const c=B.c,e=$('endscr'),o=B.o,quest=!!o.make;if(V80)V80.end(won);
  if(won){setPose('win');if(!quest){medals[c.id]=(medals[c.id]||0)+1;saveMedals();drawChamps()}if(o.onWin)o.onWin();snd('win');anim($('sprK'),'ko',1600)}else{snd('lose');anim($('sprC'),'ko',1600)}
  const back=quest?'<button class="ghost" data-backq>Back to the quest</button>':'<button class="ghost" data-pickc>Choose another champion</button>';
  const study=o.study||c.study||`Read <a href="#ch${c.ch}">Chapter ${c.ch}</a> again, or watch its episode, then come back stronger.`;
  setTimeout(()=>{e.hidden=false;e.className='endscr '+(won?'won':'lost');
   if(o.endHtml){e.innerHTML=o.endHtml(won);return}
   e.innerHTML=won?`<div class="dg big">VICTORY!</div><p><b>${c.name}</b> ${c.faces.length>1?'defeat':'defeats'} Kuzure with ${B.ok} correct answer${B.ok===1?'':'s'}.</p><p>${quest&&o.title&&o.title.startsWith('Practice')?'Technique mastered! ':''}見事 (mígoto): splendid!</p><div class="row"><button data-again>Rematch</button>${back}</div>`
-  :`<div class="dg big">KUZURE WINS…</div><p>This time. ${study}</p><div class="row"><button data-again>Rematch</button>${back}</div>`},1100);
+  :`<div class="dg big">KUZURE WINS…</div><p>This time. ${study}</p><div class="row"><button data-again>Rematch</button>${back}</div>`},V80?2300:1100);
 }
 champSel.addEventListener('click',e=>{const b=e.target.closest('[data-champ]');if(b&&!b.disabled)startBattle(b.dataset.champ)});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b)answer(+b.dataset.opt)});
@@ -1297,5 +1324,13 @@ window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
 }
 </script>
 <script src="quest.js"></script>
+<footer class="band" style="padding:14px 0;font-size:12.5px;background:#111;color:#cfcfe0"><div class="wrap">Credits: the 80s cel anime look uses drawing tools from <b>Lemo-Opuscar</b>’s 80s Cel Anime demo by Lemomo (LemoLab), MIT License (<a style="color:#35e7ff" href="licences/lemo-opuscar-LICENSE.txt">licence</a>), adapted for Shape &amp; Chance. Key-idea videos made with <b>Manim Community</b> (MIT License). Fonts: Dela Gothic One, M PLUS Rounded 1c, Kanit and Barlow Semi Condensed (SIL Open Font License).</div></footer>
+<script>
+(function(){if(!window.S80)return;const tg=document.getElementById('animTog'),cv=document.querySelector('.t80 canvas');
+ const paint=()=>{const f=S80.mode==='full';tg.textContent='Animations: '+(f?'Full':'Light');tg.setAttribute('aria-pressed',String(f));tg.title=f?'Full 80s effects. Switch to Light on a slow phone or tablet.':'Light: still frames and short bursts, easier on slow devices.'};
+ tg.addEventListener('click',()=>{S80.setMode(S80.mode==='full'?'light':'full');paint()});paint();
+ if(cv)S80.title(cv);
+})();
+</script>
 </body>
 </html>
