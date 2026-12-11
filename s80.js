@@ -225,6 +225,10 @@
     closed: { open: 0, lid: 0, brow: [0, 0, 2], mouth: "closed" }
   };
   function eye(g2, P, cx, cy, w, h, dir, fs, E, detail) {
+    if (E.boy) {
+      h *= 0.82;
+      w *= 0.96;
+    }
     const open = Math.max(0, E.open ?? 1), lid = E.lid || 0, W2 = w / 2, lash = P.lash || P.hair.l;
     const X = (u) => cx + dir * u * W2;
     const inY = cy + h * 0.1, outY = cy - h * 0.08 - (E.smileEyes ? h * 0.06 : 0);
@@ -283,7 +287,7 @@
       g2.restore();
       line(g2, [[X(0.95), outY + h * 0.12], [X(0.5), botY + 1], [X(0.05), botY + 1.5]], mix(P.skin.l, P.skin.f, 0.35), LS * 0.8);
     }
-    const t = h * 0.19;
+    const t = h * (E.boy ? 0.13 : 0.19);
     if (open > 0.08) {
       cel(g2, [
         [X(-1.03), inY + 1, 1],
@@ -296,7 +300,7 @@
         [X(-0.4), topY + h * 0.05 + t * 0.35],
         [X(-0.98), inY + t * 0.6, 1]
       ], { f: lash });
-      for (let k = 0; k < 3; k++) {
+      for (let k = 0; k < (E.boy ? 1 : 3); k++) {
         const u = 0.55 + k * 0.2, bx = X(u), by = topY + (outY - topY) * ((u - 0.3) / 0.7) - t * 0.5;
         cel(g2, [[bx - dir * 2, by, 1], [bx + dir * (4 + k * 3), by - h * (0.16 + k * 0.05), 1], [bx + dir * 3, by + 1, 1]], { f: lash });
       }
@@ -340,10 +344,12 @@
       line(g2, [[back + w * 0.05, topY - h * 0.12], [cx + w * 0.2, topY - h * 0.2]], mix(P.skin.l, P.skin.f, 0.3), LS * 0.8);
     } else cel(g2, [[back - w * 0.3, cy - h * 0.12, 1], [cx, cy + h * 0.2], [front, cy + h * 0.08, 1], [cx, cy + h * 0.28], [back, cy + h * 0.02, 1]], { f: lash });
   }
+  var BROWK = { k: 1 };
   function brow(g2, P, ix, iy, ox, oy, B) {
     const a = [ix, iy + B[0]], c = [ox, oy + B[1]], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - B[2]];
     const col = P.lash || P.hair.l;
-    cel(g2, [[a[0], a[1] - 1.4, 1], [m[0], m[1] - 1.6], [c[0], c[1] - 0.2, 1], [m[0], m[1] + 1.2], [a[0], a[1] + 1.4, 1]], { f: col });
+    const k = BROWK.k;
+    cel(g2, [[a[0], a[1] - 1.4 * k, 1], [m[0], m[1] - 1.6 * k], [c[0], c[1] - 0.2 * k, 1], [m[0], m[1] + 1.2 * k], [a[0], a[1] + 1.4 * k, 1]], { f: col });
   }
   function mouth(g2, P, cx, cy, w, type, fs = 1) {
     const L = cx - w / 2, R = cx + w / 2 * fs;
@@ -510,8 +516,10 @@
     }
   };
   function head80(g2, P, o2 = {}) {
-    const view2 = o2.view || "q", V = VIEWS[view2], Hh = HAIR[view2];
+    const view2 = o2.view || "q", V = o2.faceShape ? { ...VIEWS[view2], ...o2.faceShape } : VIEWS[view2], Hh = o2.hair ? { ...HAIR[view2], ...o2.hair } : HAIR[view2];
     const E = { ...EXPR[o2.expr || "neutral"], ...o2.E || {} };
+    if (o2.boy) E.boy = true;
+    BROWK.k = o2.brow || (o2.boy ? 2 : 1);
     if (o2.reflect) E.reflect = o2.reflect;
     if (o2.look) E.look = o2.look;
     if (o2.open != null) E.open = o2.open;
@@ -521,6 +529,7 @@
     const hairSt = { f: P.hair.f, s: P.hair.s, h: P.hair.h, l: P.hair.l, lw: LH, rim };
     const lx = o2.light?.[0] ?? -1, ly = o2.light?.[1] ?? -0.8;
     const SO = (k) => [lx * k, ly * k];
+    if (o2.behind) o2.behind(g2, P, SO, E, ph);
     if (o2.ponytail !== false) {
       const px = view2 === "front" ? 0 : view2 === "q" ? -54 : -50, py = view2 === "front" ? -40 : -80;
       for (let k = 0; k < 4; k++) {
@@ -533,9 +542,12 @@
       }
     }
     cel(g2, Hh.back, { ...hairSt, f: P.hair.s, so: SO(10), s: mix(P.hair.s, "#000000", 0.25) });
-    if (o2.body !== false) body(g2, P, view2, E);
+    if (o2.outfit) o2.outfit.under(g2, P, SO, E, ph);
+    else if (o2.body !== false) body(g2, P, view2, E);
     if (o2.neck !== false) cel(g2, poly(V.neck.map(([x, y]) => [x, Math.min(y, o2.neckEnd ?? 999)])), { f: P.skin.f, s: P.skin.s, l: P.skin.l, lw: LS, sh: [V.chinShadow] });
-    if (o2.body !== false) scarf(g2, P, view2, E);
+    if (o2.outfit) {
+      if (o2.outfit.over) o2.outfit.over(g2, P, SO, E, ph);
+    } else if (o2.body !== false) scarf(g2, P, view2, E);
     cel(g2, V.face, {
       f: P.skin.f,
       s: P.skin.s,
@@ -570,8 +582,9 @@
     cel(g2, Hh.cap, { ...hairSt, so: SO(10) });
     if (view2 !== "front" && o2.ponytail !== false) {
       const px = view2 === "q" ? -54 : -50;
-      cel(g2, [[px - 14, -92], [px + 6, -96], [px + 12, -72], [px - 8, -66]], { f: P.magenta.f, s: P.magenta.s, so: SO(3), l: P.magenta.l, lw: LS });
+      cel(g2, [[px - 14, -92], [px + 6, -96], [px + 12, -72], [px - 8, -66]], { f: o2.tie || P.magenta.f, s: mix(o2.tie || P.magenta.f, "#000000", 0.35), so: SO(3), l: P.magenta.l, lw: LS });
     }
+    if (o2.afterCap) o2.afterCap(g2, P, SO, E, ph);
     if (o2.headset !== false) {
       const [cx, cy] = V.cup;
       line(g2, [[cx + 2, cy - 12], [cx + 8, -64], [cx + 34, -100]], P.phone.f, 5);
@@ -640,6 +653,7 @@
       g2.arc(cx, cy, 3, 0, TAU);
       g2.fill();
     }
+    if (o2.front) o2.front(g2, P, SO, E, ph);
   }
   function sideMouth(g2, P, type) {
     const lc = P.skin.l;
@@ -1014,6 +1028,363 @@ void main(){
     return { render: render2, params, gl, P };
   }
 
+  // chars.js
+  var LW2 = 1.5;
+  var TORSO = [[-204, 330], [-196, 206], [-154, 158], [-74, 138], [36, 138], [110, 156], [152, 204], [162, 330]];
+  var BOYFACE = { face: [[-64, -44], [-67, -4], [-66, 30], [-62, 62], [-52, 88], [-30, 106], [4, 114], [28, 108], [42, 94], [50, 78], [52, 64], [55, 46], [57, 30], [52, 16], [55, 0], [56, -40], [18, -64], [-36, -64]] };
+  var dk = (c, k = 0.4) => mix(c, "#000000", k);
+  var lt = (c, k = 0.4) => mix(c, "#ffffff", k);
+  var ST = (c, l) => ({ f: c, s: dk(c, 0.3), h: lt(c, 0.35), l: l || dk(c, 0.75), lw: LW2 * 1.1 });
+  function torso(g2, P, col, SO, clipFn) {
+    cel(g2, TORSO, { ...ST(col), so: [-30, -10], ho: [8, 6], clipFn });
+  }
+  function collar(g2, inner, band, SO) {
+    cel(g2, poly([[-46, 134], [24, 134], [-12, 222]]), { f: inner, s: dk(inner, 0.15), so: [-4, -2], l: dk(inner, 0.7), lw: LW2 });
+    cel(g2, poly([[-50, 132], [-36, 130], [-2, 228], [-14, 236]]), { ...ST(band), lw: LW2 });
+    cel(g2, poly([[16, 130], [32, 134], [-22, 268], [-40, 262]]), { ...ST(band), so: [-4, -3], lw: LW2 });
+  }
+  function grip(g2, x0, y0, x1, y1, w, col, wrap) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w / 2, ny = dx / L * w / 2;
+    cel(g2, poly([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]), { f: col, s: dk(col, 0.4), so: [-4, 0], l: "#0a0610", lw: LW2 * 1.2 });
+    for (let k = 1; k < 7; k++) {
+      const u = k / 7, cx = x0 + dx * u, cy = y0 + dy * u;
+      cel(g2, poly([[cx - dx / 22, cy - dy / 22], [cx + nx * 0.8, cy + ny * 0.8], [cx + dx / 22, cy + dy / 22], [cx - nx * 0.8, cy - ny * 0.8]]), { f: wrap, l: dk(wrap, 0.6), lw: LW2 * 0.6 });
+    }
+    const gd = new Path2D();
+    gd.ellipse(x0, y0, w * 1.15, w * 0.45, Math.atan2(dy, dx) + Math.PI / 2, 0, TAU);
+    cel(g2, gd, { f: "#c9a227", s: "#7a5a10", so: [-3, -2], h: "#fff0a0", ho: [2, 2], l: "#2a1a05", lw: LW2 });
+    const pm = new Path2D();
+    pm.ellipse(x1, y1, w * 0.62, w * 0.62, 0, 0, TAU);
+    cel(g2, pm, { f: "#c9a227", s: "#7a5a10", so: [-3, -2], l: "#2a1a05", lw: LW2 });
+  }
+  var HAIR2 = {
+    spiky: {
+      // Akano: black spikes, sharp bangs
+      back: [[-78, -30], [-118, 0, 1], [-90, 30], [-112, 70, 1], [-70, 72], [-50, 96, 1], [-20, 76], [36, 62], [56, 20], [56, -20], [-10, -60]],
+      cap: [[-88, 4], [-98, -36], [-136, -66, 1], [-84, -86], [-100, -136, 1], [-44, -108], [-36, -160, 1], [6, -110], [44, -148, 1], [46, -100], [100, -104, 1], [64, -66], [66, -40], [60, -8], [46, -30], [0, -54], [-58, -34]],
+      locks: [[-60, -86, -28, -92, -46, 2, -6], [-34, -92, 0, -94, -14, 16, 4], [-8, -94, 26, -88, 12, 6, 8], [18, -88, 50, -74, 44, 10, 10], [-96, -50, -62, -72, -92, 20, -8], [40, -76, 66, -50, 62, 12, 8]],
+      strays: [[-30, -96, -60, -150, -8], [10, -100, 30, -150, 6]],
+      side: [[-78, -44, -58, -58, -80, 70, -10]],
+      halo: [-12, -14, 72, 58, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    },
+    crop: {
+      // Riku: short, neat samurai cut with a topknot
+      back: [[-72, -30], [-84, 10], [-76, 52], [-50, 70], [-10, 64], [36, 50], [54, 16], [54, -20], [-10, -56]],
+      cap: [[-80, 0], [-86, -44], [-64, -84], [-20, -98], [24, -94], [56, -74], [62, -44], [58, -12], [44, -36], [0, -54], [-54, -30]],
+      locks: [[-56, -80, -24, -90, -44, -30, -2], [-30, -90, 6, -92, -10, -24, 2], [0, -92, 32, -86, 18, -26, 4], [24, -84, 54, -68, 46, -22, 5], [-86, -40, -62, -66, -80, -4, -4]],
+      strays: [],
+      side: [[-76, -40, -60, -52, -74, 30, -4]],
+      halo: [-12, -12, 70, 56, Math.PI * 1.12, Math.PI * 1.85, 8, 7]
+    },
+    messy: {
+      // Daichi: wild white hair
+      back: [[-78, -30], [-112, 10, 1], [-96, 50], [-110, 96, 1], [-64, 84], [-30, 100, 1], [-10, 76], [36, 62], [56, 20], [56, -20], [-10, -60]],
+      cap: [[-88, 4], [-110, -30, 1], [-94, -60], [-118, -96, 1], [-60, -100], [-50, -136, 1], [-10, -110], [24, -132, 1], [40, -100], [86, -110, 1], [64, -70], [80, -48, 1], [60, -8], [46, -30], [0, -54], [-58, -34]],
+      locks: [[-56, -86, -24, -94, -48, 0, -10], [-30, -94, 4, -96, -6, 10, 8], [-2, -96, 30, -90, 20, -2, -6], [24, -88, 56, -74, 52, 8, 10], [-96, -50, -60, -72, -98, 14, -10], [-76, -76, -40, -88, -66, -10, 6]],
+      strays: [[-40, -98, -76, -134, -8], [20, -96, 60, -128, 8], [-80, -60, -128, -40, -6]],
+      side: [[-78, -44, -58, -58, -84, 96, -12], [56, -40, 62, -30, 66, 60, 10]],
+      halo: [-12, -10, 74, 60, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    },
+    bob: {
+      // Hikari: rounded bob to the jaw
+      back: [[-80, -30], [-98, 20], [-98, 90], [-74, 118], [-30, 110], [20, 96], [56, 70], [60, 20], [56, -20], [-10, -60]],
+      cap: [[-90, 4], [-96, -44], [-70, -90], [-24, -106], [24, -102], [60, -80], [68, -46], [62, -8], [46, -30], [0, -54], [-58, -34]],
+      locks: [[-56, -86, -24, -94, -42, -6, -2], [-28, -94, 6, -96, -10, -2, 2], [0, -96, 32, -90, 16, -6, 4], [24, -88, 58, -72, 44, -2, 6], [-96, -50, -60, -72, -90, 8, -6]],
+      strays: [[0, -100, 14, -118, 4]],
+      side: [[-86, -40, -62, -56, -78, 116, -6], [54, -40, 64, -28, 62, 104, 6]],
+      halo: [-12, -10, 74, 60, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    },
+    shaggy: {
+      // Kage: dark, shaggy, a long lock over one eye
+      back: [[-78, -30], [-104, 20, 1], [-88, 60], [-92, 96, 1], [-52, 84], [-20, 92, 1], [10, 70], [40, 60], [58, 20], [56, -20], [-10, -60]],
+      cap: [[-88, 4], [-104, -44, 1], [-80, -70], [-92, -108, 1], [-40, -104], [-20, -126, 1], [16, -104], [56, -110, 1], [56, -78], [70, -50], [60, -8], [46, -30], [0, -54], [-58, -34]],
+      locks: [[-58, -86, -26, -94, -46, -2, -6], [-30, -94, 2, -96, -12, 6, 4], [2, -96, 40, -88, 40, 44, 12], [26, -86, 62, -68, 58, 30, 10], [-96, -50, -60, -72, -96, 18, -8]],
+      strays: [[-20, -100, -40, -130, -6], [30, -98, 60, -122, 6]],
+      side: [[-78, -44, -58, -58, -82, 80, -10]],
+      halo: [-12, -12, 72, 58, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    },
+    long: {
+      // Mei: long straight hair, blunt "hime" fringe
+      back: [[-84, -40], [-112, 40], [-124, 200], [-112, 330], [-40, 330], [40, 330], [76, 210], [68, 60], [58, -20], [-10, -64]],
+      cap: [[-92, 4], [-98, -44], [-72, -90], [-24, -108], [24, -104], [62, -82], [70, -46], [64, -8], [48, -30], [0, -54], [-60, -34]],
+      locks: [[-62, -84, -30, -94, -48, -16, 0], [-34, -94, -2, -98, -18, -14, 0], [-6, -98, 26, -94, 10, -14, 0], [20, -90, 50, -78, 38, -16, 0], [44, -76, 66, -52, 58, -14, 0], [-98, -50, -62, -74, -88, -12, 0]],
+      strays: [],
+      side: [[-104, -40, -58, -56, -86, 300, -4], [-82, -10, -60, -20, -110, 260, -8], [52, -40, 70, -26, 72, 250, 4]],
+      halo: [-12, -12, 74, 60, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    },
+    pony: {
+      // Sora: high ponytail, neat side locks
+      back: [[-78, -30], [-92, 20], [-86, 70], [-56, 88], [-18, 80], [36, 62], [56, 20], [56, -20], [-10, -60]],
+      cap: [[-88, 4], [-94, -44], [-70, -88], [-24, -104], [24, -100], [58, -78], [66, -46], [60, -8], [46, -30], [0, -54], [-58, -34]],
+      locks: [[-56, -86, -24, -94, -40, -8, -4], [-26, -94, 8, -96, -6, -2, 4], [4, -96, 38, -88, 28, -10, 6], [30, -86, 62, -70, 54, 0, 6], [-96, -50, -60, -72, -86, 12, -6]],
+      strays: [[10, -98, 26, -116, 4]],
+      side: [[-80, -44, -58, -58, -78, 108, -8], [56, -40, 62, -30, 60, 80, 6]],
+      halo: [-12, -10, 72, 58, Math.PI * 1.12, Math.PI * 1.85, 8, 8]
+    }
+  };
+  var OUT = {
+    ninja: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, c.gi, SO, (gg) => {
+          gg.fillStyle = dk(c.gi, 0.25);
+          gg.fill(poly([[-196, 206], [-154, 158], [-150, 330], [-204, 330]]));
+        });
+        collar(g2, "#2a2a34", dk(c.gi, 0.35), SO);
+        cel(g2, poly([[-60, 290], [130, 270], [140, 310], [-60, 330]]), { ...ST("#3a3a46") });
+      },
+      over(g2, P, SO, E, ph) {
+        cel(g2, [[-56, 112], [-20, 106], [30, 110], [44, 118], [44, 146], [10, 152], [-30, 150], [-60, 144]], { ...ST(c.scarf), so: [-4, -6], ho: [0, 3] });
+        line(g2, [[-30, 118], [-24, 148]], dk(c.scarf, 0.5), 1.2);
+        line(g2, [[12, 116], [16, 150]], dk(c.scarf, 0.5), 1.2);
+      }
+    }),
+    armour: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, c.plate, SO, (gg) => {
+          for (let y = 176; y < 330; y += 30) {
+            gg.fillStyle = dk(c.plate, 0.35);
+            gg.fillRect(-220, y, 420, 4);
+            gg.fillStyle = "#f2f4fa";
+            for (let x = -190; x < 170; x += 16) gg.fillRect(x, y + 10, 6, 3);
+          }
+        });
+        collar(g2, "#f2f4fa", "#f2f4fa", SO);
+        for (const sd of [[[-214, 168], [-128, 150], [-118, 266], [-210, 290]], [[98, 150], [170, 166], [178, 282], [106, 266]]])
+          cel(g2, poly(sd), { ...ST(c.plate), so: [-8, -4], clipFn: (gg) => {
+            for (let y = 160; y < 300; y += 24) {
+              gg.fillStyle = dk(c.plate, 0.4);
+              gg.fillRect(-230, y, 430, 3);
+              gg.fillStyle = "#f2f4fa";
+              for (let x = -220; x < 190; x += 14) gg.fillRect(x, y + 8, 5, 3);
+            }
+          } });
+        const mon = new Path2D();
+        mon.arc(-80, 230, 20, 0, TAU);
+        cel(g2, mon, { f: "#f2f4fa", l: dk(c.plate, 0.7), lw: LW2 });
+        for (let k = 0; k < 3; k++) {
+          const a = -Math.PI / 2 + k * TAU / 3;
+          cel(g2, poly([[-80, 230], [-80 + Math.cos(a - 0.5) * 16, 230 + Math.sin(a - 0.5) * 16], [-80 + Math.cos(a + 0.5) * 16, 230 + Math.sin(a + 0.5) * 16]]), { f: c.plate });
+        }
+      }
+    }),
+    kimono: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, c.robe, SO, c.pattern ? (gg) => c.pattern(gg) : null);
+        collar(g2, c.inner, c.band, SO);
+        cel(g2, poly([[-150, 296], [140, 280], [146, 320], [-150, 334]]), { ...ST(c.obi) });
+      }
+    }),
+    vest: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, c.inner, SO);
+        collar(g2, "#2a2420", dk(c.inner, 0.2), SO);
+        cel(g2, poly([[-204, 330], [-196, 206], [-154, 158], [-74, 138], [-60, 180], [-60, 330]]), { ...ST(c.vest), so: [-10, -6] });
+        cel(g2, poly([[30, 140], [36, 138], [110, 156], [152, 204], [162, 330], [50, 330], [56, 200]]), { ...ST(c.vest), so: [-10, -6] });
+        line(g2, [[-150, 300], [150, 286]], "#a08050", 6);
+      }
+    }),
+    miko: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, "#f4f2fa", SO, (gg) => {
+          gg.fillStyle = c.trim;
+          gg.fillRect(-220, 300, 430, 40);
+        });
+        collar(g2, "#ffffff", c.trim, SO);
+        cel(g2, poly([[-160, 300], [150, 290], [154, 334], [-160, 334]]), { ...ST(c.hakama) });
+        for (const x of [-40, 60]) cel(g2, poly([[x - 8, 300], [x + 8, 298], [x + 14, 334], [x - 14, 334]]), { f: lt(c.hakama, 0.3), l: dk(c.hakama, 0.7), lw: LW2 });
+      }
+    }),
+    scout: (c) => ({
+      under(g2, P, SO) {
+        torso(g2, P, c.coat, SO, (gg) => {
+          gg.fillStyle = c.trim;
+          gg.fill(poly([[-172, 214], [-156, 190], [-138, 330], [-160, 330]]));
+          gg.fill(poly([[136, 190], [152, 214], [144, 330], [122, 330]]));
+        });
+        cel(g2, poly([[-78, 146], [-54, 120], [26, 120], [48, 146], [26, 160], [-54, 160]]), { ...ST(c.coat), so: [-8, -8] });
+        cel(g2, poly([[60, 156], [96, 160], [-110, 330], [-150, 330]]), { ...ST("#5a3a22") });
+        const mon = new Path2D();
+        mon.arc(40, 214, 16, 0, TAU);
+        cel(g2, mon, { f: "#e2b24e", s: "#9a6c28", so: [-3, -3], h: "#fff0b0", ho: [2, 2], l: "#4d3210", lw: LW2 });
+      },
+      over(g2, P, SO) {
+        cel(g2, [[-44, 124], [-20, 119], [30, 121], [50, 125], [51, 134], [26, 137], [-20, 135], [-45, 133]], { ...ST(c.scarf), so: [-4, -8] });
+        cel(g2, [[12, 133], [32, 135], [38, 196], [26, 210], [16, 190]], { ...ST(c.scarf), so: [-5, -4] });
+      }
+    })
+  };
+  function fox(g2, x, y, s, ph) {
+    g2.save();
+    g2.translate(x, y);
+    g2.scale(s, s);
+    const sw = Math.sin(ph * TAU) * 6;
+    const tail = flutter(-40, 20, -Math.PI / 2 - 0.9, 120, 12, 10, 0.7, ph * TAU, -20);
+    cel(g2, ribbon(tail, (u) => Math.sin(Math.min(1, u * 1.2) * Math.PI) * 50 + 6), { f: "#fbf8ff", s: "#c8c0dc", so: [-6, -4], l: "#4a3a6a", lw: LW2, clipFn: (gg) => {
+      gg.fillStyle = "#ff9a2a";
+      const [tx, ty] = tail[tail.length - 1];
+      gg.beginPath();
+      gg.arc(tx, ty, 44, 0, TAU);
+      gg.fill();
+    } });
+    const body2 = new Path2D();
+    body2.ellipse(0, 20, 50, 36, -0.2, 0, TAU);
+    cel(g2, body2, { f: "#fbf8ff", s: "#c8c0dc", so: [-8, -6], l: "#4a3a6a", lw: LW2 * 1.2 });
+    cel(g2, [[22, -36], [40, -74, 1], [52, -40], [76, -60, 1], [74, -24], [100, -8, 1], [70, 6], [34, 2]], { f: "#fbf8ff", s: "#c8c0dc", so: [-6, -4], l: "#4a3a6a", lw: LW2 * 1.2 });
+    for (const [a, b] of [[[30, -42], [40, -66], [46, -42]], [[60, -44], [72, -56], [70, -34]]]) cel(g2, poly([a, b, [(a[0] + b[0]) / 2 + 4, a[1]]]), { f: "#ff9aa8" });
+    line(g2, [[52, -22], [60, -20]], "#2a1a40", 2.4);
+    g2.fillStyle = "#2a1a40";
+    g2.beginPath();
+    g2.arc(98, -8, 3, 0, TAU);
+    g2.fill();
+    cel(g2, poly([[60, -6], [70, -2], [60, 2]]), { f: "#ff6a3a" });
+    g2.restore();
+  }
+  function flower(g2, x, y, r, col) {
+    for (let k = 0; k < 5; k++) {
+      const a = k * TAU / 5, p = new Path2D();
+      p.ellipse(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, r * 0.38, a, 0, TAU);
+      cel(g2, p, { f: col, s: dk(col, 0.2), so: [-2, -1], l: dk(col, 0.65), lw: LW2 * 0.7 });
+    }
+    const c = new Path2D();
+    c.arc(x, y, r * 0.28, 0, TAU);
+    cel(g2, c, { f: "#ffd23f", l: "#8a5a10", lw: LW2 * 0.6 });
+  }
+  function ofuda(g2, x, y, a, col) {
+    g2.save();
+    g2.translate(x, y);
+    g2.rotate(a);
+    cel(g2, poly([[-12, -40], [12, -40], [12, 40], [-12, 40]]), { f: "#fffaf0", s: "#d8d0c0", so: [-3, 0], l: "#5a4a3a", lw: LW2 });
+    g2.fillStyle = col;
+    for (let k = 0; k < 4; k++) g2.fillRect(-5, -28 + k * 16, 10, 8);
+    g2.restore();
+  }
+  function headband(g2, c, ph) {
+    const t1 = flutter(-92, -54, Math.PI + 0.3, 150, 12, 10, 1.1, ph * TAU, 20), t2 = flutter(-92, -48, Math.PI + 0.6, 130, 12, 12, 1.1, ph * TAU + 1.3, 30);
+    for (const t of [t2, t1]) cel(g2, ribbon(t, (u) => 16 - u * 6), { ...ST(c) });
+    cel(g2, [[-94, -40], [-88, -72], [-36, -86], [20, -82], [64, -66], [68, -46], [20, -60], [-34, -66], [-90, -28]], { ...ST(c), so: [-3, -4] });
+    cel(g2, poly([[-24, -80], [26, -76], [28, -54], [-22, -60]]), { f: "#c8d0e0", s: "#7a8098", so: [-4, -3], h: "#ffffff", ho: [2, 2], l: "#2a2a3a", lw: LW2 });
+    line(g2, [[-4, -76], [-12, -60], [14, -58]], "#2a2a3a", 2.4);
+  }
+  var T = (f, s, h, l) => ({ f, s, h, l });
+  var CHARS = {
+    akane: {
+      name: "Akano Ikaro",
+      boy: true,
+      hairSet: "spiky",
+      ponytail: false,
+      col: "#e8303a",
+      hair: T("#262634", "#121219", "#5a5a80", "#05050a"),
+      eye: T("#f2a900", "#a86a00", "#ffe08a", "#4d3210"),
+      outfit: OUT.ninja({ gi: "#2a2a36", scarf: "#d6243a" }),
+      expr: "determined",
+      behind: (g2) => grip(g2, -150, 150, -250, -70, 22, "#1a1a22", "#c8102e"),
+      front: (g2, P, SO, E, ph) => headband(g2, "#c8102e", ph)
+    },
+    riku: {
+      name: "Riku Triazaki",
+      boy: true,
+      hairSet: "crop",
+      ponytail: false,
+      col: "#2f6fe0",
+      hair: T("#1e2238", "#0f1222", "#4a547e", "#05060f"),
+      eye: T("#4a86ff", "#1f4fbf", "#b8d8ff", "#0a1840"),
+      outfit: OUT.armour({ plate: "#1f4fbf" }),
+      expr: "determined",
+      behind: (g2) => grip(g2, 110, 160, 230, -150, 26, "#16162a", "#f2f4fa"),
+      afterCap: (g2, P) => {
+        const k = new Path2D();
+        k.ellipse(-30, -108, 22, 16, -0.4, 0, TAU);
+        cel(g2, k, { f: P.hair.f, s: P.hair.s, so: [-3, -3], h: P.hair.h, ho: [2, 2], l: P.hair.l, lw: LW2 });
+        cel(g2, poly([[-16, -114], [-6, -112], [-10, -96], [-20, -98]]), { f: "#f2f4fa", l: "#39456a", lw: LW2 * 0.8 });
+      }
+    },
+    daichi: {
+      name: "Daichi",
+      boy: true,
+      hairSet: "messy",
+      ponytail: false,
+      col: "#ff8a1f",
+      hair: T("#f3f1ec", "#c0b8d0", "#ffffff", "#5a5470"),
+      eye: T("#ff8a00", "#b85a00", "#ffd08a", "#4d2a00"),
+      outfit: OUT.kimono({ robe: "#ff8a1f", inner: "#fff4e0", band: "#5a2a08", obi: "#3a2a1e" }),
+      expr: "smile",
+      front: (g2, P, SO, E, ph) => fox(g2, -150, 116, 0.9, ph)
+    },
+    hikari: {
+      name: "Hikari",
+      boy: false,
+      hairSet: "bob",
+      ponytail: false,
+      col: "#ffd23f",
+      hair: T("#f1df9a", "#c9a85a", "#fff6d0", "#6a4a18"),
+      eye: T("#e48a1d", "#a8580a", "#ffd08a", "#4d2a05"),
+      outfit: OUT.kimono({ robe: "#fde4ee", inner: "#ffffff", band: "#ff8ab4", obi: "#ff8ab4", pattern: (gg) => {
+        for (let k = 0; k < 14; k++) {
+          gg.fillStyle = rgba("#ff9ac0", 0.55);
+          gg.beginPath();
+          gg.arc(-190 + k * 97 % 360, 180 + k * 53 % 140, 7, 0, TAU);
+          gg.fill();
+        }
+      } }),
+      expr: "smile",
+      front: (g2) => flower(g2, -74, -70, 20, "#ff8ab4")
+    },
+    kage: {
+      name: "Kage",
+      boy: true,
+      hairSet: "shaggy",
+      ponytail: false,
+      col: "#7a5cff",
+      hair: T("#2a2420", "#14100d", "#5a4e44", "#050403"),
+      eye: T("#c98a2b", "#8a5a12", "#ffd08a", "#3a2405"),
+      outfit: OUT.vest({ inner: "#1e1c22", vest: "#5a3d2b" }),
+      expr: "smile",
+      E: { lid: 0.3 }
+    },
+    mei: {
+      name: "Mei",
+      boy: false,
+      hairSet: "long",
+      ponytail: false,
+      col: "#e0407a",
+      hair: T("#6b3fa0", "#45256e", "#a884d8", "#24103e"),
+      eye: T("#e0407a", "#9a2050", "#ffb0d0", "#40081e"),
+      outfit: OUT.miko({ trim: "#9a6ad8", hakama: "#6b3fa0" }),
+      expr: "determined",
+      front: (g2) => {
+        const b = new Path2D();
+        b.arc(-84, -64, 9, 0, TAU);
+        cel(g2, b, { f: "#e2b24e", s: "#9a6c28", so: [-2, -2], h: "#fff0b0", ho: [1, 1], l: "#4d3210", lw: LW2 });
+        line(g2, [[-84, -56], [-90, -20]], "#e0407a", 3);
+        line(g2, [[-80, -56], [-80, -24]], "#e0407a", 3);
+        ofuda(g2, 140, 120, 0.2, "#9a2050");
+      }
+    },
+    sora: {
+      name: "Sora",
+      boy: false,
+      hairSet: "pony",
+      ponytail: true,
+      tie: "#18b4b0",
+      col: "#18b4b0",
+      hair: T("#2a3644", "#161e28", "#566a80", "#070a0e"),
+      eye: T("#2fb8a8", "#1a7a70", "#a8fff0", "#06302c"),
+      outfit: OUT.scout({ coat: "#9c5a3c", trim: "#18b4b0", scarf: "#18b4b0" }),
+      expr: "determined",
+      behind: (g2) => {
+        cel(g2, poly([[-170, 150], [-140, 140], [-210, -40], [-238, -26]]), { ...ST("#6a3a24") });
+        for (const [dx, col] of [[0, "#fff4d6"], [16, "#18b4b0"], [32, "#fff4d6"]]) {
+          cel(g2, poly([[-226 + dx, -30], [-212 + dx, -38], [-232 + dx, -90], [-246 + dx, -82]]), { f: col, l: "#2a1a10", lw: LW2 * 0.8 });
+        }
+      }
+    }
+  };
+  function charOpts(id) {
+    const c = CHARS[id];
+    if (!c) return null;
+    return { boy: c.boy, hair: HAIR2[c.hairSet], faceShape: c.boy ? BOYFACE : null, ponytail: c.ponytail, tie: c.tie, outfit: c.outfit, behind: c.behind, afterCap: c.afterCap, front: c.front, expr: c.expr, E: c.E };
+  }
+
   // app80.js
   var RW = 1280;
   var RH = 720;
@@ -1136,22 +1507,23 @@ void main(){
   function begin() {
     for (const x of [g, e, o]) x.setTransform(K, 0, 0, K, 0, 0);
   }
-  var T = (f, s, h, l) => ({ f, s, h, l });
+  var T2 = (f, s, h, l) => ({ f, s, h, l });
   var CAST = {
-    akane: { hair: T("#2a2a38", "#16161f", "#5c5c7e", "#07070c"), eye: T("#f2a900", "#a86a00", "#ffe08a", "#4d3210"), jacket: T("#24242e", "#121218", "#55556a", "#050508"), scarf: T("#e8303a", "#a0141e", "#ff8a80", "#4a0810"), stripe: "#e8303a", pony: true, col: "#e8303a" },
-    riku: { hair: T("#1e2442", "#10142a", "#46507e", "#06081a"), eye: T("#4a86ff", "#1f4fbf", "#b8d8ff", "#0a1840"), jacket: T("#2f6fe0", "#1d45a2", "#86b6ff", "#112459"), scarf: T("#f3f6fc", "#a9b3cd", "#ffffff", "#39456a"), stripe: "#f3f6fc", pony: false, col: "#2f6fe0" },
-    daichi: { hair: T("#f3f1ec", "#c6c0d4", "#ffffff", "#5a5470"), eye: T("#ff8a00", "#b85a00", "#ffd08a", "#4d2a00"), jacket: T("#ff8a1f", "#c25a10", "#ffc070", "#5a2a08"), scarf: T("#3a2a1e", "#22180f", "#6a5440", "#0c0805"), stripe: "#ffe0b0", pony: false, col: "#ff8a1f" },
-    hikari: { hair: T("#f1df9a", "#c9a85a", "#fff6d0", "#6a4a18"), eye: T("#e48a1d", "#a8580a", "#ffd08a", "#4d2a05"), jacket: T("#fde4ee", "#d0a8bc", "#ffffff", "#6a3a50"), scarf: T("#ffd23f", "#b88418", "#fff2a8", "#4d3210"), stripe: "#ffd23f", pony: false, col: "#ffd23f" },
-    kage: { hair: T("#2a2420", "#16120f", "#5a4e44", "#070504"), eye: T("#c98a2b", "#8a5a12", "#ffd08a", "#3a2405"), jacket: T("#5a3d2b", "#36231a", "#8a6a50", "#120a06"), scarf: T("#2b2d40", "#181a26", "#50546e", "#08090f"), stripe: "#7a5cff", pony: false, col: "#7a5cff" },
-    mei: { hair: T("#6b3fa0", "#45256e", "#a884d8", "#24103e"), eye: T("#e0407a", "#9a2050", "#ffb0d0", "#40081e"), jacket: T("#b89be6", "#8264b4", "#e4d4ff", "#2e1850"), scarf: T("#f3f0fb", "#b8aed6", "#ffffff", "#4a3a6a"), stripe: "#f3f0fb", pony: true, col: "#e0407a" },
-    sora: { hair: T("#2a3644", "#161e28", "#566a80", "#070a0e"), eye: T("#2fb8a8", "#1a7a70", "#a8fff0", "#06302c"), jacket: T("#9c5a3c", "#6a3a24", "#d08a66", "#2a140a"), scarf: T("#18b4b0", "#0c7a78", "#8ff5e8", "#063a38"), stripe: "#18b4b0", pony: true, col: "#18b4b0" }
+    akane: { hair: T2("#2a2a38", "#16161f", "#5c5c7e", "#07070c"), eye: T2("#f2a900", "#a86a00", "#ffe08a", "#4d3210"), jacket: T2("#24242e", "#121218", "#55556a", "#050508"), scarf: T2("#e8303a", "#a0141e", "#ff8a80", "#4a0810"), stripe: "#e8303a", pony: true, col: "#e8303a" },
+    riku: { hair: T2("#1e2442", "#10142a", "#46507e", "#06081a"), eye: T2("#4a86ff", "#1f4fbf", "#b8d8ff", "#0a1840"), jacket: T2("#2f6fe0", "#1d45a2", "#86b6ff", "#112459"), scarf: T2("#f3f6fc", "#a9b3cd", "#ffffff", "#39456a"), stripe: "#f3f6fc", pony: false, col: "#2f6fe0" },
+    daichi: { hair: T2("#f3f1ec", "#c6c0d4", "#ffffff", "#5a5470"), eye: T2("#ff8a00", "#b85a00", "#ffd08a", "#4d2a00"), jacket: T2("#ff8a1f", "#c25a10", "#ffc070", "#5a2a08"), scarf: T2("#3a2a1e", "#22180f", "#6a5440", "#0c0805"), stripe: "#ffe0b0", pony: false, col: "#ff8a1f" },
+    hikari: { hair: T2("#f1df9a", "#c9a85a", "#fff6d0", "#6a4a18"), eye: T2("#e48a1d", "#a8580a", "#ffd08a", "#4d2a05"), jacket: T2("#fde4ee", "#d0a8bc", "#ffffff", "#6a3a50"), scarf: T2("#ffd23f", "#b88418", "#fff2a8", "#4d3210"), stripe: "#ffd23f", pony: false, col: "#ffd23f" },
+    kage: { hair: T2("#2a2420", "#16120f", "#5a4e44", "#070504"), eye: T2("#c98a2b", "#8a5a12", "#ffd08a", "#3a2405"), jacket: T2("#5a3d2b", "#36231a", "#8a6a50", "#120a06"), scarf: T2("#2b2d40", "#181a26", "#50546e", "#08090f"), stripe: "#7a5cff", pony: false, col: "#7a5cff" },
+    mei: { hair: T2("#6b3fa0", "#45256e", "#a884d8", "#24103e"), eye: T2("#e0407a", "#9a2050", "#ffb0d0", "#40081e"), jacket: T2("#b89be6", "#8264b4", "#e4d4ff", "#2e1850"), scarf: T2("#f3f0fb", "#b8aed6", "#ffffff", "#4a3a6a"), stripe: "#f3f0fb", pony: true, col: "#e0407a" },
+    sora: { hair: T2("#2a3644", "#161e28", "#566a80", "#070a0e"), eye: T2("#2fb8a8", "#1a7a70", "#a8fff0", "#06302c"), jacket: T2("#9c5a3c", "#6a3a24", "#d08a66", "#2a140a"), scarf: T2("#18b4b0", "#0c7a78", "#8ff5e8", "#063a38"), stripe: "#18b4b0", pony: true, col: "#18b4b0" }
   };
   var ALIAS = { akano: "akane" };
   function palFor(id, light = "night") {
     const c = CAST[ALIAS[id] || id] || CAST.mei, P = JSON.parse(JSON.stringify(PAL[light]));
     const tint = (x) => light === "night" ? { f: mix(x.f, "#5a4a9a", 0.18), s: mix(x.s, "#3a2a6a", 0.25), h: x.h, l: x.l } : x;
-    P.hair = tint(c.hair);
-    P.eye = c.eye;
+    const ch = CHARS[ALIAS[id] || id];
+    P.hair = tint(ch ? ch.hair : c.hair);
+    P.eye = ch ? ch.eye : c.eye;
     P.jacket = tint(c.jacket);
     P.scarf = tint(c.scarf);
     P.stripe.f = c.stripe;
@@ -1163,7 +1535,12 @@ void main(){
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(opt.flip ? -s : s, s);
-    head80(ctx, palFor(id, opt.light || "night"), Object.assign({ view: "q", expr: "determined", goggles: false, headset: false, ponytail: c.pony, wind: 0.35, rim: { c: opt.rim || c.col, d: [3, -2] }, skinRim: mix(c.col, "#ffffff", 0.5), light: [0.8, -0.6] }, opt.h || {}));
+    const co = charOpts(ALIAS[id] || id) || {};
+    for (const k in co) if (co[k] === void 0 || co[k] === null) delete co[k];
+    const h = Object.assign({}, opt.h || {});
+    for (const k in h) if (h[k] === void 0) delete h[k];
+    if (co.E && h.E) h.E = { ...co.E, ...h.E };
+    head80(ctx, palFor(id, opt.light || "night"), Object.assign({ view: "q", expr: "determined", goggles: false, headset: false, ponytail: c.pony, wind: 0.35, rim: { c: opt.rim || c.col, d: [3, -2] }, skinRim: mix(c.col, "#ffffff", 0.5), light: [0.8, -0.6] }, co, h));
     ctx.restore();
   }
   var SKIES = {
@@ -1620,7 +1997,7 @@ void main(){
     if (lineupCache) return lineupCache;
     const [c, x] = mk();
     x.scale(K, K);
-    HEADS.forEach(([id], i) => champHead(x, id, 300 + i * 220, 870, 1.05, { h: { expr: i % 2 ? "smile" : "determined", wind: 0.2 }, flip: i >= 4 }));
+    HEADS.forEach(([id], i) => champHead(x, id, 300 + i * 220, 870, 1.05, { h: { expr: i % 2 ? "smile" : "determined", wind: 0.2, behind: null, front: id === "daichi" || id === "mei" ? null : void 0 }, flip: i >= 4 }));
     lineupCache = c;
     return c;
   }
@@ -1644,7 +2021,7 @@ void main(){
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.drawImage(lineup(), 0, 0);
       g.restore();
-      const lt = t % 7;
+      const lt2 = t % 7;
       for (const [ctx, isE] of [[g, false], [e, true]]) {
         chrome(ctx, isE, "SHAPE & CHANCE", W / 2, 330, 210);
         ctx.save();
@@ -1658,7 +2035,7 @@ void main(){
         ctx.fillText("YEAR 9 MATHS  \xB7  VOL. 1", W / 2, 140);
         ctx.restore();
       }
-      if (lt > 0.3 && lt < 1.6 && mode === "full") flare(e, 420 + (lt - 0.3) / 1.3 * 1080, 300, 0.55, "#ffffff", { ghosts: false, streak: 520 });
+      if (lt2 > 0.3 && lt2 < 1.6 && mode === "full") flare(e, 420 + (lt2 - 0.3) / 1.3 * 1080, 300, 0.55, "#ffffff", { ghosts: false, streak: 520 });
     }, { power: true });
   }
   function locScene(cv, kind, name, seed) {
@@ -1919,6 +2296,8 @@ void main(){
       wake();
     }) : Promise.resolve()
   };
+  S80.champHead = champHead;
+  S80.CHARS = CHARS;
   window.S80 = S80;
   var app80_default = S80;
 })();
