@@ -1873,6 +1873,47 @@ void main(){
   function begin() {
     for (const x of [g, e, o]) x.setTransform(K, 0, 0, K, 0, 0);
   }
+  var ART = {};
+  var IMG = {};
+  function img(url) {
+    if (!IMG[url]) {
+      const im = new Image();
+      im.onload = () => {
+        lineupCache = null;
+        for (const v of views) v.dirty = true;
+        wake();
+      };
+      im.src = url;
+      IMG[url] = im;
+    }
+    return IMG[url];
+  }
+  function setArt(id, a) {
+    ART[id] = a;
+    Object.values(a).forEach((u) => typeof u === "string" && img(u));
+  }
+  function drawFull(ctx, id, pose, cx, bottom, h, flip) {
+    const A = ART[id];
+    if (!A) return false;
+    const im = img(A[pose] || A.ready);
+    if (!im.complete || !im.naturalWidth) return true;
+    const w = h * im.naturalWidth / im.naturalHeight;
+    ctx.save();
+    ctx.translate(cx, bottom);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.restore();
+    return true;
+  }
+  function drawBust(ctx, id, x, y, s) {
+    const A = ART[id];
+    if (!A || !A.bust) return false;
+    const im = img(A.bust);
+    if (!im.complete || !im.naturalWidth) return true;
+    const h = 420 * s, w = h * im.naturalWidth / im.naturalHeight;
+    ctx.drawImage(im, x - w * 0.5, y - 150 * s, w, h);
+    return true;
+  }
   var T2 = (f, s, h, l) => ({ f, s, h, l });
   var CAST = {
     akane: { hair: T2("#2a2a38", "#16161f", "#5c5c7e", "#07070c"), eye: T2("#f2a900", "#a86a00", "#ffe08a", "#4d3210"), jacket: T2("#24242e", "#121218", "#55556a", "#050508"), scarf: T2("#e8303a", "#a0141e", "#ff8a80", "#4a0810"), stripe: "#e8303a", pony: true, col: "#e8303a" },
@@ -1897,6 +1938,7 @@ void main(){
     return P;
   }
   function champHead(ctx, id, x, y, s, opt = {}) {
+    if (ART[ALIAS[id] || id] && drawBust(ctx, ALIAS[id] || id, x, y, s)) return;
     const c = CAST[ALIAS[id] || id] || CAST.mei;
     ctx.save();
     ctx.translate(x, y);
@@ -2429,7 +2471,7 @@ void main(){
       e.drawImage(pe, 0, 0);
       e.restore();
       const ids = d.champ === "twins" ? ["hikari", "kage"] : [d.champ];
-      ids.forEach((id, i) => champHead(g, id, 330 + i * 230 + (id === "daichi" ? 60 : 0), 760, ids.length > 1 ? 1.9 : 2.4, { h: { front: CHARS[id] && CHARS[id].frontClose, ph: t * 0.5, expr: "determined" } }));
+      ids.forEach((id, i) => ART[id] ? drawFull(g, id, "win", 260 + i * 260, 1070, 940) : champHead(g, id, 330 + i * 230 + (id === "daichi" ? 60 : 0) + (ART[ids[0]] && i ? 170 : 0), 760, ids.length > 1 ? 1.9 : 2.4, { h: { front: CHARS[id] && CHARS[id].frontClose, ph: t * 0.5, expr: "determined" } }));
       const x = 1180;
       for (const [ctx, isE] of [[g, false], [e, true]]) {
         ctx.save();
@@ -2469,6 +2511,7 @@ void main(){
     }, { power: true });
   }
   function portrait(id, size = 160) {
+    if (ART[id] && ART[id].icon) return ART[id].icon;
     const key = id + size;
     if (PORT[key]) return PORT[key];
     const [c, x] = [document.createElement("canvas"), null];
@@ -2630,7 +2673,8 @@ void main(){
       const step = ls >= 0 && ls < 0.35 ? Math.sin(ls / 0.35 * Math.PI) * 90 : 0, recoil = lc >= 0.15 && lc < 0.6 ? -Math.sin((lc - 0.15) / 0.45 * Math.PI) * 50 : 0;
       const talk = S2.say && tn < S2.sayUntil && !S2.sayKz && Math.floor(t * 8) % 3 !== 2;
       const expr = won ? "smileopen" : lost || lc >= 0 && lc < 1.2 ? "panting" : "determined";
-      ids.forEach((id, i) => champHead(cg, id, (ids.length > 1 ? 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { front: CHARS[id] && CHARS[id].frontClose, expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
+      const pose = won ? "win" : lost || lc >= 0 && lc < 1.2 ? "hit" : ls >= 0 && ls < 0.6 ? "attack" : "ready";
+      ids.forEach((id, i) => ART[id] ? drawFull(cg, id, pose, (ids.length > 1 ? 380 + i * 300 : 560) + step + recoil, 1075, pose === "hit" ? 640 : 960) : champHead(cg, id, (ids.length > 1 ? ART[ids[0]] && i ? 900 : 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { front: CHARS[id] && CHARS[id].frontClose, expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
       const band = t % 5 / 5 * 2600 - 400;
       cg.save();
       cg.globalCompositeOperation = "source-atop";
@@ -2739,6 +2783,9 @@ void main(){
     }) : Promise.resolve()
   };
   S80.champHead = champHead;
+  S80.setArt = setArt;
+  S80.drawFull = drawFull;
+  S80.ART = ART;
   S80.drawFox = (ctx, x, y, s, tip) => fox(ctx, x, y, s, 0.2, tip);
   S80.drawKuzure = (ctx, x, y, s, hit) => kuzure(ctx, x, y, 0, hit, s);
   S80.drawOro = (ctx, i, x, y, s, flip) => {

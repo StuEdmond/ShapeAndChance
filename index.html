@@ -383,6 +383,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 @media (max-width:640px){.stage2{aspect-ratio:auto;height:180px;min-height:0}}
 </style>
 <script src="s80.js"></script>
+<script>if(window.S80)S80.setArt('hikari',{icon:'art/hikari_icon.png',bust:'art/hikari_bust.png',ready:'art/hikari_walk.png',win:'art/hikari_wave.png',hit:'art/hikari_crouch.png'});</script>
 <script src="figs.js"></script>
 <style>
 /* 80s cel anime look */
@@ -403,6 +404,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .vidv{width:100%}
 .vis:has(.loc80),.vis:has(.vidv){padding:0;overflow:hidden;background:#0b0a2a}
 .cover.s80c .lineup{display:none}
+.card .pics img.artfull{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 8px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.18))}
 svg.f80{border-radius:10px}
 canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border:3px solid #111;background:#0b0a2a}
 .whorow>img.p80{width:84px;height:84px;flex:none;border:2.5px solid var(--ink);border-radius:50%;animation:slin .5s ease both;background:#251050}
@@ -854,7 +856,7 @@ document.getElementById('lineup').innerHTML=['mei','akane','riku','daichi','sora
 const castCards=[['riku'],['akane'],['daichi'],['hikari','kage'],['mei'],['sora']];
 document.getElementById('castGrid').innerHTML=castCards.map(ks=>{
  const c0=CAST[ks[0]],c=c0.pair?{...c0,...c0.pair}:c0,two=ks.length>1;
- if(c.bio)return `<article class="card box full"><div class="pics ${two?'two':''}">${two?ks.map(face).join(''):c.pup?puppet(c,'full'):c.full?`<img class="fullimg" src="${c.full}" alt="${c.name}, full-length artwork">`:face(ks[0])}</div><div>
+ if(c.bio)return `<article class="card box full"><div class="pics ${two?'two':''}">${two?ks.map(k=>window.S80&&S80.ART[k]&&S80.ART[k].win?`<img class="fullimg artfull" src="${S80.ART[k].win}" alt="${CAST[k].name}, full-length artwork">`:face(k)).join(''):c.pup?puppet(c,'full'):c.full?`<img class="fullimg" src="${c.full}" alt="${c.name}, full-length artwork">`:face(ks[0])}</div><div>
  <span class="role">${c.role}</span><h3>${c.name} <span class="jpn">${c.jp}</span></h3><span class="tag">${c.topic}</span>
  <p class="quote">${c.line}</p>${c.bio.map(t=>`<p>${t}</p>`).join('')}${c.credit?`<p class="credit">${c.credit}</p>`:''}
  <div class="kit"><div><b>Ability</b><span class="dg">${c.ability[0]}</span><p>${c.ability[1]}</p></div><div><b>${c.wlabel||'Weapon'}</b><span class="dg">${c.weapon[0]}</span><p>${c.weapon[1]}</p></div></div>
