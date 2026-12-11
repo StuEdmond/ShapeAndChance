@@ -307,7 +307,8 @@ button.ghost{background:var(--panel);color:var(--ink)}
 @media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
 .opt{background:var(--bg);color:var(--ink);font-size:17px;text-align:left;min-height:52px}
 .opt.good{background:#1f9d55;color:#fff}.opt.bad{background:#e4002b;color:#fff}
-.opt:disabled{cursor:default;background:var(--bg);color:var(--ink)}.opt:disabled:not(.good):not(.bad){opacity:.55}.opt.good:disabled{background:#1f9d55;color:#fff}.opt.bad:disabled{background:#e4002b;color:#fff}
+.opt:disabled{cursor:default;background:var(--bg);color:var(--ink)}
+.opt.tried,.opt.tried:disabled{background:light-dark(#d8d8de,#3a3a46);color:light-dark(#8a8a96,#8a8a9a);text-decoration:line-through;box-shadow:none;opacity:.75}.opt:disabled:not(.good):not(.bad){opacity:.55}.opt.good:disabled{background:#1f9d55;color:#fff}.opt.bad:disabled{background:#e4002b;color:#fff}
 [hidden]{display:none!important}
 @media(max-width:600px){.stage2{aspect-ratio:1/1;min-height:0}.spr{width:36%;bottom:12%}#sprC{left:5%}#sprK{right:5%}.fx{width:40%}.endscr .big{font-size:34px}.endscr p{font-size:14.5px}.endscr .row{justify-content:center}.banner span{font-size:22px;padding:4px 14px}.hpbox{width:46%;padding:4px 7px}}
 #qfb{margin-top:12px;font-weight:700;min-height:1.5em}#qfb .hit{color:#1f9d55;animation:none}#qfb .miss{color:var(--red)}
@@ -1286,7 +1287,21 @@ function startBattle(id,o){
  banner(o.title?'FIGHT!':'FIGHT!','#ffd400');snd('atk');
  if(V80){const pl=o.foe?['castle',9]:PLATE80[c.id]||['village',2];V80.set({champ:c.id,name:c.name,col:c.col,kind:pl[0],seed:pl[1],sky:o.foe?'night':undefined,foe:o.foe?{k:o.foe.k,name:o.foe.name,col:o.foe.col}:null});V80.say(c.name,o.foe?'This ends here!':'Let’s go!',false,1.6)}
 }
+function retry(q,j,typed,first){
+ const foe=B.o.foe?B.o.foe.name:'Kuzure';B.missed=true;
+ if(typed){const t=$('tin');t.classList.remove('good');t.classList.add('bad')}
+ else{const b=document.querySelectorAll('#opts .opt')[j];if(b){b.disabled=true;b.classList.add('tried');b.setAttribute('aria-label',b.textContent+' (wrong, try again)')}}
+ if(first){
+  B.streak=0;{const kat=pick(B.o.foe?B.o.foe.atk:KATK);banner(kat,B.o.foe?B.o.foe.col:'#3a1650');if(V80)V80.counter(kat)}snd('kz');anim($('sprK'),'lunge-l',800);
+  setTimeout(()=>{const f=document.createElement('div');f.className='orb';$('fxl').appendChild(f);setTimeout(()=>f.remove(),700)},150);
+  setTimeout(()=>{anim($('sprC'),'hit',700);B.hc=Math.max(0,B.hc-B.dk);hpPaint();float(`−${B.dk}`,'onC','#ff5a5a')},550);
+ }else snd('kz');
+ const left=typed?3-B.tries:null;
+ $('qfb').innerHTML=`<b class="miss">${foe}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> Not quite. Try again${typed?` (${left} ${left===1?'try':'tries'} left)`:': that answer is greyed out'}.${first?'':' This try costs no HP, but the question still counts as missed.'}`;
+ setTimeout(()=>{if(B.over)return;if(B.hc<=0)return endBattle(false);B.busy=false;if(typed){const t=$('tin');if(t){t.classList.remove('bad');t.select();t.focus({preventScroll:true})}}},first?1300:350);
+}
 function showQ(){
+ B.tries=0;B.missed=false;
  const q=B.qs[B.i];B.busy=false;if(B.o.onShow)B.o.onShow(q);clearTimeout(B.pt);setPose('think');if(!q.def)B.pt=setTimeout(()=>{if(!B.busy&&!B.over)setPose('ready')},2500);
  $('qn').textContent=`${B.o.title?B.o.title+' · ':''}Question ${B.i+1} of ${B.n}`;
  $('qtext').innerHTML=(q.def?`<span class="deftag">Defence: spot ${B.o.foe?B.o.foe.name:'Kuzure'}’s trick</span>`:'')+q.q.replace(/</g,'&lt;');
@@ -1297,10 +1312,13 @@ function showQ(){
 }
 function answer(j){
  if(B.busy||B.over)return;B.busy=true;clearTimeout(B.pt);
- const q=B.qs[B.i],typed=typeof j==='object',right=typed?j.ok:q.opts[j]===q.a,c=B.c;$('qfb').innerHTML='';if(B.o.onAnswer)B.o.onAnswer(q,right);
+ const q=B.qs[B.i],typed=typeof j==='object',right=typed?j.ok:q.opts[j]===q.a,c=B.c;$('qfb').innerHTML='';
+ const first=!B.tries;B.tries=(B.tries||0)+1;if(first&&B.o.onAnswer)B.o.onAnswer(q,right);
+ if(!right&&!q.explain&&!(typed&&j.why)&&(!typed||B.tries<3)){retry(q,j,typed,first);return}
  if(typed){const t=$('tin');t.disabled=true;t.classList.add(right?'good':'bad');$('tform').querySelector('button').disabled=true}
  else document.querySelectorAll('#opts .opt').forEach((b,k)=>{b.disabled=true;if(q.opts[k]===q.a)b.classList.add('good');else if(k===j)b.classList.add('bad')});
- if(right){
+ if(right&&B.missed){B.streak=0;banner('Recovered','#1f9d55');$('qfb').innerHTML=`<b class="hit">Got it on try ${B.tries}.</b> ${q.explain?`<b>${q.a}.</b> ${q.explain.m}`:q.ex}`;
+ }else if(right){
   B.ok++;B.streak++;
   if(q.def){banner('BLOCKED! '+(q.tech||''),'#1f7ae0');snd('atk');const sh=document.createElement('div');sh.className='fx onC';sh.innerHTML=FX.shield();$('fxl').appendChild(sh);setTimeout(()=>sh.remove(),900);}
   else banner(q.tech?q.tech+'!':c.atk[(B.streak-1)%c.atk.length],c.col);
@@ -1309,6 +1327,7 @@ function answer(j){
   setTimeout(()=>{const f=document.createElement('div');f.className='fx onK';f.innerHTML=FX[c.fx](c.col);$('fxl').appendChild(f);setTimeout(()=>f.remove(),900);
    anim($('sprK'),'hit',700);B.hk=Math.max(0,B.hk-B.dc);hpPaint();float(`−${B.dc}`,'onK','#ffd400')},q.def?600:350);
   $('qfb').innerHTML=`<b class="hit">${q.explain?'Well explained!':q.def?'Trick spotted, counter-attack!':pick(CHIT)}</b> ${q.explain?`<b>${q.a}.</b> ${q.explain.m}`:q.ex}`;
+ }else if(B.missed){$('qfb').innerHTML=`<b class="miss">Out of tries.</b> The answer was <b>${q.a}</b>. ${q.explain?q.explain.m:q.ex}`;
  }else{
   B.streak=0;{const kat=pick(B.o.foe?B.o.foe.atk:KATK);banner(kat,B.o.foe?B.o.foe.col:'#3a1650');if(V80)V80.counter(kat)}snd('kz');anim($('sprK'),'lunge-l',800);
   setTimeout(()=>{const f=document.createElement('div');f.className='orb';$('fxl').appendChild(f);setTimeout(()=>f.remove(),700)},150);
