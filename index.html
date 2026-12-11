@@ -403,6 +403,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .vis:has(.loc80),.vis:has(.vidv){padding:0;overflow:hidden;background:#0b0a2a}
 .cover.s80c .lineup{display:none}
 svg.f80{border-radius:10px}
+canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border:3px solid #111;background:#0b0a2a}
 .whorow>img.p80{width:84px;height:84px;flex:none;border:2.5px solid var(--ink);border-radius:50%;animation:slin .5s ease both;background:#251050}
 @media(max-width:700px){.animtog{font-size:11px;padding:3px 9px}.ttl80 canvas{object-fit:contain}.stage2 .c80{object-position:50% 40%}}
 .ytw input{color:#111;background:#fff6c4}
@@ -764,6 +765,7 @@ Object.assign(CAST,{
 const NPCK={'Advisor':'n_advisor','Stall holder':'n_stall','Guardian':'n_guardian','Villager':'n_villager','Village elder':'n_elder','Messenger':'n_messenger','Astronomer':'n_astronomer','Merchant':'n_merchant','Accountant':'n_accountant','Rider':'n_rider','Tower guard':'n_guard','Lord':'n_lord','Kitsune':'n_kitsune','Kohaku':'n_kohaku','Shrine god':'n_god','Fort guard':'n_fortguard','Traveller':'n_traveller','Garden spirit':'n_garden','Trader':'n_trader','Foreign merchant':'n_foreign','Shrine keeper':'n_keeper','Monk':'n_monk','Mother':'n_mother','Moneylender':'n_lender','Customer':'n_customer','Builder':'n_builder','Shinobi agent':'n_agent','Soldier':'n_soldier','Teahouse owner':'n_owner','Chief administrator':'n_admin','Attendant':'n_attend','Gate guardian':'n_gateg','Steward':'n_steward','Shrine maiden':'n_maiden','Lighthouse keeper':'n_lkeep','Novice':'n_novice','Pilgrim':'n_pilgrim','Weather-seer':'n_seer','Gambler':'n_gambler','Farmer':'n_farmer','Child':'n_child','Emperor':'n_emperor','Headman':'n_headman','Clerk':'n_clerk','Harbour master':'n_hmaster'};
 const P80=['akane','riku','daichi','hikari','kage','mei','sora','kuzure','n_kohaku'];
 function face(k){
+ if(window.S80&&/^n_/.test(k)&&CAST[k]){const c=CAST[k];return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}" class="f80"><image href="${S80.npcPortrait(k,c)}" x="0" y="0" width="120" height="120"/></svg>`}
  if(window.S80&&P80.includes(k)){const n=k==='kuzure'?'Kuzure':(CAST[k]&&CAST[k].name)||k;return `<svg viewBox="0 0 120 120" role="img" aria-label="${n}" class="f80"><image href="${S80.portrait(k,240)}" x="0" y="0" width="120" height="120"/></svg>`}
  if(k==='kuzure')return villain();
  const c=CAST[k];if(c.svg)return c.svg;if(c.pup)return puppet(c,'head');if(c.img)return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}"><image href="${c.img}" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;let s='';
@@ -921,7 +923,7 @@ function orochi(){
   ${heads}</svg>`;
 }
 
-document.getElementById('oroPic').innerHTML=orochi();
+if(window.S80){const op=document.getElementById('oroPic');op.innerHTML='<canvas class="oro80" role="img" aria-label="Roku-Orochi, a six-headed serpent dragon"></canvas>';S80.orochi(op.querySelector('canvas'))}else document.getElementById('oroPic').innerHTML=orochi();
 const KZL=[['riku','Riku','twists numbers across his clan’s lands.'],['daichi','Daichi','throws the shrine’s spirits out of balance.'],[['hikari','kage'],'Hikari & Kage','is the shape stalking Kyoto’s streets at night.'],['akane','Akano','bends angles out of true on his road.'],['mei','Mei','is the chaos spirit that escaped her temple.'],['sora','Sora','is behind the mysterious events in the distant villages.']];
 document.getElementById('kzlinks').innerHTML=KZL.map(([f,n,t])=>`<li><span class="kzf">${[].concat(f).map(face).join('')}</span><span><b>${n}:</b> Kuzure ${t}</span></li>`).join('');
 const FBS=[
@@ -958,7 +960,7 @@ function finalBattle(k){const [cid,[a,b]]=FBC[k],hd=HEADS[k],Q=window.QUEST;if(!
  let last=-1;const make=()=>Q.levelQs(()=>{let r;do{r=Rn(0,pools.length-1)}while(r===last&&pools.length>1);last=r;return pools[r]()},6);
  const c=CHAMPS.find(x=>x.id===cid);
  const lvT=Q.lvlSummary(Q.EPS.filter(e=>e.n>=a&&e.n<=b).map(e=>e.n));
- startBattle(cid,{champ:c,n:6,dmgC:25,dmgK:25,make,onAnswer:Q.logAns,title:`Final Battle · Head ${k+1} of 6 · ${lvT}`,foe:{name:hd[4],svg:oroHead(k),atk:FBA[k],taunt:FBT[k],col:hd[0]},
+ startBattle(cid,{champ:c,n:6,dmgC:25,dmgK:25,make,onAnswer:Q.logAns,title:`Final Battle · Head ${k+1} of 6 · ${lvT}`,foe:{k,name:hd[4],svg:oroHead(k),atk:FBA[k],taunt:FBT[k],col:hd[0]},
   intro:()=>{B.busy=true;const e=$('endscr');e.hidden=false;e.className='endscr fbin';e.innerHTML=`<div class="dg big" style="color:${hd[0]}">${hd[4]}</div><p><b>${hd[5]}</b> · Head ${k+1} of 6 · ${hd[1]}</p><p class="fbq">“${hd[6]}”</p><p><b>${hd[3]}</b> steps forward. ${FBS[k]}</p><div class="row"><button data-fbgo>Fight!</button></div>`},
   endHtml:won=>{if(won){fb.h=Math.max(fb.h,k+1);if(k===5)fb.won=1;saveFb();drawFinal();
     if(k===5)return `<div class="dg big">ROKU-OROCHI FALLS!</div><div class="fbfaces">${['riku','daichi','hikari','kage','akane','mei','sora'].map(face).join('')}</div><p class="fbq">“${hd[7]}”</p><p>Sora’s evidence breaks the dragon’s hold on Kuzure, and the six champions strike together as the last head falls. Freed from Roku-Orochi’s control, Kuzure is sealed in the Archive by Mei, with every champion’s help.</p><p>The six scrolls of logic and order are restored. The shifting terrain settles, and the odds are fair again. 見事 (mígoto): splendid, champions!</p><div class="row"><button data-fbagain>Fight again from Head 1</button><button class="ghost" data-fbback>Back to the villains</button></div>`;
@@ -1263,7 +1265,7 @@ function startBattle(id,o){
  $('hpNameC').textContent=c.name;$('hpNameK').textContent=o.foe?o.foe.name:'Kuzure';$('sprK').innerHTML=o.foe?o.foe.svg:villain();$('sprK').classList.toggle('oro',!!o.foe);hpPaint();showQ();if(o.intro)o.intro();$('quit').textContent=o.foe?'Leave the Final Battle':o.make?'Back to the quest':'Change champion';
  $('arenaBox').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
  banner(o.title?'FIGHT!':'FIGHT!','#ffd400');snd('atk');
- if(V80){const pl=o.foe?['castle',9]:PLATE80[c.id]||['village',2];V80.set({champ:c.id,name:c.name,col:c.col,kind:pl[0],seed:pl[1],sky:o.foe?'night':undefined,foe:o.foe?{name:o.foe.name,col:o.foe.col}:null});V80.say(c.name,o.foe?'This ends here!':'Let’s go!',false,1.6)}
+ if(V80){const pl=o.foe?['castle',9]:PLATE80[c.id]||['village',2];V80.set({champ:c.id,name:c.name,col:c.col,kind:pl[0],seed:pl[1],sky:o.foe?'night':undefined,foe:o.foe?{k:o.foe.k,name:o.foe.name,col:o.foe.col}:null});V80.say(c.name,o.foe?'This ends here!':'Let’s go!',false,1.6)}
 }
 function showQ(){
  const q=B.qs[B.i];B.busy=false;if(B.o.onShow)B.o.onShow(q);clearTimeout(B.pt);setPose('think');if(!q.def)B.pt=setTimeout(()=>{if(!B.busy&&!B.over)setPose('ready')},2500);

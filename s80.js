@@ -1213,14 +1213,14 @@ void main(){
       }
     })
   };
-  function fox(g2, x, y, s, ph) {
+  function fox(g2, x, y, s, ph, tip = "#ff9a2a") {
     g2.save();
     g2.translate(x, y);
     g2.scale(s, s);
     for (let k = 8; k >= 0; k--) {
       const a = -Math.PI * 0.86 + k * Math.PI * 0.058, tail = flutter(-30, 24, a, 96 - Math.abs(k - 4) * 4, 12, 8, 0.8, ph * TAU + k * 0.7, -12);
       cel(g2, ribbon(tail, (u) => Math.sin(Math.min(1, u * 1.15) * Math.PI) * 30 + 5), { f: k % 2 ? "#f4f0fa" : "#fbf8ff", s: "#c8c0dc", so: [-5, -3], l: "#4a3a6a", lw: LW2, clipFn: (gg) => {
-        gg.fillStyle = "#ff9a2a";
+        gg.fillStyle = tip;
         const [tx, ty] = tail[tail.length - 1];
         gg.beginPath();
         gg.arc(tx, ty, 30, 0, TAU);
@@ -1454,6 +1454,277 @@ void main(){
     const c = CHARS[id];
     if (!c) return null;
     return { boy: c.boy, hair: HAIR2[c.hairSet], faceShape: c.boy ? BOYFACE : null, ponytail: c.ponytail, tie: c.tie, outfit: c.outfit, behind: c.behind, afterCap: c.afterCap, front: c.front, expr: c.expr, E: c.E };
+  }
+  var FEMALE = /* @__PURE__ */ new Set(["n_stall", "n_trader", "n_mother", "n_customer", "n_owner", "n_attend", "n_maiden", "n_traveller", "n_garden", "n_seer", "n_child", "n_agent", "n_pilgrim"]);
+  var BALD = {
+    back: [[-60, -40], [-70, 0], [-56, 30], [0, 20], [40, 0], [50, -30], [0, -60]],
+    cap: [[-74, -20], [-80, -54], [-60, -86], [-20, -98], [24, -94], [52, -74], [58, -48], [50, -40], [0, -64], [-60, -50]],
+    locks: [],
+    strays: [],
+    side: [],
+    halo: [-12, -20, 60, 50, Math.PI * 1.15, Math.PI * 1.7, 6, 5]
+  };
+  function hatJingasa(g2, col) {
+    cel(g2, [[-170, -50], [-20, -132, 1], [130, -60], [110, -44], [-20, -90], [-150, -36]], { ...ST(col), so: [-6, -6], ho: [4, 4] });
+    const k = new Path2D();
+    k.arc(-20, -112, 8, 0, TAU);
+    cel(g2, k, { f: "#e2b24e", l: "#4d3210", lw: LW2 });
+  }
+  function hatKasa(g2) {
+    const c = "#d8b060";
+    cel(g2, [[-190, -40], [-30, -150, 1], [150, -50], [120, -34], [-30, -100], [-170, -26]], { ...ST(c), so: [-6, -6], clipFn: (gg) => {
+      gg.strokeStyle = dk(c, 0.35);
+      gg.lineWidth = 2;
+      for (let k = -6; k <= 6; k++) {
+        gg.beginPath();
+        gg.moveTo(-30, -150);
+        gg.lineTo(-30 + k * 28, -30);
+        gg.stroke();
+      }
+    } });
+  }
+  function hatEboshi(g2, tall) {
+    cel(g2, [[-70, -70], [-60, tall ? -200 : -160], [-20, tall ? -214 : -176], [30, tall ? -180 : -150], [50, -80], [0, -96]], { ...ST("#1a1a22"), so: [-6, -4], ho: [4, 2] });
+    if (tall) cel(g2, poly([[-26, -200], [-14, -214], [50, -250], [40, -236]]), { f: "#1a1a22", l: "#000", lw: LW2 });
+  }
+  function hood(g2, col) {
+    cel(g2, [[-110, 40], [-118, -40], [-90, -112], [-20, -136], [44, -124], [80, -84], [86, -30], [70, -30], [62, -74], [10, -104], [-56, -92], [-90, -40], [-84, 60]], { ...ST(col), so: [-8, -6] });
+  }
+  function headscarf(g2, col) {
+    cel(g2, [[-96, -40], [-92, -86], [-50, -112], [10, -114], [56, -92], [68, -56], [40, -70], [-20, -80], [-80, -32]], { ...ST(col), so: [-4, -4] });
+    cel(g2, poly([[-96, -46], [-130, -30], [-118, -10], [-90, -26]]), { ...ST(col) });
+  }
+  function bandAcross(g2, col) {
+    cel(g2, [[-94, -40], [-88, -70], [-36, -84], [20, -80], [64, -64], [68, -46], [20, -60], [-34, -66], [-90, -28]], { ...ST(col), so: [-3, -4] });
+  }
+  function beard(g2, col) {
+    cel(g2, [[-60, 60], [-40, 92], [-8, 130], [10, 160, 1], [30, 128], [50, 90], [52, 70], [30, 96], [4, 110], [-30, 100]], { ...ST(col), so: [-4, -4] });
+  }
+  function tache(g2, col) {
+    cel(g2, [[-2, 62], [22, 58], [42, 62], [54, 72, 1], [38, 68], [22, 67], [6, 68], [-8, 74, 1]], { f: col, l: dk(col, 0.7), lw: LW2 });
+  }
+  function glasses(g2) {
+    g2.save();
+    g2.strokeStyle = "#2a1a10";
+    g2.lineWidth = 3;
+    for (const [x, w] of [[-21, 26], [35, 16]]) {
+      g2.beginPath();
+      g2.ellipse(x, 24, w, 20, 0, 0, TAU);
+      g2.stroke();
+    }
+    g2.beginPath();
+    g2.moveTo(5, 22);
+    g2.lineTo(19, 20);
+    g2.stroke();
+    g2.restore();
+  }
+  function wrinkles(g2) {
+    line(g2, [[-52, 48], [-40, 52]], "#b07a6a", 1.4);
+    line(g2, [[-50, -20], [-20, -24]], "#b07a6a", 1.2);
+    line(g2, [[40, 46], [48, 44]], "#b07a6a", 1.2);
+  }
+  function tear(g2) {
+    cel(g2, [[-30, 40, 1], [-24, 56], [-30, 62], [-36, 56]], { f: "#bfe8ff", l: "#4a6a98", lw: LW2 * 0.8 });
+  }
+  function haloRing(g2) {
+    g2.save();
+    g2.strokeStyle = "#ffd23f";
+    g2.lineWidth = 8;
+    g2.shadowColor = "#ffe08a";
+    g2.shadowBlur = 20;
+    g2.beginPath();
+    g2.ellipse(-10, -30, 120, 120, 0, 0, TAU);
+    g2.stroke();
+    g2.restore();
+  }
+  function spear(g2) {
+    cel(g2, poly([[146, 330], [156, 330], [140, -170], [130, -170]]), { f: "#6a4a2a", l: "#2a1a10", lw: LW2 });
+    cel(g2, [[128, -170], [142, -170], [148, -236, 1], [124, -236, 1]], { f: "#d8e0f0", s: "#8a90a8", so: [-3, 0], h: "#ffffff", ho: [2, 0], l: "#2a2a3a", lw: LW2 });
+    cel(g2, poly([[118, -176], [152, -176], [148, -166], [122, -166]]), { f: "#c8102e", l: "#3a0a08", lw: LW2 });
+  }
+  function scroll(g2) {
+    cel(g2, poly([[80, 220], [190, 200], [196, 228], [86, 248]]), { ...ST("#f4ecd8") });
+    for (const x of [80, 190]) {
+      const e2 = new Path2D();
+      e2.ellipse(x + 3, 224, 10, 16, -0.2, 0, TAU);
+      cel(g2, e2, { f: "#8a5a3a", l: "#2a1a10", lw: LW2 });
+    }
+    line(g2, [[100, 222], [170, 210]], "#5a4a3a", 1.2);
+    line(g2, [[100, 232], [160, 222]], "#5a4a3a", 1.2);
+  }
+  function brush(g2) {
+    cel(g2, poly([[120, 260], [130, 256], [176, 160], [168, 156]]), { f: "#8a5a3a", l: "#2a1a10", lw: LW2 });
+    cel(g2, [[164, 160, 1], [184, 150], [190, 128, 1], [176, 144]], { f: "#1a1a22", l: "#000", lw: LW2 });
+  }
+  function coin(g2, x = 120, y = 250) {
+    const c = new Path2D();
+    c.arc(x, y, 24, 0, TAU);
+    cel(g2, c, { f: "#e2b24e", s: "#9a6c28", so: [-4, -3], h: "#fff0b0", ho: [3, 3], l: "#4d3210", lw: LW2 });
+    cel(g2, poly([[x - 7, y - 7], [x + 7, y - 7], [x + 7, y + 7], [x - 7, y + 7]]), { f: "#4d3210" });
+  }
+  function abacus(g2) {
+    cel(g2, poly([[60, 240], [200, 230], [204, 300], [64, 310]]), { ...ST("#6a4a2a") });
+    for (let r = 0; r < 3; r++) {
+      const y = 254 + r * 18;
+      line(g2, [[66, y], [200, y - 8]], "#2a1a10", 2);
+      for (let k = 0; k < 5; k++) {
+        const b = new Path2D();
+        b.ellipse(80 + k * 22, y - k * 1.2, 8, 6, 0, 0, TAU);
+        cel(g2, b, { f: k % 2 ? "#c8102e" : "#e2b24e", l: "#2a1a10", lw: 1 });
+      }
+    }
+  }
+  function hammer(g2) {
+    cel(g2, poly([[120, 300], [132, 300], [150, 150], [138, 150]]), { f: "#8a5a3a", l: "#2a1a10", lw: LW2 });
+    cel(g2, poly([[110, 160], [180, 140], [186, 164], [116, 184]]), { ...ST("#6a6a7a") });
+  }
+  function beads(g2) {
+    for (let k = 0; k < 14; k++) {
+      const a = Math.PI * 0.15 + k * Math.PI * 0.055, b = new Path2D();
+      b.arc(-14 + Math.cos(a) * 90, 150 + Math.sin(a) * 70, 7, 0, TAU);
+      cel(g2, b, { f: "#6a3a1a", h: "#b07a4a", ho: [1, 1], l: "#2a1a10", lw: 1 });
+    }
+  }
+  function kesa(g2) {
+    cel(g2, poly([[-150, 180], [-110, 160], [140, 320], [100, 334]]), { ...ST("#8a2a1a") });
+  }
+  function apron(g2, col = "#2f4f8f") {
+    cel(g2, poly([[-100, 200], [80, 190], [100, 334], [-110, 334]]), { ...ST(col), so: [-6, 0] });
+  }
+  function pack(g2) {
+    cel(g2, poly([[-150, 168], [-126, 160], [-110, 334], [-134, 334]]), { ...ST("#6a4a2a") });
+  }
+  function leaves(g2) {
+    for (let k = 0; k < 7; k++) {
+      const a = Math.PI * 1.1 + k * 0.17, x = -10 + Math.cos(a) * 96, y = -36 + Math.sin(a) * 86;
+      cel(g2, [[x, y + 14], [x - 10, y - 2, 1], [x, y - 20], [x + 10, y - 2, 1]], { f: k % 2 ? "#4caf50" : "#7ad07a", s: "#2e7d32", so: [-2, 0], l: "#1b4d1e", lw: LW2 * 0.7 });
+    }
+  }
+  function stars(g2) {
+    for (const [x, y, r] of [[-160, -120, 12], [130, -140, 9], [160, 40, 7], [-180, 60, 8]]) {
+      cel(g2, [[x, y - r, 1], [x + r * 0.3, y - r * 0.3], [x + r, y, 1], [x + r * 0.3, y + r * 0.3], [x, y + r, 1], [x - r * 0.3, y + r * 0.3], [x - r, y, 1], [x - r * 0.3, y - r * 0.3]], { f: "#fff0a0", l: "#8a6a10", lw: 1 });
+    }
+  }
+  function crest(g2, x = -80, y = 230) {
+    const m = new Path2D();
+    m.arc(x, y, 18, 0, TAU);
+    cel(g2, m, { f: "#e2b24e", l: "#4d3210", lw: LW2 });
+    for (let k = 0; k < 5; k++) {
+      const a = k * TAU / 5, p = new Path2D();
+      p.ellipse(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 5, 3.5, a, 0, TAU);
+      g2.fillStyle = "#7a4a10";
+      g2.fill(p);
+    }
+  }
+  function npcOpts(key, d) {
+    const x = new Set(d.x || []), girl = FEMALE.has(key), elder = x.has("wrinkles");
+    const set = d.style === "none" ? BALD : HAIR2[{ plain: "crop", long: "long", pony: "pony", bob: "bob", messy: "messy" }[d.style] || "crop"];
+    const hairC = d.style === "none" ? "#e8c4a8" : d.hair, eyeC = d.eye || "#5a3d2b";
+    const outC = d.outfit || "#5a6b7a";
+    let outfit;
+    if (x.has("armour")) outfit = OUT.armour({ plate: outC });
+    else if (x.has("hakama")) outfit = OUT.miko({ trim: key === "n_maiden" ? "#c8102e" : "#7a5cff", hakama: key === "n_maiden" ? "#c8102e" : "#5b3a8c" });
+    else outfit = OUT.kimono({ robe: outC, inner: "#fff8ec", band: dk(outC, 0.45), obi: dk(outC, 0.55) });
+    const behind = [], front = [], cap = [];
+    if (x.has("halo")) behind.push(haloRing);
+    if (x.has("spear")) behind.push(spear);
+    if (x.has("pack")) front.push(pack);
+    if (x.has("kesa")) front.push(kesa);
+    if (x.has("apron")) front.push((g2) => apron(g2));
+    if (x.has("beads")) front.push(beads);
+    if (x.has("mon")) front.push((g2) => crest(g2));
+    if (d.beard && x.has("beard")) front.push((g2) => beard(g2, d.beard));
+    if (d.beard && x.has("tache")) front.push((g2) => tache(g2, d.beard));
+    if (elder) front.push(wrinkles);
+    if (d.acc === "glasses") front.push(glasses);
+    if (x.has("tear")) front.push(tear);
+    if (d.acc === "band") front.push((g2) => bandAcross(g2, d.accCol || "#ffffff"));
+    if (x.has("jingasa")) front.push((g2) => hatJingasa(g2, d.hat || "#2a2a2a"));
+    else if (x.has("kasa")) front.push(hatKasa);
+    else if (x.has("eboshi") || x.has("tall")) front.push((g2) => hatEboshi(g2, x.has("tall")));
+    else if (x.has("hood")) front.push((g2) => hood(g2, dk(outC, 0.2)));
+    else if (d.hat) front.push((g2) => headscarf(g2, d.hat));
+    if (x.has("leaves")) front.push(leaves);
+    if (x.has("stars")) front.push(stars);
+    if (x.has("scroll")) front.push(scroll);
+    if (x.has("brush")) front.push(brush);
+    if (x.has("coin")) front.push((g2) => coin(g2));
+    if (x.has("abacus")) front.push(abacus);
+    if (x.has("hammer")) front.push(hammer);
+    const expr = d.mood === "kind" ? "smile" : x.has("tear") ? "neutral" : x.has("brows") ? "determined" : "neutral";
+    return {
+      pal: { hair: { f: hairC, s: dk(hairC, 0.3), h: lt(hairC, 0.35), l: dk(hairC, 0.75) }, eye: { f: eyeC, s: dk(eyeC, 0.35), h: lt(eyeC, 0.5), l: dk(eyeC, 0.7) } },
+      opts: {
+        boy: !girl,
+        hair: set,
+        faceShape: girl ? null : BOYFACE,
+        ponytail: d.style === "pony",
+        outfit,
+        expr,
+        E: elder ? { lid: 0.25 } : void 0,
+        behind: behind.length ? (g2, P, SO, E, ph) => behind.forEach((f) => f(g2, P, SO, E, ph)) : void 0,
+        front: front.length ? (g2, P, SO, E, ph) => front.forEach((f) => f(g2, P, SO, E, ph)) : void 0
+      }
+    };
+  }
+  function oroHeadArt(g2, hx, hy, s, flip, col, dark, motif, glow, hit) {
+    g2.save();
+    g2.translate(hx, hy);
+    g2.scale(flip ? -s : s, s);
+    const F = hit ? "#ffffff" : col;
+    for (const dx of [-10, 50]) cel(g2, poly([[dx, -100], [dx + 40, -190], [dx + 30, -96]]), { f: dark, l: "#16081f", lw: 3 });
+    cel(g2, [[-150, 20, 1], [-110, -70], [20, -110], [90, -60], [110, 10], [40, 70], [-60, 70]], { f: F, s: dark, so: [20, 6], h: lt(col, 0.4), ho: [-6, -4], rim: { c: "#ff6ac8", d: [-5, -2] }, l: "#16081f", lw: 4 });
+    cel(g2, poly([[-150, 22], [-40, 40], [-150, 60]]), { f: "#0a0610", l: "#16081f", lw: 2 });
+    for (let k = 0; k < 4; k++) cel(g2, poly([[-140 + k * 26, 24], [-128 + k * 26, 46], [-116 + k * 26, 26]]), { f: "#fbf6ff", l: "#16081f", lw: 1.5 });
+    cel(g2, poly([[-40, -40], [10, -56], [-10, -26]]), { f: "#ff2a3a", l: "#5a0a10", lw: 2 });
+    const M = {
+      beads: () => {
+        for (let k = 0; k < 3; k++) {
+          const b = new Path2D();
+          b.arc(10 + k * 24, -76, 9, 0, TAU);
+          cel(g2, b, { f: "#ff5a3c", l: "#16081f", lw: 2 });
+        }
+      },
+      brackets: () => {
+        g2.save();
+        g2.scale(flip ? -1 : 1, 1);
+        g2.font = "800 44px Georgia, serif";
+        g2.fillStyle = "#c9b8ff";
+        g2.strokeStyle = "#16081f";
+        g2.lineWidth = 4;
+        g2.textAlign = "center";
+        const X = flip ? -36 : 36;
+        g2.strokeText("(x", X, -64);
+        g2.fillText("(x", X, -64);
+        g2.restore();
+      },
+      coin: () => coin(g2, 40, -76),
+      tri: () => {
+        g2.save();
+        g2.strokeStyle = "#ffd23f";
+        g2.lineWidth = 6;
+        g2.beginPath();
+        g2.moveTo(8, -60);
+        g2.lineTo(36, -104);
+        g2.lineTo(64, -60);
+        g2.closePath();
+        g2.stroke();
+        g2.restore();
+      },
+      slip: () => {
+        ofuda(g2, 20, -86, -0.25, "#9a2050");
+        ofuda(g2, 56, -84, 0.2, "#9a2050");
+      },
+      graph: () => {
+        line(g2, [[4, -64], [24, -84], [42, -74], [70, -100]], "#2a1d12", 5);
+        const d = new Path2D();
+        d.arc(70, -100, 6, 0, TAU);
+        g2.fillStyle = "#2a1d12";
+        g2.fill(d);
+      }
+    };
+    if (M[motif]) M[motif]();
+    g2.restore();
   }
 
   // app80.js
@@ -1947,33 +2218,6 @@ void main(){
     g2.restore();
     return [x - 20 * s, y + bob - 400 * s];
   }
-  function serpent(g2, x, y, ts, hit, col, dark, s = 1) {
-    const bob = Math.sin(ts * 1.8) * 10;
-    g2.save();
-    g2.translate(x, y + bob);
-    g2.scale(s, s);
-    const neck = [];
-    for (let k = 0; k <= 12; k++) {
-      const u = k / 12;
-      neck.push([60 * Math.sin(u * 3 + ts) + 120 - u * 140, 40 - u * 560]);
-    }
-    const rib = [];
-    const L = [], Rr = [];
-    neck.forEach(([a, b], i) => {
-      const w = 120 - i * 4;
-      L.push([a - w / 2, b]);
-      Rr.push([a + w / 2, b]);
-    });
-    cel(g2, L.concat(Rr.reverse()), { f: hit ? "#ffffff" : col, s: dark, so: [24, 0], h: mix(col, "#ffffff", 0.4), ho: [-8, 0], rim: { c: "#ff6ac8", d: [-6, 0] }, l: "#16081f", lw: 4 });
-    const [hx, hy] = neck[12];
-    cel(g2, [[hx - 150, hy + 20, 1], [hx - 110, hy - 70], [hx + 20, hy - 110], [hx + 90, hy - 60], [hx + 110, hy + 10], [hx + 40, hy + 70], [hx - 60, hy + 70]], { f: hit ? "#ffffff" : col, s: dark, so: [20, 6], h: mix(col, "#ffffff", 0.4), ho: [-6, -4], l: "#16081f", lw: 4 });
-    cel(g2, poly([[hx - 150, hy + 22], [hx - 40, hy + 40], [hx - 150, hy + 60]]), { f: "#0a0610", l: "#16081f", lw: 2 });
-    for (let k = 0; k < 4; k++) cel(g2, poly([[hx - 140 + k * 26, hy + 24], [hx - 128 + k * 26, hy + 46], [hx - 116 + k * 26, hy + 26]]), { f: "#fbf6ff", l: "#16081f", lw: 1.5 });
-    cel(g2, poly([[hx - 40, hy - 40], [hx + 10, hy - 56], [hx - 10, hy - 26]]), { f: "#ffd23f", l: "#4d3210", lw: 2 });
-    for (const dx of [-10, 50]) cel(g2, poly([[hx + dx, hy - 100], [hx + dx + 40, hy - 190], [hx + dx + 30, hy - 96]]), { f: dark, l: "#16081f", lw: 3 });
-    g2.restore();
-    return [x + (hx - 40) * s, y + bob + hy * s];
-  }
   function chrome(ctx, isE, text, x, y, size, maxW = 1700, italic = true) {
     ctx.save();
     ctx.textAlign = "center";
@@ -2232,6 +2476,94 @@ void main(){
     return PORT[key] = c.toDataURL("image/png");
   }
   var PORT = {};
+  function npcPortrait(key, d, size = 240) {
+    const k2 = "npc" + key + size;
+    if (PORT[k2]) return PORT[k2];
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const p = c.getContext("2d");
+    const gr = p.createLinearGradient(0, 0, 0, size);
+    gr.addColorStop(0, "#2a1a58");
+    gr.addColorStop(0.7, "#b8506e");
+    gr.addColorStop(1, "#ffa070");
+    p.fillStyle = gr;
+    p.fillRect(0, 0, size, size);
+    const s = size / 300;
+    p.save();
+    p.scale(s, s);
+    if (key === "n_kitsune") fox(p, 70, 205, 1.6, 0.2, "#e8303a");
+    else if (key === "n_kohaku") fox(p, 70, 205, 1.6, 0.2);
+    else {
+      const N = npcOpts(key, d), P = JSON.parse(JSON.stringify(PAL.night));
+      P.hair = N.pal.hair;
+      P.eye = N.pal.eye;
+      P.lash = mix(N.pal.hair.l, "#100818", 0.6);
+      const o2 = Object.assign({ view: "q", goggles: false, headset: false, wind: 0.15, light: [0.8, -0.6], rim: { c: "#ff9ad8", d: [3, -2] }, skinRim: "#ffd0e0" }, N.opts);
+      for (const k in o2) if (o2[k] === void 0) delete o2[k];
+      p.translate(150, 176);
+      p.scale(0.74, 0.74);
+      head80(p, P, o2);
+    }
+    p.restore();
+    return PORT[k2] = c.toDataURL("image/png");
+  }
+  var ORO = [["#b08d57", "#6e5532", "beads"], ["#4b3f9e", "#2c2463", "brackets"], ["#d9a92b", "#8a6a14", "coin"], ["#c8102e", "#6e0718", "tri"], ["#e8e4f0", "#8f86a3", "slip"], ["#d8cfb8", "#7c7058", "graph"]];
+  function oroNeck(g2, x0, y0, x1, y1, bend, col, dark, w0, w1, hit) {
+    const pts = [];
+    for (let k = 0; k <= 16; k++) {
+      const u = k / 16, mx = (x0 + x1) / 2 + bend, my = (y0 + y1) / 2;
+      pts.push([(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * mx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * my + u * u * y1]);
+    }
+    const L = [], Rr = [];
+    pts.forEach((q, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(16, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, w = (w0 + (w1 - w0) * i / 16) / 2;
+      L.push([q[0] - dy / d * w, q[1] + dx / d * w]);
+      Rr.push([q[0] + dy / d * w, q[1] - dx / d * w]);
+    });
+    cel(g2, L.concat(Rr.reverse()), { f: hit ? "#ffffff" : col, s: dark, so: [22, 0], h: mix(col, "#ffffff", 0.35), ho: [-8, 0], rim: { c: "#ff6ac8", d: [-6, 0] }, l: "#16081f", lw: 4, clipFn: (gg) => {
+      gg.fillStyle = rgba(dark, 0.5);
+      for (const q of pts) {
+        gg.beginPath();
+        gg.ellipse(q[0], q[1], w0 * 0.22, w0 * 0.12, 0, 0, TAU);
+        gg.fill();
+      }
+    } });
+  }
+  var OROPOS = [[300, 360, 1], [560, 250, 1], [820, 190, 1], [1100, 190, 0], [1360, 250, 0], [1620, 360, 0]];
+  function orochiScene(cv) {
+    return view(cv, (t) => {
+      begin();
+      const [pc, pe] = plate("castle", 9, "night");
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(pc, 0, 0);
+      g.globalAlpha = 0.55;
+      g.fillStyle = "#0b0a2a";
+      g.fillRect(0, 0, RW, RH);
+      g.restore();
+      e.save();
+      e.setTransform(1, 0, 0, 1, 0, 0);
+      e.globalAlpha = 0.4;
+      e.drawImage(pe, 0, 0);
+      e.restore();
+      airbrush(g, 960, 1e3, 900, 260, "#ff2a2a", 0.35, 1);
+      airbrush(e, 960, 1e3, 700, 200, "#ff2a2a", 0.25, 1);
+      const ts = Math.floor(t * 12) / 12;
+      OROPOS.forEach(([hx, hy, flip], i) => {
+        const [col, dark] = ORO[i];
+        const sw = Math.sin(ts * 1.3 + i) * 14;
+        oroNeck(g, 760 + i * 80, 1100, hx + (flip ? 60 : -60) + sw, hy + 40, (i - 2.5) * -60, col, dark, 170, 100, false);
+      });
+      cel(g, [[200, 1080], [420, 900], [760, 850, 1], [960, 820], [1160, 850, 1], [1500, 900], [1720, 1080]], { f: "#3a2050", s: "#22103a", so: [0, -20], h: "#5a3880", ho: [0, 8], l: "#16081f", lw: 4 });
+      OROPOS.forEach(([hx, hy, flip], i) => {
+        const [col, dark, m] = ORO[i];
+        const sw = Math.sin(ts * 1.3 + i) * 14;
+        oroHeadArt(g, hx + sw, hy, 1.15, !flip, col, dark, m, false, false);
+        const ex = hx + sw + (flip ? 1 : -1) * 1.15 * 12, ey = hy - 1.15 * 40;
+        lamp(null, e, ex, ey, 14, "#ff2a3a", 0.9);
+      });
+    });
+  }
   function battleScene(cv) {
     const v = view(cv, (t, v2) => {
       begin();
@@ -2260,8 +2592,13 @@ void main(){
       cg.save();
       cg.globalAlpha = fade;
       if (won) cg.translate(0, lw * 120);
-      if (S2.foe) [kx, ky] = serpent(cg, 1400 + lunge, 1030, ts, hitK, S2.foe.col, S2.foe.dark || mix(S2.foe.col, "#000000", 0.45), 1.05);
-      else [kx, ky] = kuzure(cg, 1360 + lunge + (hitK ? 30 : 0), 1030, ts, hitK, 0.95);
+      if (S2.foe) {
+        const O = ORO[S2.foe.k] || ORO[0], col = O[0], dark = O[1], hx = 1300 + lunge + Math.sin(ts * 1.8) * 10, hy = 430 + Math.sin(ts * 1.4) * 12;
+        oroNeck(cg, 1560, 1160, hx + 120, hy + 60, 80, col, dark, 220, 130, hitK);
+        oroHeadArt(cg, hx, hy, 1.6, false, col, dark, O[2], false, hitK);
+        kx = hx - 60;
+        ky = hy;
+      } else [kx, ky] = kuzure(cg, 1360 + lunge + (hitK ? 30 : 0), 1030, ts, hitK, 0.95);
       cg.restore();
       const ids = S2.champ === "twins" ? ["hikari", "kage"] : [S2.champ || "mei"];
       const step = ls >= 0 && ls < 0.35 ? Math.sin(ls / 0.35 * Math.PI) * 90 : 0, recoil = lc >= 0.15 && lc < 0.6 ? -Math.sin((lc - 0.15) / 0.45 * Math.PI) * 50 : 0;
@@ -2283,6 +2620,7 @@ void main(){
       g.drawImage(cl, 0, 0);
       g.restore();
       if (!S2.foe) for (const sd of [-1, 1]) lamp(null, e, kx + sd * 57, ky - 33, 19, "#ff2a3a", 0.9 * fade);
+      else lamp(null, e, kx + 40, ky - 64, 18, "#ff2a3a", 0.9 * fade);
       if (ls >= 2 / 12 && ls < 0.7) flare(e, kx - 40, ky + 20, 1.1 - ls, S2.col ? mix(S2.col, "#ffffff", 0.5) : "#ffe7a8");
       if (impact) impactFrame(ls, kx - 40, ky + 20, cl);
       if (kimpact) {
@@ -2361,6 +2699,8 @@ void main(){
     },
     title: titleScene,
     battle: battleScene,
+    orochi: orochiScene,
+    npcPortrait,
     location: locScene,
     epTitle: epTitleScene,
     portrait,
