@@ -1217,15 +1217,16 @@ void main(){
     g2.save();
     g2.translate(x, y);
     g2.scale(s, s);
-    const sw = Math.sin(ph * TAU) * 6;
-    const tail = flutter(-40, 20, -Math.PI / 2 - 0.9, 120, 12, 10, 0.7, ph * TAU, -20);
-    cel(g2, ribbon(tail, (u) => Math.sin(Math.min(1, u * 1.2) * Math.PI) * 50 + 6), { f: "#fbf8ff", s: "#c8c0dc", so: [-6, -4], l: "#4a3a6a", lw: LW2, clipFn: (gg) => {
-      gg.fillStyle = "#ff9a2a";
-      const [tx, ty] = tail[tail.length - 1];
-      gg.beginPath();
-      gg.arc(tx, ty, 44, 0, TAU);
-      gg.fill();
-    } });
+    for (let k = 8; k >= 0; k--) {
+      const a = -Math.PI * 0.86 + k * Math.PI * 0.058, tail = flutter(-30, 24, a, 96 - Math.abs(k - 4) * 4, 12, 8, 0.8, ph * TAU + k * 0.7, -12);
+      cel(g2, ribbon(tail, (u) => Math.sin(Math.min(1, u * 1.15) * Math.PI) * 30 + 5), { f: k % 2 ? "#f4f0fa" : "#fbf8ff", s: "#c8c0dc", so: [-5, -3], l: "#4a3a6a", lw: LW2, clipFn: (gg) => {
+        gg.fillStyle = "#ff9a2a";
+        const [tx, ty] = tail[tail.length - 1];
+        gg.beginPath();
+        gg.arc(tx, ty, 30, 0, TAU);
+        gg.fill();
+      } });
+    }
     const body2 = new Path2D();
     body2.ellipse(0, 20, 50, 36, -0.2, 0, TAU);
     cel(g2, body2, { f: "#fbf8ff", s: "#c8c0dc", so: [-8, -6], l: "#4a3a6a", lw: LW2 * 1.2 });
@@ -1265,6 +1266,68 @@ void main(){
     cel(g2, poly([[-24, -80], [26, -76], [28, -54], [-22, -60]]), { f: "#c8d0e0", s: "#7a8098", so: [-4, -3], h: "#ffffff", ho: [2, 2], l: "#2a2a3a", lw: LW2 });
     line(g2, [[-4, -76], [-12, -60], [14, -58]], "#2a2a3a", 2.4);
   }
+  function helmetBack(g2, col) {
+    cel(g2, [[-60, -70], [-120, -40], [-150, 30, 1], [-120, 54], [-64, 40], [-30, 0]], { ...ST(col), so: [-8, -4], clipFn: (gg) => {
+      for (let y = -50; y < 60; y += 20) {
+        gg.fillStyle = dk(col, 0.4);
+        gg.fillRect(-170, y, 160, 3);
+        gg.fillStyle = "#f2f4fa";
+        for (let x = -160; x < -20; x += 12) gg.fillRect(x, y + 7, 4, 3);
+      }
+    } });
+  }
+  function helmet(g2, col) {
+    cel(g2, [[-100, -44], [-104, -92], [-78, -132], [-26, -150], [26, -144], [64, -114], [74, -70], [72, -46], [20, -60], [-40, -62]], { ...ST(col), so: [-10, -6], ho: [6, 4], clipFn: (gg) => {
+      gg.fillStyle = dk(col, 0.3);
+      for (let x = -90; x < 80; x += 18) gg.fillRect(x, -160, 3, 120);
+      gg.fillStyle = "#e2b24e";
+      for (let x = -84; x < 72; x += 18) {
+        gg.beginPath();
+        gg.arc(x, -72, 2.6, 0, TAU);
+        gg.fill();
+      }
+    } });
+    cel(g2, [[-106, -50], [-40, -66], [20, -64], [76, -52], [80, -36], [20, -46], [-40, -48], [-108, -34]], { ...ST(dk(col, 0.25)), so: [-2, -3] });
+    cel(g2, poly([[-104, -64], [-138, -84], [-150, -50], [-108, -36]]), { ...ST(col), so: [-4, -4] });
+    const gold = { f: "#e2b24e", s: "#9a6c28", so: [-3, -2], h: "#fff0b0", ho: [2, 2], l: "#4d3210", lw: LW2 };
+    cel(g2, poly([[-18, -62], [-6, -62], [-10, -196]]), gold);
+    cel(g2, [[-14, -64], [-40, -120], [-70, -176, 1], [-52, -118], [-24, -62]], gold);
+    cel(g2, [[-4, -64], [20, -122], [44, -180, 1], [34, -116], [8, -62]], gold);
+    const m = new Path2D();
+    m.arc(-12, -66, 10, 0, TAU);
+    cel(g2, m, gold);
+  }
+  function satchel(g2) {
+    cel(g2, poly([[-150, 168], [-126, 160], [110, 300], [92, 318]]), { ...ST("#8a5a3a"), lw: LW2 });
+    for (let k = 0; k < 4; k++) {
+      const x = 70 + k * 14, y = 236 - k * 6;
+      cel(g2, [[x, y + 30], [x - 10, y - 4, 1], [x - 2, y - 22], [x + 8, y - 4, 1]], { f: k % 2 ? "#4caf50" : "#7ad07a", s: "#2e7d32", so: [-2, 0], l: "#1b4d1e", lw: LW2 * 0.7 });
+    }
+    cel(g2, [[40, 250], [156, 238], [166, 326], [50, 334]], { ...ST("#a8744a"), so: [-6, -4] });
+    cel(g2, [[36, 248], [158, 236], [160, 276], [100, 292], [40, 286]], { ...ST("#8a5a3a"), so: [-4, -4] });
+    const bt = new Path2D();
+    bt.arc(100, 286, 7, 0, TAU);
+    cel(g2, bt, { f: "#ffd23f", l: "#6a4a10", lw: LW2 * 0.7 });
+    flower(g2, 134, 254, 9, "#ff8ab4");
+  }
+  function bow(g2) {
+    const pts = [[70, -190], [150, -60], [196, 100], [206, 330]];
+    const p = path(pts, false);
+    g2.save();
+    g2.lineCap = "round";
+    g2.strokeStyle = "#2a1408";
+    g2.lineWidth = 14;
+    g2.stroke(p);
+    g2.strokeStyle = "#8a4a24";
+    g2.lineWidth = 9;
+    g2.stroke(p);
+    g2.strokeStyle = "#c87a44";
+    g2.lineWidth = 3;
+    g2.stroke(p);
+    g2.restore();
+    line(g2, [[70, -190], [206, 330]], "#f4ecd8", 1.6);
+    for (const [x, y] of [[178, 40], [184, 60]]) cel(g2, poly([[x - 9, y], [x + 9, y - 4], [x + 11, y + 8], [x - 7, y + 12]]), { f: "#18b4b0", l: "#063a38", lw: LW2 * 0.7 });
+  }
   var T = (f, s, h, l) => ({ f, s, h, l });
   var CHARS = {
     akane: {
@@ -1278,7 +1341,12 @@ void main(){
       outfit: OUT.ninja({ gi: "#2a2a36", scarf: "#d6243a" }),
       expr: "determined",
       behind: (g2) => grip(g2, -150, 150, -250, -70, 22, "#1a1a22", "#c8102e"),
-      front: (g2, P, SO, E, ph) => headband(g2, "#c8102e", ph)
+      front: (g2, P, SO, E, ph) => {
+        cel(g2, [[-69, 34], [-30, 44], [10, 42], [44, 38], [60, 32, 1], [56, 60], [46, 86], [26, 106], [4, 117], [-24, 108], [-48, 90], [-64, 62]], { f: "#24242e", s: "#121218", so: [-10, 0], h: "#4a4a5a", ho: [3, 2], l: "#05050a", lw: LW2 * 1.1 });
+        line(g2, [[-40, 70], [-6, 74], [30, 66]], "#3a3a48", 1.4);
+        line(g2, [[-69, 34], [-30, 44], [10, 42], [44, 38], [60, 32]], "#c8102e", 2.6);
+        headband(g2, "#c8102e", ph);
+      }
     },
     riku: {
       name: "Riku Triazaki",
@@ -1290,13 +1358,11 @@ void main(){
       eye: T("#4a86ff", "#1f4fbf", "#b8d8ff", "#0a1840"),
       outfit: OUT.armour({ plate: "#1f4fbf" }),
       expr: "determined",
-      behind: (g2) => grip(g2, 110, 160, 230, -150, 26, "#16162a", "#f2f4fa"),
-      afterCap: (g2, P) => {
-        const k = new Path2D();
-        k.ellipse(-30, -108, 22, 16, -0.4, 0, TAU);
-        cel(g2, k, { f: P.hair.f, s: P.hair.s, so: [-3, -3], h: P.hair.h, ho: [2, 2], l: P.hair.l, lw: LW2 });
-        cel(g2, poly([[-16, -114], [-6, -112], [-10, -96], [-20, -98]]), { f: "#f2f4fa", l: "#39456a", lw: LW2 * 0.8 });
-      }
+      behind: (g2) => {
+        grip(g2, 110, 160, 230, -150, 26, "#16162a", "#f2f4fa");
+        helmetBack(g2, "#1f4fbf");
+      },
+      front: (g2) => helmet(g2, "#1f4fbf")
     },
     daichi: {
       name: "Daichi",
@@ -1308,7 +1374,8 @@ void main(){
       eye: T("#ff8a00", "#b85a00", "#ffd08a", "#4d2a00"),
       outfit: OUT.kimono({ robe: "#ff8a1f", inner: "#fff4e0", band: "#5a2a08", obi: "#3a2a1e" }),
       expr: "smile",
-      front: (g2, P, SO, E, ph) => fox(g2, -150, 116, 0.9, ph)
+      front: (g2, P, SO, E, ph) => fox(g2, -158, 236, 1.32, ph),
+      frontClose: (g2, P, SO, E, ph) => fox(g2, -200, 120, 1.25, ph)
     },
     hikari: {
       name: "Hikari",
@@ -1327,7 +1394,10 @@ void main(){
         }
       } }),
       expr: "smile",
-      front: (g2) => flower(g2, -74, -70, 20, "#ff8ab4")
+      front: (g2) => {
+        satchel(g2);
+        flower(g2, -74, -70, 20, "#ff8ab4");
+      }
     },
     kage: {
       name: "Kage",
@@ -1372,6 +1442,7 @@ void main(){
       outfit: OUT.scout({ coat: "#9c5a3c", trim: "#18b4b0", scarf: "#18b4b0" }),
       expr: "determined",
       behind: (g2) => {
+        bow(g2);
         cel(g2, poly([[-170, 150], [-140, 140], [-210, -40], [-238, -26]]), { ...ST("#6a3a24") });
         for (const [dx, col] of [[0, "#fff4d6"], [16, "#18b4b0"], [32, "#fff4d6"]]) {
           cel(g2, poly([[-226 + dx, -30], [-212 + dx, -38], [-232 + dx, -90], [-246 + dx, -82]]), { f: col, l: "#2a1a10", lw: LW2 * 0.8 });
@@ -2090,7 +2161,7 @@ void main(){
       e.drawImage(pe, 0, 0);
       e.restore();
       const ids = d.champ === "twins" ? ["hikari", "kage"] : [d.champ];
-      ids.forEach((id, i) => champHead(g, id, 330 + i * 230, 760, ids.length > 1 ? 1.9 : 2.4, { h: { ph: t * 0.5, expr: "determined" } }));
+      ids.forEach((id, i) => champHead(g, id, 330 + i * 230 + (id === "daichi" ? 60 : 0), 760, ids.length > 1 ? 1.9 : 2.4, { h: { front: CHARS[id] && CHARS[id].frontClose, ph: t * 0.5, expr: "determined" } }));
       const x = 1180;
       for (const [ctx, isE] of [[g, false], [e, true]]) {
         ctx.save();
@@ -2191,7 +2262,7 @@ void main(){
       const step = ls >= 0 && ls < 0.35 ? Math.sin(ls / 0.35 * Math.PI) * 90 : 0, recoil = lc >= 0.15 && lc < 0.6 ? -Math.sin((lc - 0.15) / 0.45 * Math.PI) * 50 : 0;
       const talk = S2.say && tn < S2.sayUntil && !S2.sayKz && Math.floor(t * 8) % 3 !== 2;
       const expr = won ? "smileopen" : lost || lc >= 0 && lc < 1.2 ? "panting" : "determined";
-      ids.forEach((id, i) => champHead(cg, id, (ids.length > 1 ? 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
+      ids.forEach((id, i) => champHead(cg, id, (ids.length > 1 ? 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { front: CHARS[id] && CHARS[id].frontClose, expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
       const band = t % 5 / 5 * 2600 - 400;
       cg.save();
       cg.globalCompositeOperation = "source-atop";
