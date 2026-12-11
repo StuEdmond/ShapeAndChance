@@ -1897,9 +1897,10 @@ void main(){
     if (!A) return false;
     const im = img(A[pose] || A.ready);
     if (!im.complete || !im.naturalWidth) return true;
-    const w = h * im.naturalWidth / im.naturalHeight;
+    h = h * im.naturalHeight / (A.ref || 945);
+    const w = h * im.naturalWidth / im.naturalHeight, lift = A.lift && A.lift[pose] || 0;
     ctx.save();
-    ctx.translate(cx, bottom);
+    ctx.translate(cx, bottom - lift);
     if (flip) ctx.scale(-1, 1);
     ctx.drawImage(im, -w / 2, -h, w, h);
     ctx.restore();
@@ -2678,7 +2679,7 @@ void main(){
       const talk = S2.say && tn < S2.sayUntil && !S2.sayKz && Math.floor(t * 8) % 3 !== 2;
       const expr = won ? "smileopen" : lost || lc >= 0 && lc < 1.2 ? "panting" : "determined";
       const pose = won ? "win" : lost || lc >= 0 && lc < 1.2 ? "hit" : ls >= 0 && ls < 0.6 ? "attack" : "ready";
-      ids.forEach((id, i) => ART[id] ? drawFull(cg, id, pose, (ids.length > 1 ? 380 + i * 300 : 560) + step + recoil, 1075, pose === "hit" ? 640 : 960) : champHead(cg, id, (ids.length > 1 ? ART[ids[0]] && i ? 900 : 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { front: CHARS[id] && CHARS[id].frontClose, expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
+      ids.forEach((id, i) => ART[id] ? drawFull(cg, id, pose, (ids.length > 1 ? 380 + i * 300 : 560) + step + recoil, 1075, 960) : champHead(cg, id, (ids.length > 1 ? ART[ids[0]] && i ? 900 : 470 + i * 270 : 600) + step + recoil, ids.length > 1 ? 640 + i * 30 : 600, ids.length > 1 ? 2.05 : 2.6, { h: { front: CHARS[id] && CHARS[id].frontClose, expr, ph: ts * 0.5, open: t % 3.6 < 1 / 8 ? 0 : void 0, mouth: talk ? Math.floor(t * 8) % 2 ? "talk" : "closed" : void 0 } }));
       const band = t % 5 / 5 * 2600 - 400;
       cg.save();
       cg.globalCompositeOperation = "source-atop";
