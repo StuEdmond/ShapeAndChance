@@ -227,7 +227,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .whorow .bub .spk{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--red,#e4002b);margin-bottom:2px}
 .whorow .bub.nar{background:#fbf3df;font-style:italic;font-weight:600}.whorow .bub.nar .spk{font-style:normal;color:#7a4a2a}
 .locv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;min-height:220px;background:linear-gradient(#cfe7c2,#e8f3df);border-radius:10px}
-.locv svg{width:min(70%,260px);height:auto}.locn{font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,28px);background:#fffdf6;border:2.5px solid var(--ink);border-radius:6px;padding:4px 14px}
+.locv svg{width:min(70%,260px);height:auto}.locn{color:#111;font-family:"Dela Gothic One",sans-serif;font-size:clamp(18px,3vw,28px);background:#fffdf6;border:2.5px solid var(--ink);border-radius:6px;padding:4px 14px}
 .board{border:3px solid light-dark(#6b4a2a,#3d2a18);border-radius:4px;background:light-dark(#173f30,#0f2a20);color:#fff;padding:10px 14px;font:700 15.5px/1.7 ui-monospace,Menlo,Consolas,monospace;flex:1;min-height:130px}
 .board div{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}.board div.on{opacity:1;transform:none}
 .board .tk{color:var(--yel);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800}
@@ -375,7 +375,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .endscr .prl{list-style:none;padding:0;margin:8px auto 14px;max-width:460px;text-align:left}.endscr .prl li{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.3)}
 .tform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tform input{font:inherit;font-size:20px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;flex:1 1 200px;min-width:0}.tform input.good{background:#d6f5dd;border-color:#1a7f37}.tform input.bad{background:#fde0e0;border-color:#b3001e}.tform .thint{flex-basis:100%;font-size:13px;opacity:.75}.tform{grid-column:1/-1}.tform.why{flex-direction:column;flex-wrap:nowrap;align-items:stretch}.tform.why .thint{flex-basis:auto}.tform.why button{align-self:flex-start}.tform textarea{font:inherit;font-size:18px;padding:10px 12px;border:3px solid var(--ink);border-radius:6px;resize:vertical;min-height:84px}.tform textarea.good{background:#d6f5dd;border-color:#1a7f37}.tform textarea.bad{background:#fde0e0;border-color:#b3001e}.whyl{font-weight:800}.whychk{border:3px solid var(--ink);border-radius:8px;padding:10px 12px;background:#fffbe6;margin-top:6px}.whychk p{margin:6px 0}
 .lvst{color:#e0a800;letter-spacing:1px;font-size:16px;-webkit-text-stroke:.4px #6b5200}.lvrow{font-size:13px;font-weight:700;margin:4px 0 2px}
-.ytv{height:100%;display:flex;align-items:stretch}.ytw{text-align:left;background:#fffdf6;border:3px solid var(--ink);border-radius:10px;padding:14px 16px;width:100%;box-sizing:border-box}
+.ytv{height:100%;display:flex;align-items:stretch}.ytw{text-align:left;background:#fffdf6;color:#111;border:3px solid var(--ink);border-radius:10px;padding:14px 16px;width:100%;box-sizing:border-box}
 .ytt{font-family:"Dela Gothic One",sans-serif;font-size:22px;color:#c8102e}.ytq{font-weight:700;margin:6px 0 8px}.yts{margin:0 0 10px;padding-left:22px;line-height:1.9;font-size:17px}
 .yts input{font:inherit;font-weight:800;width:5.5em;padding:2px 6px;border:2.5px solid var(--ink);border-radius:5px;background:#fff6c2}.yts input.good{background:#d6f5dd;border-color:#1a7f37}.yts input.bad{background:#fde0e0;border-color:#b3001e}.yts input.shown{background:#e8e3d6}
 .ytfb{min-height:1.3em;font-size:15px}.ytfb .hit{color:#1a7f37;font-weight:800}.ytfb .miss{color:#b3001e;font-weight:800}
@@ -403,6 +403,7 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .vis:has(.loc80),.vis:has(.vidv){padding:0;overflow:hidden;background:#0b0a2a}
 .whorow>img.p80{width:84px;height:84px;flex:none;border:2.5px solid var(--ink);border-radius:50%;animation:slin .5s ease both;background:#251050}
 @media(max-width:700px){.animtog{font-size:11px;padding:3px 9px}.ttl80 canvas{object-fit:contain}.stage2 .c80{object-position:50% 40%}}
+.ytw input{color:#111;background:#fff6c4}
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
