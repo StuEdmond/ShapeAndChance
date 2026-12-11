@@ -409,6 +409,23 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
 .ytw input{color:#111;background:#fff6c4}
 .whorow .bub.nar,.qtab th,.pill.sharp,.whychk,.yts input,.cover .how{color:#2a1a10}
 .whorow .bub.nar #qsay,.whorow .bub.nar #say{color:#2a1a10}
+/* pop-up calculator */
+.calc{position:fixed;right:16px;bottom:16px;z-index:60;width:300px;background:#120a24;color:#fff4d6;border:3px solid #35e7ff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 3px #ff3fa4;padding:10px;font-family:"M PLUS Rounded 1c",sans-serif}
+.calc[hidden]{display:none}
+.calc .ctop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;cursor:move;user-select:none;touch-action:none}
+.calc .ctop b{font:700 14px "Barlow Semi Condensed",sans-serif;letter-spacing:.12em;color:#35e7ff}
+.calc .cx{background:none;border:0;color:#ff9ad8;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.calc .scr{background:#0b0a2a;border:2px solid #3a2a6a;border-radius:8px;padding:6px 10px;text-align:right;margin-bottom:8px;min-height:62px}
+.calc .ex{font-size:14px;color:#b8a8e8;min-height:1.3em;word-break:break-all}
+.calc .res{font:700 26px "M PLUS Rounded 1c",sans-serif;color:#ffd23f;word-break:break-all}
+.calc .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.calc .keys button{font:800 16px "M PLUS Rounded 1c",sans-serif;padding:9px 0;border-radius:8px;border:2px solid #3a2a6a;background:#231545;color:#fff4d6;cursor:pointer;box-shadow:none}
+.calc .keys button:active{transform:translateY(1px)}
+.calc .keys .op{background:#2c1c5a;color:#35e7ff}
+.calc .keys .fn{background:#1d1238;color:#ff9ad8;font-size:14px}
+.calc .keys .eq{background:#ffd23f;color:#120a24;border-color:#ffd23f}
+.calc .keys .clr{background:#5a1030;color:#ffd0e0}
+@media(max-width:600px){.calc{left:8px;right:8px;bottom:8px;width:auto}}
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
@@ -590,7 +607,7 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
   <div class="arena box" id="arenaBox" hidden>
     <div class="stage2" id="stage2"></div>
     <div class="qpanel">
-      <div class="qhead"><span id="qn"></span><button class="ghost" id="mute">Sound: on</button><button class="ghost" id="quit">Change champion</button></div>
+      <div class="qhead"><span id="qn"></span><button class="ghost" id="calcBtn" aria-expanded="false" aria-controls="calc">Calculator</button><button class="ghost" id="mute">Sound: on</button><button class="ghost" id="quit">Change champion</button></div>
       <div id="qtext" class="qtext"></div>
       <div class="opts" id="opts"></div>
       <div id="qfb" aria-live="polite"></div>
@@ -1339,6 +1356,55 @@ window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
  const paint=()=>{const f=S80.mode==='full';tg.textContent='Animations: '+(f?'Full':'Light');tg.setAttribute('aria-pressed',String(f));tg.title=f?'Full 80s effects. Switch to Light on a slow phone or tablet.':'Light: still frames and short bursts, easier on slow devices.'};
  tg.addEventListener('click',()=>{S80.setMode(S80.mode==='full'?'light':'full');paint()});paint();
  if(cv)S80.title(cv);
+})();
+</script>
+<div class="calc" id="calc" hidden role="dialog" aria-label="Calculator">
+ <div class="ctop" id="calcBar"><b>CALCULATOR</b><button class="cx" id="calcX" aria-label="Close calculator">×</button></div>
+ <div class="scr"><div class="ex" id="calcEx" aria-live="polite"></div><div class="res" id="calcRes">0</div></div>
+ <div class="keys" id="calcKeys">
+  <button class="clr" data-k="C">C</button><button class="fn" data-k="del" aria-label="Delete">⌫</button><button class="fn" data-k="(">(</button><button class="fn" data-k=")">)</button><button class="op" data-k="÷">÷</button>
+  <button class="fn" data-k="²" aria-label="Squared">x²</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="×">×</button>
+  <button class="fn" data-k="√(" aria-label="Square root">√</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="−">−</button>
+  <button class="fn" data-k="^" aria-label="Power">xʸ</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button>
+  <button class="fn" data-k="π">π</button><button class="fn" data-k="Ans">Ans</button><button data-k="0">0</button><button data-k=".">.</button><button class="eq" data-k="=">=</button>
+ </div>
+</div>
+<script>
+(function(){
+ const $c=id=>document.getElementById(id),box=$c('calc'),btn=$c('calcBtn');if(!box||!btn)return;
+ let ex='',ans=0,done=false;
+ function parse(src){let i=0;const t=src.replace(/\s+/g,'');
+  const peek=()=>t[i],eat=c=>{if(t.startsWith(c,i)){i+=c.length;return true}return false};
+  function num(){let m=t.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(m){i+=m[0].length;return parseFloat(m[0])}if(eat('π'))return Math.PI;if(eat('Ans'))return ans;if(eat('√(')){const v=expr();eat(')');if(v<0)throw 0;return Math.sqrt(v)}if(eat('(')){const v=expr();eat(')');return v}throw 0}
+  function post(){let v=num();for(;;){if(eat('²'))v=v*v;else if(eat('%'))v=v/100;else break}
+   // implied multiplication: 2π, 3(4), 2√(9)
+   if(i<t.length&&/[\d.(π√A]/.test(peek()))return v*post();return v}
+  function pow(){const b=post();if(eat('^'))return Math.pow(b,unary());return b}
+  function unary(){if(eat('−')||eat('-'))return -unary();return pow()}
+  function term(){let v=unary();for(;;){if(eat('×')||eat('*'))v*=unary();else if(eat('÷')||eat('/')){const d=unary();if(d===0)throw 'div';v/=d}else return v}}
+  function expr(){let v=term();for(;;){if(eat('+'))v+=term();else if(eat('−')||eat('-'))v-=term();else return v}}
+  const v=expr();if(i<t.length)throw 0;return v}
+ const fmt=v=>{if(!isFinite(v))return 'Error';const r=parseFloat(v.toPrecision(12));return Math.abs(r)>=1e12||(Math.abs(r)<1e-9&&r!==0)?r.toExponential(6).replace('e','×10^'):String(r)};
+ function show(){$c('calcEx').textContent=ex||' ';let live='';if(ex&&!done){try{live=fmt(parse(ex))}catch(e){live=''}}$c('calcRes').textContent=done?fmt(ans):(live||'0')}
+ function key(k){
+  if(k==='C'){ex='';done=false;return show()}
+  if(k==='del'){if(done){done=false}ex=ex.endsWith('Ans')?ex.slice(0,-3):ex.endsWith('√(')?ex.slice(0,-2):ex.slice(0,-1);return show()}
+  if(k==='='){if(!ex)return;try{ans=parse(ex);done=true}catch(e){$c('calcRes').textContent=e==='div'?'Can’t divide by 0':'Check the sum';return}return show()}
+  if(done){ex=/^[+−×÷^²%]/.test(k)?'Ans':'';done=false}
+  ex+=k;show()}
+ $c('calcKeys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+ const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',String(v));btn.textContent=v?'Hide calculator':'Calculator';if(v)show()};
+ btn.addEventListener('click',()=>open(box.hidden));$c('calcX').addEventListener('click',()=>open(false));
+ document.addEventListener('keydown',e=>{if(box.hidden)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;
+  const M={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','Backspace':'del','Escape':'C','^':'^','(':'(',')':')','.':'.','p':'π','%':'%'};
+  const k=/^[0-9]$/.test(e.key)?e.key:M[e.key];if(k){e.preventDefault();key(k)}});
+ // drag by the title bar (desktop)
+ let dx=0,dy=0,drag=false;$c('calcBar').addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=600)return;drag=true;const r=box.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!drag)return;box.style.left=Math.max(0,Math.min(innerWidth-box.offsetWidth,e.clientX-dx))+'px';box.style.top=Math.max(0,Math.min(innerHeight-box.offsetHeight,e.clientY-dy))+'px';box.style.right='auto';box.style.bottom='auto'});
+ box.addEventListener('pointerup',()=>{drag=false});
+ // close it when leaving a battle
+ const ab=$c('arenaBox');if(ab)new MutationObserver(()=>{if(ab.hidden)open(false)}).observe(ab,{attributes:true,attributeFilter:['hidden']});
+ window.CALC={parse,key,open};
 })();
 </script>
 </body>
