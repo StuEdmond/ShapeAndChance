@@ -1905,13 +1905,17 @@ void main(){
     ctx.restore();
     return true;
   }
-  function drawBust(ctx, id, x, y, s) {
+  function drawBust(ctx, id, x, y, s, flip) {
     const A = ART[id];
     if (!A || !A.bust) return false;
     const im = img(A.bust);
     if (!im.complete || !im.naturalWidth) return true;
     const h = 420 * s, w = h * im.naturalWidth / im.naturalHeight;
-    ctx.drawImage(im, x - w * 0.5, y - 150 * s, w, h);
+    ctx.save();
+    ctx.translate(x, 0);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, -w * 0.5, y - 150 * s, w, h);
+    ctx.restore();
     return true;
   }
   var T2 = (f, s, h, l) => ({ f, s, h, l });
@@ -1938,7 +1942,7 @@ void main(){
     return P;
   }
   function champHead(ctx, id, x, y, s, opt = {}) {
-    if (ART[ALIAS[id] || id] && drawBust(ctx, ALIAS[id] || id, x, y, s)) return;
+    if (ART[ALIAS[id] || id] && drawBust(ctx, ALIAS[id] || id, x, y, s, opt.flip)) return;
     const c = CAST[ALIAS[id] || id] || CAST.mei;
     ctx.save();
     ctx.translate(x, y);
