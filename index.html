@@ -401,6 +401,8 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .loc80 canvas,.vidv video{display:block;width:100%;aspect-ratio:16/9;border-radius:3px;background:#0b0a2a}
 .vidv{width:100%}
 .vis:has(.loc80),.vis:has(.vidv){padding:0;overflow:hidden;background:#0b0a2a}
+.cover.s80c .lineup{display:none}
+svg.f80{border-radius:10px}
 .whorow>img.p80{width:84px;height:84px;flex:none;border:2.5px solid var(--ink);border-radius:50%;animation:slin .5s ease both;background:#251050}
 @media(max-width:700px){.animtog{font-size:11px;padding:3px 9px}.ttl80 canvas{object-fit:contain}.stage2 .c80{object-position:50% 40%}}
 .ytw input{color:#111;background:#fff6c4}
@@ -760,7 +762,9 @@ Object.assign(CAST,{
  n_garden:{name:'Garden spirit',hair:'#2e8b3e',style:'long',eye:'#7fd17f',outfit:'#bfe6b0',mood:'calm',x:['leaves']},
 });
 const NPCK={'Advisor':'n_advisor','Stall holder':'n_stall','Guardian':'n_guardian','Villager':'n_villager','Village elder':'n_elder','Messenger':'n_messenger','Astronomer':'n_astronomer','Merchant':'n_merchant','Accountant':'n_accountant','Rider':'n_rider','Tower guard':'n_guard','Lord':'n_lord','Kitsune':'n_kitsune','Kohaku':'n_kohaku','Shrine god':'n_god','Fort guard':'n_fortguard','Traveller':'n_traveller','Garden spirit':'n_garden','Trader':'n_trader','Foreign merchant':'n_foreign','Shrine keeper':'n_keeper','Monk':'n_monk','Mother':'n_mother','Moneylender':'n_lender','Customer':'n_customer','Builder':'n_builder','Shinobi agent':'n_agent','Soldier':'n_soldier','Teahouse owner':'n_owner','Chief administrator':'n_admin','Attendant':'n_attend','Gate guardian':'n_gateg','Steward':'n_steward','Shrine maiden':'n_maiden','Lighthouse keeper':'n_lkeep','Novice':'n_novice','Pilgrim':'n_pilgrim','Weather-seer':'n_seer','Gambler':'n_gambler','Farmer':'n_farmer','Child':'n_child','Emperor':'n_emperor','Headman':'n_headman','Clerk':'n_clerk','Harbour master':'n_hmaster'};
+const P80=['akane','riku','daichi','hikari','kage','mei','sora','kuzure','n_kohaku'];
 function face(k){
+ if(window.S80&&P80.includes(k)){const n=k==='kuzure'?'Kuzure':(CAST[k]&&CAST[k].name)||k;return `<svg viewBox="0 0 120 120" role="img" aria-label="${n}" class="f80"><image href="${S80.portrait(k,240)}" x="0" y="0" width="120" height="120"/></svg>`}
  if(k==='kuzure')return villain();
  const c=CAST[k];if(c.svg)return c.svg;if(c.pup)return puppet(c,'head');if(c.img)return `<svg viewBox="0 0 120 120" role="img" aria-label="${c.name}"><image href="${c.img}" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice"/></svg>`;let s='';
  if(c.style==='long')s+=`<path d="M24 64Q22 18 60 18Q98 18 96 64L102 112L80 106L82 76L38 76L40 106L18 112Z" fill="${c.hair}" stroke="${K}" stroke-width="2"/>`;

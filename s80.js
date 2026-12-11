@@ -2218,10 +2218,15 @@ void main(){
       p.scale(s, s);
       kuzure(p, 172, 400, 0, false, 0.6);
       p.restore();
+    } else if (id === "n_kohaku") {
+      p.save();
+      p.scale(s, s);
+      fox(p, 70, 205, 1.6, 0.2);
+      p.restore();
     } else {
       p.save();
       p.scale(s, s);
-      champHead(p, id, 150, 160, 1.05, { h: { expr: "smile", wind: 0.15 } });
+      champHead(p, id, 150, 182, 0.95, { h: { expr: "smile", wind: 0.15, front: id === "daichi" ? null : void 0 } });
       p.restore();
     }
     return PORT[key] = c.toDataURL("image/png");
