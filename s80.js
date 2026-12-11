@@ -1328,6 +1328,37 @@ void main(){
     line(g2, [[70, -190], [206, 330]], "#f4ecd8", 1.6);
     for (const [x, y] of [[178, 40], [184, 60]]) cel(g2, poly([[x - 9, y], [x + 9, y - 4], [x + 11, y + 8], [x - 7, y + 12]]), { f: "#18b4b0", l: "#063a38", lw: LW2 * 0.7 });
   }
+  var HK = { robe: "#fde6ef", trim: "#f0609a", obi: "#ea5a92", hakama: "#e4558c" };
+  function sakura(g2, x, y, r, a = 0) {
+    for (let k = 0; k < 5; k++) {
+      const t = a + k * TAU / 5, p = new Path2D();
+      p.ellipse(x + Math.cos(t) * r * 0.55, y + Math.sin(t) * r * 0.55, r * 0.5, r * 0.34, t, 0, TAU);
+      g2.fillStyle = k % 2 ? "#ff9cc0" : "#ff8ab4";
+      g2.fill(p);
+    }
+    g2.fillStyle = "#ffd86a";
+    g2.beginPath();
+    g2.arc(x, y, r * 0.22, 0, TAU);
+    g2.fill();
+  }
+  var hikariOutfit = {
+    // Hikari's design: sakura-print kimono, pink trim, wide pink obi with a bow, pink hakama
+    under(g2, P, SO) {
+      torso(g2, P, HK.robe, SO, (gg) => {
+        [[-170, 200, 16], [-120, 260, 12], [-60, 200, 10], [70, 190, 14], [120, 250, 16], [-150, 300, 12], [40, 236, 9], [140, 300, 10]].forEach(([x, y, r], i) => sakura(gg, x, y, r, i));
+        gg.fillStyle = HK.hakama;
+        gg.fillRect(-230, 318, 440, 30);
+      });
+      collar(g2, "#ffffff", HK.trim, SO);
+      cel(g2, poly([[-158, 272], [146, 258], [150, 318], [-162, 330]]), { ...ST(HK.obi), so: [-6, -4] });
+      line(g2, [[-160, 286], [148, 272]], dk(HK.obi, 0.35), 1.4);
+      for (const sd of [-1, 1]) cel(g2, [[-60, 292], [-60 + sd * 46, 266], [-60 + sd * 58, 300], [-60 + sd * 40, 318]], { ...ST(HK.obi), so: [-3, -3] });
+      const k = new Path2D();
+      k.ellipse(-60, 294, 12, 14, 0, 0, TAU);
+      cel(g2, k, { ...ST(dk(HK.obi, 0.1)) });
+      cel(g2, poly([[-66, 306], [-54, 306], [-48, 334], [-72, 334]]), { ...ST(HK.obi) });
+    }
+  };
   var T = (f, s, h, l) => ({ f, s, h, l });
   var CHARS = {
     akane: {
@@ -1385,14 +1416,7 @@ void main(){
       col: "#ffd23f",
       hair: T("#f1df9a", "#c9a85a", "#fff6d0", "#6a4a18"),
       eye: T("#e48a1d", "#a8580a", "#ffd08a", "#4d2a05"),
-      outfit: OUT.kimono({ robe: "#fde4ee", inner: "#ffffff", band: "#ff8ab4", obi: "#ff8ab4", pattern: (gg) => {
-        for (let k = 0; k < 14; k++) {
-          gg.fillStyle = rgba("#ff9ac0", 0.55);
-          gg.beginPath();
-          gg.arc(-190 + k * 97 % 360, 180 + k * 53 % 140, 7, 0, TAU);
-          gg.fill();
-        }
-      } }),
+      outfit: hikariOutfit,
       expr: "smile",
       front: (g2) => {
         satchel(g2);
@@ -2476,18 +2500,20 @@ void main(){
     return PORT[key] = c.toDataURL("image/png");
   }
   var PORT = {};
-  function npcPortrait(key, d, size = 240) {
-    const k2 = "npc" + key + size;
+  function npcPortrait(key, d, size = 240, bg = true) {
+    const k2 = "npc" + key + size + bg;
     if (PORT[k2]) return PORT[k2];
     const c = document.createElement("canvas");
     c.width = c.height = size;
     const p = c.getContext("2d");
-    const gr = p.createLinearGradient(0, 0, 0, size);
-    gr.addColorStop(0, "#2a1a58");
-    gr.addColorStop(0.7, "#b8506e");
-    gr.addColorStop(1, "#ffa070");
-    p.fillStyle = gr;
-    p.fillRect(0, 0, size, size);
+    if (bg) {
+      const gr = p.createLinearGradient(0, 0, 0, size);
+      gr.addColorStop(0, "#2a1a58");
+      gr.addColorStop(0.7, "#b8506e");
+      gr.addColorStop(1, "#ffa070");
+      p.fillStyle = gr;
+      p.fillRect(0, 0, size, size);
+    }
     const s = size / 300;
     p.save();
     p.scale(s, s);
@@ -2713,6 +2739,13 @@ void main(){
     }) : Promise.resolve()
   };
   S80.champHead = champHead;
+  S80.drawFox = (ctx, x, y, s, tip) => fox(ctx, x, y, s, 0.2, tip);
+  S80.drawKuzure = (ctx, x, y, s, hit) => kuzure(ctx, x, y, 0, hit, s);
+  S80.drawOro = (ctx, i, x, y, s, flip) => {
+    const O = ORO[i];
+    oroNeck(ctx, x + (flip ? -1 : 1) * 260 * s / 1.6, y + 760 * s / 1.6, x + (flip ? -1 : 1) * 120 * s / 1.6, y + 60 * s / 1.6, 80 * s / 1.6, O[0], O[1], 220 * s / 1.6, 130 * s / 1.6, false);
+    oroHeadArt(ctx, x, y, s, !!flip, O[0], O[1], O[2], false, false);
+  };
   S80.CHARS = CHARS;
   window.S80 = S80;
   var app80_default = S80;
