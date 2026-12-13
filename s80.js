@@ -2424,7 +2424,7 @@ void main(){
       if (lt2 > 0.3 && lt2 < 1.6 && mode === "full") flare(e, 420 + (lt2 - 0.3) / 1.3 * 1080, 300, 0.55, "#ffffff", { ghosts: false, streak: 520 });
     }, { power: true });
   }
-  function locScene(cv, kind, name, seed) {
+  function locScene(cv, kind, name, seed, npc) {
     return view(cv, (t) => {
       begin();
       const [pc, pe] = plate(kind, seed);
@@ -2436,6 +2436,10 @@ void main(){
       e.setTransform(1, 0, 0, 1, 0, 0);
       e.drawImage(pe, 0, 0);
       e.restore();
+      if (npc && ART[npc.key]) {
+        airbrush(g, 1460, 1060, 260, 40, "#000000", 0.35, 1);
+        drawFull(g, npc.key, npc.pose || "ready", 1460 + (npc.dx || 0), 1072, 900);
+      }
       const a = mode === "light" ? 1 : Math.min(1, t / 0.5);
       o.save();
       o.globalAlpha = a;

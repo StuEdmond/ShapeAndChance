@@ -448,12 +448,20 @@ function render(S){
  if(S.title&&window.S80){const T=TP[ep.t],kick=`${T.name} · ${ep.side?'Side quest · ':''}Episode ${ep.no}`;stage.innerHTML=`<div class="ttl80"><canvas aria-hidden="true"></canvas><div class="sr"><span>${kick}</span><h3>${ep.name}</h3><span>${ep.tech}, ${ep.type==='Attack'?'Attack':'Defence'} technique</span></div>${STR(ep)}</div>`;
   V80s=S80.epTitle(stage.querySelector('canvas'),{t:ep.t,champ:T.face2?'twins':T.face,kicker:kick,name:ep.name,tech:ep.tech,type:ep.type==='Attack'?'Attack':'Defence'});return}
  if(S.title){stage.innerHTML=`<div class="ttl"><span class="epn">${TP[ep.t].name} · ${ep.side?'Side quest · ':''}Episode ${ep.no}</span><h3>${ep.name}</h3><div class="kj" style="font-size:clamp(26px,5vw,48px)">${ep.tech}</div><div style="font-weight:800">${ep.type==='Attack'?'Attack':'Defence'} technique</div>${STR(ep)}</div>`;return}
- const vis=S.yt?'<div class="ytv" id="ytv"></div>':S.v&&S.v[0]==='vid'?`<div class="vidv"><video src="vid/v${S.v[1]}.mp4" poster="vid/v${S.v[1]}.jpg" controls playsinline muted preload="metadata"></video></div>`:S.v&&S.v[0]==='loc'&&window.S80?`<div class="loc80"><canvas aria-hidden="true"></canvas><span class="sr">${S.v[2]}</span></div>`:S.v&&S.v[0]==='loc'?`<div class="locv"><svg viewBox="-60 -80 120 100" aria-hidden="true">${ICON[S.v[1]]||''}</svg><div class="locn">${S.v[2]}</div></div>`:S.v?(S.v[0]==='qf'?`<div class="qfv">${QF[S.v[1]](...S.v.slice(2))}</div>`:VQ[S.v[0]](...S.v.slice(1))):`<div class="kjv"><div class="kj" style="font-size:clamp(28px,5vw,46px)">${ep.tech}</div><div>${ep.name}</div></div>`;
+ let NPC80=null;
+ if(S.w==='C'&&window.S80&&SC.NPCK&&SC.NPCK[S.who]&&S80.ART[SC.NPCK[S.who]]&&S80.ART[SC.NPCK[S.who]].ready&&(!S.v||S.v[0]==='loc')){
+  const SCN=scenes();let L=S.v&&S.v[0]==='loc'?S.v:null,n=0;
+  for(let i=sc;i>=0&&!L;i--){const x=SCN[i];if(x.v&&x.v[0]==='loc')L=x.v}
+  for(let i=0;i<sc;i++){const x=SCN[i];if(x.w==='C'&&x.who===S.who)n++}
+  if(L)NPC80={key:SC.NPCK[S.who],pose:['ready','p1','p2','p3'][n%4],loc:L};
+ }
+ const vis=S.yt?'<div class="ytv" id="ytv"></div>':S.v&&S.v[0]==='vid'?`<div class="vidv"><video src="vid/v${S.v[1]}.mp4" poster="vid/v${S.v[1]}.jpg" controls playsinline muted preload="metadata"></video></div>`:NPC80?`<div class="loc80"><canvas aria-hidden="true"></canvas><span class="sr">${S.who}</span></div>`:S.v&&S.v[0]==='loc'&&window.S80?`<div class="loc80"><canvas aria-hidden="true"></canvas><span class="sr">${S.v[2]}</span></div>`:S.v&&S.v[0]==='loc'?`<div class="locv"><svg viewBox="-60 -80 120 100" aria-hidden="true">${ICON[S.v[1]]||''}</svg><div class="locn">${S.v[2]}</div></div>`:S.v?(S.v[0]==='qf'?`<div class="qfv">${QF[S.v[1]](...S.v.slice(2))}</div>`:VQ[S.v[0]](...S.v.slice(1))):`<div class="kjv"><div class="kj" style="font-size:clamp(28px,5vw,46px)">${ep.tech}</div><div>${ep.name}</div></div>`;
  const who=S.w==='K'?'kuzure':S.w==='B'&&TP[ep.t].face2?TP[ep.t].face2:TP[ep.t].face;
  const pic=S.w==='N'?NARR:S.w==='C'?npc(S.who):window.S80?`<img class="p80" src="${S80.portrait(who)}" alt="">`:face(who),cls=S.w==='N'?'nar':S.w==='C'?'npcb':who==='kuzure'?'bad':'';
  stage.innerHTML=`<div class="sc"><div class="vis">${vis}</div><div class="side"><div class="whorow">${pic}<div class="bub ${cls}">${S.w==='C'?`<b class="spk">${S.who}</b>`:S.w==='N'?'<b class="spk">Narrator</b>':''}<span id="qsay"></span></div></div>${S.l?`<div class="board">${S.l.map(l=>`<div class="${l[0][0]==='!'?'tk':l[0][0]==='>'?'ans':''}">${l[0].replace(/^[!>]/,'')}</div>`).join('')}</div>`:''}</div></div>`;
  if(S.yt)ytMount();
- if(window.S80&&S.v&&S.v[0]==='loc')V80s=S80.location(stage.querySelector('.loc80 canvas'),S80.locKind(S.v[1]),S.v[2],S80.seed(S.v[2]));
+ if(window.S80&&S.v&&S.v[0]==='loc')V80s=S80.location(stage.querySelector('.loc80 canvas'),S80.locKind(S.v[1]),S.v[2],S80.seed(S.v[2]),NPC80);
+ if(NPC80&&!(S.v&&S.v[0]==='loc')){const L=NPC80.loc;V80s=S80.location(stage.querySelector('.loc80 canvas'),S80.locKind(L[1]),L[2],S80.seed(L[2]),NPC80)}
  if(window.Puppet&&S.v&&S.v[0]==='loc'&&PUP_EPS.includes(ep.n)&&Puppet.has(TP[ep.t].face)){
   PUPc=Puppet.mount(stage.querySelector('.loc80'),TP[ep.t].face,{enter:!pupSeen});pupSeen=true;
   if(PUPc){if(playing&&S.w==='A')PUPc.talk(S.d||3);if(S.act)PUPc.act(S.act)}}
