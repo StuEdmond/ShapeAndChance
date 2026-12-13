@@ -1906,10 +1906,10 @@ void main(){
     ctx.restore();
     return true;
   }
-  function drawBust(ctx, id, x, y, s, flip) {
+  function drawBust(ctx, id, x, y, s, flip, line2) {
     const A = ART[id];
     if (!A || !A.bust) return false;
-    const im = img(A.bust);
+    const im = img(line2 && A.line || A.bust);
     if (!im.complete || !im.naturalWidth) return true;
     const h = 420 * s, w = h * im.naturalWidth / im.naturalHeight;
     ctx.save();
@@ -1943,7 +1943,7 @@ void main(){
     return P;
   }
   function champHead(ctx, id, x, y, s, opt = {}) {
-    if (ART[ALIAS[id] || id] && drawBust(ctx, ALIAS[id] || id, x, y, s, opt.flip)) return;
+    if (ART[ALIAS[id] || id] && drawBust(ctx, ALIAS[id] || id, x, y, s, opt.flip, opt.line)) return;
     const c = CAST[ALIAS[id] || id] || CAST.mei;
     ctx.save();
     ctx.translate(x, y);
@@ -2383,7 +2383,7 @@ void main(){
     if (lineupCache) return lineupCache;
     const [c, x] = mk();
     x.scale(K, K);
-    HEADS.forEach(([id], i) => champHead(x, id, 300 + i * 220, 870, 1.05, { h: { expr: i % 2 ? "smile" : "determined", wind: 0.2, behind: null, front: id === "daichi" || id === "mei" ? null : void 0 }, flip: i >= 4 }));
+    HEADS.forEach(([id], i) => champHead(x, id, 300 + i * 220, 845, 1.05, { line: true, h: { expr: i % 2 ? "smile" : "determined", wind: 0.2, behind: null, front: id === "daichi" || id === "mei" ? null : void 0 }, flip: i >= 4 }));
     lineupCache = c;
     return c;
   }
