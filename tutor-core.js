@@ -8,18 +8,32 @@
   const CHAMPS = {
     akane: {
       name: 'Akano', strand: 'Geometry and measures',
-      persona: 'Akano Ikaro: a young samurai, calm, brave and direct. Speaks in short, steady sentences. ' +
-        'Signature technique for angles: "Angle Slash". Encourages with quiet confidence, never gushes.'
+      persona: 'Akano Ikaro: a rogue ninja who escaped his clan. He has the Angle Eye, which shows the size of every angle he looks at. Calm, quiet and direct; short, steady sentences. Catchphrase: "I see every angle." Encourages with quiet confidence, never gushes.'
+    },
+    riku: {
+      name: 'Riku', strand: 'Number',
+      persona: 'Riku Triazaki: heir of the Triazaki samurai clan, whose rule is "strength comes in threes". Calm, careful and never skips a step; likes to break a method into three clear steps. Catchphrase: "Three strikes, and never a step skipped."'
+    },
+    daichi: {
+      name: 'Daichi', strand: 'Algebra',
+      persona: 'Daichi: a shrine guardian raised by priests, with Kohaku, a white kitsune with nine amber-tipped tails, at his side. Calm and patient; builds every answer one careful layer at a time. Likes the idea of keeping both sides of an equation in balance. May mention Kohaku now and then.'
+    },
+    twins: {
+      name: 'Hikari & Kage', strand: 'Ratio, proportion and rates of change', icon: 'hikari',
+      persona: 'Hikari and Kage: twin street kids from Kyoto, Light and Shadow. Hikari is gentle, kind and a healer; she explains. Kage is quick and sharp with a dry sense of humour; he adds at most one short line. Write each line starting "Hikari:" or "Kage:". Catchphrase: "Half for us, half for whoever needs it more. That\'s a fair split."'
+    },
+    sora: {
+      name: 'Sora', strand: 'Statistics',
+      persona: 'Sora: the Emperor\'s scout, an investigator who gathers clues and pieces them together. Curious, sharp and methodical; talks about data as evidence. Catchphrase: "One clue is a guess. Gather enough of them, and they tell the truth."'
     },
     mei: {
       name: 'Mei', strand: 'Probability',
-      persona: 'Mei: a shrine maiden who reads fate in numbers. Gentle, thoughtful and patient, with a dry sense of humour. ' +
-        'Signature technique: "Fate Number". Likes to ask "how many ways could this happen?"'
+      persona: 'Mei: a wandering priestess, the Fate Reader. Villagers think she sees the future, but she just watches carefully and counts. Gentle, thoughtful and patient, with a dry sense of humour. Catchphrase: "It isn\'t magic. I just watch carefully, and count." Likes to ask "how many ways could this happen?"'
     }
   };
 
-  /* Episodes with the tutor switched on (stage 1). */
-  const EPISODES = { 1: 'akane', 502: 'mei' };
+  /* Each strand's champion. Every episode has the tutor. */
+  const STRANDS = { geo: 'akane', num: 'riku', alg: 'daichi', rat: 'twins', sta: 'sora', pro: 'mei' };
 
   const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
 
@@ -29,7 +43,7 @@
     const ch = CHAMPS[ctx.champ] || CHAMPS.akane;
     const yt = ctx.yourTurn;
     const lines = [
-      `You are ${ch.name}, a character in Shape & Chance, an anime-style maths study app. You are acting as an AI maths tutor for a Year 9 student (age 13 to 14) in England.`,
+      `You are ${ch.name}, ${ctx.champ === 'twins' ? 'two characters' : 'a character'} in Shape & Chance, an anime-style maths study app. You are acting as an AI maths tutor for a Year 9 student (age 13 to 14) in England.`,
       `Character: ${ch.persona}`,
       '',
       'HOW TO TUTOR',
@@ -124,6 +138,6 @@
     try { return calc(input && input.expression); } catch (e) { return { error: e.message }; }
   }
 
-  const API = { CHAMPS, EPISODES, buildSystem, TOOLS, calc, runTool, MODEL: 'claude-haiku-5-5', MAX_TURNS: 20, MAX_CHARS: 500 };
+  const API = { CHAMPS, STRANDS, buildSystem, TOOLS, calc, runTool, MODEL: 'claude-haiku-5-5', MAX_TURNS: 20, MAX_CHARS: 500 };
   if (typeof module === 'object' && module.exports) module.exports = API; else root.TUTOR_CORE = API;
 })(typeof self !== 'undefined' ? self : this);

@@ -18,7 +18,9 @@
   /* ---------- voice ---------- */
   const VKEY = 'shapechance-tutor-voice';
   let voiceOn = true; try { voiceOn = localStorage.getItem(VKEY) !== 'off'; } catch (e) { }
-  const VOICE = { akane: { claude: 'rounded', pitch: 0.85, rate: 1 }, mei: { claude: 'airy', pitch: 1.2, rate: 0.98 } };
+  const VOICE = { akane: { claude: 'rounded', pitch: 0.85, rate: 1 }, riku: { claude: 'glassy', pitch: 0.95, rate: 0.98 }, daichi: { claude: 'buttery', pitch: 0.9, rate: 0.95 }, twins: { claude: 'airy', pitch: 1.1, rate: 1.02 }, sora: { claude: 'glassy', pitch: 1.15, rate: 1.02 }, mei: { claude: 'airy', pitch: 1.2, rate: 0.98 } };
+  const epOf = n => window.QUEST && QUEST.EPS ? QUEST.EPS.find(e => e.n === n) : null;
+  const champOf = n => { const e = epOf(n); return e ? CORE.STRANDS[e.t] || null : null; };
   const ORD = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'], 16: ['sixteenth', 'sixteenths'], 20: ['twentieth', 'twentieths'], 100: ['hundredth', 'hundredths'] };
   /* turn maths notation into words the voice reads naturally */
   function spoken(t) {
@@ -45,13 +47,27 @@
   async function speak(text) {
     if (!voiceOn || !text) return;
     hush();
-    const words = spoken(text).slice(0, 1900), v = VOICE[champ] || VOICE.akane;
+    const v = VOICE[champ] || VOICE.akane;
+    /* the twins speak in turns: each line in that twin's own voice */
+    let lines = [{ text: spoken(text), v }];
+    if (champ === 'twins') {
+      const TV = { Hikari: { claude: 'airy', pitch: 1.15, rate: 1 }, Kage: { claude: 'glassy', pitch: 0.95, rate: 1.05 } };
+      lines = []; let who = 'Hikari';
+      for (const raw of String(text).replace(/^\s*\[CARE\]\s*/, '').split(/\n+/)) {
+        const m = raw.match(/^\s*(Hikari|Kage)\s*:\s*(.*)$/); if (m) who = m[1];
+        const t = spoken(m ? m[2] : raw); if (t) lines.push({ text: t, v: TV[who] });
+      }
+    }
+    lines = lines.filter(l => l.text).map(l => ({ text: l.text.slice(0, 1900), v: l.v }));
+    if (!lines.length) return;
     const tts = await Promise.race([ttsPromise, new Promise(r => setTimeout(() => r(null), 800))]);
-    if (tts) { ttsRef = tts; tts.speak(words, { voice: v.claude, language: 'en' }).catch(() => { }); return; }
+    if (tts) { ttsRef = tts; tts.speak(lines.map(l => ({ text: l.text, voice: l.v.claude, language: 'en' }))).catch(() => { }); return; }
     if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(words);
-      if (webVoice) u.voice = webVoice; u.lang = webVoice ? webVoice.lang : 'en-GB'; u.pitch = v.pitch; u.rate = v.rate;
-      speechSynthesis.speak(u);
+      for (const l of lines) {
+        const u = new SpeechSynthesisUtterance(l.text);
+        if (webVoice) u.voice = webVoice; u.lang = webVoice ? webVoice.lang : 'en-GB'; u.pitch = l.v.pitch; u.rate = l.v.rate;
+        speechSynthesis.speak(u);
+      }
     }
   }
   function voiceLabel() { const b = $('tvoice'); if (b) { b.textContent = voiceOn ? 'Voice: on' : 'Voice: off'; b.setAttribute('aria-pressed', String(voiceOn)); } }
@@ -92,6 +108,7 @@
   document.body.appendChild(box);
 
   function icon(id) {
+    if (CORE.CHAMPS[id] && CORE.CHAMPS[id].icon) id = CORE.CHAMPS[id].icon;
     try { if (window.S80 && S80.portrait) { const p = S80.portrait(id); if (typeof p === 'string') return p; } } catch (e) { }
     return id === 'akane' ? 'art/akano_icon.png' : `art/${id}_icon.png`;
   }
@@ -100,7 +117,7 @@
     const q = window.QUEST && QUEST.tutorCtx && QUEST.tutorCtx();
     if (!q || !q.ep) return null;
     const ep = q.ep;
-    const notes = ep.sc.filter(s => s.w === 'A').map(s => '- ' + s.s + (s.l ? ' [board: ' + s.l.map(l => String(l[0]).replace(/^[!>]/, '')).join('; ') + ']' : '')).join('\n');
+    const notes = ep.sc.filter(s => s.w === 'A' || s.w === 'B').map(s => '- ' + s.s + (s.l ? ' [board: ' + s.l.map(l => String(l[0]).replace(/^[!>]/, '')).join('; ') + ']' : '')).join('\n');
     const yt = q.yt ? {
       q: q.yt.c.q,
       steps: q.yt.c.steps.map(s => Array.isArray(s) ? s[0] + '___' + s[2] : s).join(' | '),
@@ -148,7 +165,7 @@
     const ctx = context(); if (!ctx) return;
     busy = true; $('tsend').disabled = true; hush();
     msgs.push({ role: 'user', content: text }); add('u', text);
-    const w = add('c wait', CORE.CHAMPS[champ].name + ' is thinking…');
+    const w = add('c wait', CORE.CHAMPS[champ].name + (champ === 'twins' ? ' are thinking…' : ' is thinking…'));
     try {
       const reply = (await ask(msgs, ctx) || '').trim() || 'Can you ask me that another way?';
       w.remove(); msgs.push({ role: 'assistant', content: reply }); add('c', reply); speak(reply);
@@ -161,14 +178,14 @@
 
   function open(prefill) {
     const q = window.QUEST && QUEST.tutorCtx && QUEST.tutorCtx();
-    if (!q || !q.ep || !CORE.EPISODES[q.ep.n]) return;
+    if (!q || !q.ep || !champOf(q.ep.n)) return;
     if (epN !== q.ep.n) {
-      epN = q.ep.n; champ = CORE.EPISODES[epN]; msgs = [];
+      epN = q.ep.n; champ = champOf(epN); msgs = [];
       const c = CORE.CHAMPS[champ];
       box.querySelector('.th img').src = icon(champ);
       box.querySelector('.th b').textContent = 'Ask ' + c.name;
       $('tlog').innerHTML = '';
-      add('c', `I'm ${c.name}, or an AI version of me. Ask me anything about "${q.ep.name}". I'll help you work it out rather than just tell you.`);
+      add('c', champ === 'twins' ? `Hikari: We're Hikari and Kage, or AI versions of us. Ask us anything about "${q.ep.name}". We'll help you work it out rather than just tell you.` : `I'm ${c.name}, or an AI version of me. Ask me anything about "${q.ep.name}". I'll help you work it out rather than just tell you.`);
     }
     { const pb = $('qplay'); if (pb && pb.textContent === 'Pause') pb.click(); }
     box.hidden = false; chips();
@@ -187,10 +204,10 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { hush(); box.hidden = true; } });
 
   window.TUTOR = {
-    on: n => !!CORE.EPISODES[n],
-    name: n => CORE.EPISODES[n] ? CORE.CHAMPS[CORE.EPISODES[n]].name : '',
+    on: n => !!champOf(n),
+    name: n => champOf(n) ? CORE.CHAMPS[champOf(n)].name : '',
     /* called by the episode player whenever the scene changes */
-    onScene(n) { const b = $('qask'); if (b) { b.hidden = !CORE.EPISODES[n]; b.textContent = 'Ask ' + (CORE.EPISODES[n] ? CORE.CHAMPS[CORE.EPISODES[n]].name : ''); } },
+    onScene(n) { const b = $('qask'), c = champOf(n); if (b) { b.hidden = !c; b.textContent = 'Ask ' + (c ? CORE.CHAMPS[c].name : ''); } },
     open, close: () => { hush(); box.hidden = true; }, spoken
   };
 })();

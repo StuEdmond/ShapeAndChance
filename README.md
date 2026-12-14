@@ -6,7 +6,7 @@ This is a static website with one small server function: no build step, no accou
 
 ## Ask a champion (AI tutor, stage 1)
 
-In Akano's "Angle facts" and Mei's "Theoretical probability" episodes, an **Ask** button opens a chat with that champion, played by Claude as an AI maths tutor. Your Turn also has an "Ask … for a hint" button.
+In every episode, an **Ask** button opens a chat with that strand's champion, played by Claude as an AI maths tutor. Your Turn also has an "Ask … for a hint" button.
 
 - `tutor-core.js`: the tutoring rules, the champions' personas and an exact calculator the tutor must use for every number.
 - `tutor.js`: the chat panel.
