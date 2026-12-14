@@ -147,7 +147,7 @@ const QG={
   ()=>{let a,b;do{a=Rn(2,9);b=Rn(2,9)}while(a===b||ygcd(a,b)!==1);return mk(`What is the reciprocal of ${a}/${b}?`,`${b}/${a}`,[`−${a}/${b}`,`${a}/${b}`,`1/${a}`],`Flip Cut: flip the fraction upside down. ${a}/${b} → ${b}/${a}`)},
   ()=>{const [d,r]=pick([[0.5,2],[0.25,4],[0.2,5],[0.1,10],[0.125,8]]);return mk(`What is the reciprocal of ${d}?`,r,[-d,1-d,d*2],`Flip Cut: 1 ÷ ${d} = ${r}. Check: ${d} × ${r} = 1`)},
   ()=>{const n=pick([3,4,5,6,8,9]);return kz(`The reciprocal of ${n} is −${n}. Just change the sign!`,`1/${n}`,`−${n}`,[`−1/${n}`,`${n}`],`Flip Cut: a reciprocal turns the number upside down. It doesn’t change the sign. ${n} × 1/${n} = 1`)},
-  ()=>{const [f,dec]=pick([['1/3','0.3̇'],['2/3','0.6̇'],['1/9','0.1̇'],['5/9','0.5̇'],['1/6','0.16̇'],['2/9','0.2̇']]);return mk(`Which fraction gives a recurring decimal?`,f,shuf(['1/4','3/8','7/20','1/5','3/16','1/8']).slice(0,3),`${f} = ${dec}, which repeats for ever. Fractions whose denominators only have factors 2 and 5 give decimals that stop`)},
+  ()=>{const [f,dec]=pick([['1/3','0.3̇'],['2/3','0.6̇'],['1/9','0.1̇'],['5/9','0.5̇'],['1/6','0.16̇'],['2/9','0.2̇']]);return Object.assign(mk(`Which fraction gives a recurring decimal?`,f,shuf(['1/4','3/8','7/20','1/5','3/16','1/8']).slice(0,3),`${f} = ${dec}, which repeats for ever. Fractions whose denominators only have factors 2 and 5 give decimals that stop`),{list:true})},
   ()=>{const [f,ans,w]=pick([['1/3','0.333…',['0.3','0.13','3.3']],['2/3','0.666…',['0.6','0.23','0.66']],['1/9','0.111…',['0.9','0.19','1.9']],['1/11','0.0909…',['0.11','0.011','1.1']]]);return mk(`What is ${f} as a decimal?`,ans,w,`${f} = ${ans}. It recurs, so it never stops`)},
   ()=>{const n=Rn(2,12);return mk(`What is ${n} × (the reciprocal of ${n})?`,1,[n,n*n,0],`Flip Cut: a number times its reciprocal is always 1`)},
   ()=>mk(`Which number has no reciprocal?`,'0',['1','−1','0.5'],`You can’t divide by zero, so 0 has no reciprocal`),
@@ -817,7 +817,7 @@ document.addEventListener('submit',ev=>{if(ev.target.id!=='ytf')return;ev.preven
 /* ---------- levels for the Arena and the Final Battle ---------- */
 const canType=(q,tp)=>kindOf(q.a,tp)&&!(q.opts||[]).some(o=>o!==q.a&&isRight(q.a,o,tp));
 const wantTyped=(n,i)=>{const L=lvl(n)||1;return L===3||(L===2&&i%2===1)};
-const asTyped=(q,tp)=>{q.typed=true;q.check=v=>isRight(q.a,v,tp);return q};
+const asTyped=(q,tp)=>{q.typed=true;if(q.list&&q.opts)q.q=q.q.replace(/\?\s*$/,'')+': '+shuf([...q.opts]).join(', ')+'?';q.check=v=>isRight(q.a,v,tp);return q};
 const techEp=tech=>EPS.find(e=>e.tech===tech);
 function levelQs(gen,count){const qs=[];for(let i=0;i<count;i++){let q,e,w;
   for(let k=0;k<30;k++){q=gen();e=q.n?EPS.find(x=>x.n===q.n):techEp(q.tech);w=!!e&&wantTyped(e.n,i);if(!w||WHY[q.a]||canType(q,e.t))break}
