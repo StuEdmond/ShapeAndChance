@@ -409,6 +409,7 @@ for(const n in prog.p)if(prog.p[n]&&!prog.lv[n])prog.lv[n]=1;
 const LVN=['','Shoden','Chūden','Okuden'],LVJ=['','初伝','中伝','奥伝'],LVD=['','multiple choice','half typed','all typed'];
 const lvl=n=>prog.lv[n]||0,stars=n=>'★'.repeat(lvl(n))+'☆'.repeat(3-lvl(n));
 /* a mastered technique dulls after 1, 3, 7, 14, then 30 days unless re-sharpened */
+function stat(n,ok){if(!n)return;prog.st=prog.st||{};const s=prog.st[n]=prog.st[n]||{r:0,w:0,t:0};if(ok)s.r++;else s.w++;s.t=now()}
 function sharp(n){const s=prog.s[n];if(!prog.p[n]||!s)return null;return (now()-s.t)<INT[Math.min(s.lv,INT.length-1)]*DAY?'sharp':'dull'}
 function resharpen(n){const s=prog.s[n],was=sharp(n);prog.p[n]=1;prog.s[n]={t:now(),lv:!s?0:was==='dull'?Math.min(s.lv+1,INT.length-1):s.lv}}
 function blunt(n){if(prog.s[n])prog.s[n]={t:0,lv:Math.max(0,prog.s[n].lv-1)};prog.x[n]=(prog.x[n]||0)+1}
@@ -524,14 +525,14 @@ function makeQs(pools,n,L){const qs=[];let last=-1;
   for(let tries=0;tries<30;tries++){do{k=Rn(0,pools.length-1)}while(k===last&&pools.length>1&&tries<5);q=pools[k]();if(!want||WHY[q.a]||kindOf(q.a,q.tp)&&!(q.opts||[]).some(o=>o!==q.a&&isRight(q.a,o,q.tp)))break}
   last=k;if(want&&WHY[q.a])asWhy(q);else if(want&&kindOf(q.a,q.tp)){q.typed=true;q.check=v=>isRight(q.a,v,q.tp)}qs.push(q)}
  return qs}
-const logAns=(q,ok)=>{if(!q.n)return;if(ok){if(prog.x[q.n])prog.x[q.n]--}else prog.x[q.n]=(prog.x[q.n]||0)+1;saveP()};
+const logAns=(q,ok)=>{if(!q.n)return;stat(q.n,ok);if(ok){if(prog.x[q.n])prog.x[q.n]--}else prog.x[q.n]=(prog.x[q.n]||0)+1;saveP()};
 function practice(n,L){const e=EPS.find(x=>x.n===n);L=L||Math.min(lvl(n)+1,3);const pools=QG[n].map(g=>()=>Object.assign(g(),{tech:e.tech,n:e.n,tp:e.t}));
- const T=TP[e.t];startBattle(T.champ.id,{champ:Object.assign({},T.champ,{atk:[e.tech+'!']}),n:6,dmgC:20,dmgK:50,onAnswer:logAns,make:()=>makeQs(pools,6,L),title:`${e.tech} · Level ${L} ${LVN[L]}`,study:`Watch <a href="#${T.hash}" data-replay="${n}">Episode ${e.no}</a> again, then try a rematch.`,onWin:()=>{resharpen(n);prog.lv[n]=Math.max(lvl(n),L);saveP();drawMap();paintTrain()},
+ const T=TP[e.t];startBattle(T.champ.id,{bookwork:true,champ:Object.assign({},T.champ,{atk:[e.tech+'!']}),n:6,dmgC:20,dmgK:50,onAnswer:logAns,make:()=>makeQs(pools,6,L),title:`${e.tech} · Level ${L} ${LVN[L]}`,study:`Watch <a href="#${T.hash}" data-replay="${n}">Episode ${e.no}</a> again, then try a rematch.`,onWin:()=>{resharpen(n);prog.lv[n]=Math.max(lvl(n),L);saveP();drawMap();paintTrain()},
   endHtml:won=>won?`<div class="dg big">VICTORY!</div><p><b>${e.tech}</b>: Level ${L} ${LVN[L]} ${LVJ[L]} cleared! <span class="lvst">${stars(n)}</span></p><p>${L<3?`Level ${L+1} ${LVN[L+1]} is unlocked: ${LVD[L+1]} answers.`:'Okuden is the highest level. 見事 (mígoto): splendid!'}</p><div class="row">${L<3?`<button data-prac="${n}" data-lv="${L+1}">Try Level ${L+1}</button>`:''}<button class="${L<3?'ghost':''}" data-again>Rematch</button><button class="ghost" data-backq>Back to the quest</button></div>`
    :`<div class="dg big">KUZURE WINS…</div><p>This time. You need 5 out of 6 to clear a level. Watch <a href="#${T.hash}" data-replay="${n}">Episode ${e.no}</a> again, then try a rematch.</p><div class="row"><button data-again>Rematch</button>${L>1?`<button class="ghost" data-prac="${n}" data-lv="${L-1}">Back to Level ${L-1}</button>`:''}<button class="ghost" data-backq>Back to the quest</button></div>`})}
 function mainBattle(k){if(MB[k]){const M=MB[k],T=TP[M.t],pools=[];EPS.filter(e=>e.t===M.t&&!e.side).forEach(e=>QG[e.n].forEach(g=>pools.push(()=>Object.assign(g(),{tech:e.tech,n:e.n,tp:e.t}))));
  const L=Math.max(1,Math.min(...EPS.filter(e=>e.t===M.t&&!e.side).map(e=>lvl(e.n))));
- const St=BSTORY[k],o={champ:T.champ,n:10,dmgC:13,dmgK:34,onAnswer:logAns,make:()=>makeQs(pools,10,L),title:`Main battle: ${M.title} · Level ${L}`,study:`Rewatch ${T.champ.name}’s episodes for any techniques that slipped, then try again.`,onWin:()=>{prog.m[k]=1;saveP();drawMap()}};
+ const St=BSTORY[k],o={bookwork:true,champ:T.champ,n:10,dmgC:13,dmgK:34,onAnswer:logAns,make:()=>makeQs(pools,10,L),title:`Main battle: ${M.title} · Level ${L}`,study:`Rewatch ${T.champ.name}’s episodes for any techniques that slipped, then try again.`,onWin:()=>{prog.m[k]=1;saveP();drawMap()}};
  if(St){o.intro=()=>{SCB.busy=true;const e=$('endscr');e.hidden=false;e.className='endscr fbin';e.innerHTML=`<div class="dg big">${M.title}</div><p class="fbq">${St.intro}</p><div class="row"><button data-fbgo>Fight!</button></div>`};
   o.endHtml=won=>won?`<div class="dg big">VICTORY!</div><p class="fbq">${St.win}</p><p>見事 (mígoto): splendid!</p><div class="row"><button data-again>Rematch</button><button class="ghost" data-backq>Back to the quest</button></div>`:`<div class="dg big">KUZURE WINS…</div><p>This time. ${o.study}</p><div class="row"><button data-again>Rematch</button><button class="ghost" data-backq>Back to the quest</button></div>`}
  startBattle(T.champ.id,o);return}
@@ -696,10 +697,10 @@ function strTopics(){$('strTopics').innerHTML=[['all','All topics'],...Object.en
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-stt]');if(b){ST.topic=b.dataset.stt;strTopics();ST.done=false;strNew()}
  if(ev.target.closest('#strNext')){ST.done=false;strNew();$('strIn').focus({preventScroll:true})}});
 document.addEventListener('submit',ev=>{if(ev.target.id!=='strForm')return;ev.preventDefault();const t=$('strIn').value,q=ST.q,e=ST.e;if(!t.trim()||ST.done)return;
- if(isRight(q.a,t,e.t)){ST.right++;ST.total++;ST.done=true;if(sharp(e.n)==='dull')resharpen(e.n);if(prog.x[e.n])prog.x[e.n]--;addXP(10);
+ if(isRight(q.a,t,e.t)){stat(e.n,!ST.tries);ST.right++;ST.total++;ST.done=true;if(sharp(e.n)==='dull')resharpen(e.n);if(prog.x[e.n])prog.x[e.n]--;addXP(10);
   strPaint(`<span class="hit">Direct hit! +10 XP.</span> <b>${e.tech}</b>. ${esc(q.ex)}`);$('strIn').value=t;paintTrain();return}
  ST.tries++;if(ST.tries<2){strPaint(`<span class="miss">Kuzure blocks it!</span> Have another go. Hint: this uses <b>${e.tech}</b>.`);$('strIn').value=t;$('strIn').select();return}
- ST.total++;ST.done=true;prog.x[e.n]=(prog.x[e.n]||0)+1;if(prog.p[e.n])blunt(e.n);saveP();
+ stat(e.n,false);ST.total++;ST.done=true;prog.x[e.n]=(prog.x[e.n]||0)+1;if(prog.p[e.n])blunt(e.n);saveP();
  strPaint(`<span class="miss">Kuzure wins this one.</span> The answer was <b>${esc(q.a)}</b>. ${esc(q.ex)}`);$('strIn').value=t;paintTrain()});
 /* --- Daily Patrol --- */
 let PR=[];
@@ -714,10 +715,50 @@ function patrolQs(){const earned=EPS.filter(e=>prog.p[e.n]);if(!earned.length)re
 function patrol(){const first=patrolQs();if(!first)return;PR=[];let qs=first;
  startBattle(first[0].champ.id,{champ:first[0].champ,n:6,dmgC:17,dmgK:17,title:'Daily Patrol',make:()=>{const q=qs||patrolQs();qs=null;PR=[];return q},
   onShow:q=>{const c=Object.assign({},q.champ,{atk:[q.tech+'!']});SCB.c=c;$('sprC').innerHTML=`<div class="${c.faces.length>1?'pair':''}">${c.faces.map(face).join('')}</div>`;$('hpNameC').textContent=c.name},
-  onAnswer:(q,ok)=>{const was=sharp(q.n);if(ok){if(was==='dull')resharpen(q.n);if(prog.x[q.n])prog.x[q.n]--;prog.xp=(prog.xp||0)+10}else blunt(q.n);PR.push({n:q.n,tech:q.tech,ok,was});saveP();paintRank()},
+  onAnswer:(q,ok)=>{const was=sharp(q.n);stat(q.n,ok);if(ok){if(was==='dull')resharpen(q.n);if(prog.x[q.n])prog.x[q.n]--;prog.xp=(prog.xp||0)+10}else blunt(q.n);PR.push({n:q.n,tech:q.tech,ok,was});saveP();paintRank()},
   endHtml:won=>{const d=today();if(prog.pd!==d){const y=new Date(Date.now()-DAY).toISOString().slice(0,10);prog.ps=prog.pd===y?(prog.ps||0)+1:1;prog.pd=d}saveP();drawMap();paintTrain();
    const right=PR.filter(r=>r.ok).length,rows=PR.map(r=>`<li>${r.ok?'✓':'✗'} <b>${r.tech}</b>: ${r.ok?(r.was==='dull'?'re-sharpened!':'still sharp'):'Kuzure blunted it. Practise it again soon'}</li>`).join('');
    return `<div class="dg big">${won?'PATROL COMPLETE!':'KUZURE GOT THROUGH…'}</div><p>${right} of ${PR.length} right · +${right*10} XP · Patrol streak: ${prog.ps} day${prog.ps===1?'':'s'}</p><ul class="prl">${rows}</ul><div class="row"><button data-again>Another patrol</button><button class="ghost" data-backt>Back to the Training Ground</button></div>`}})}
+/* --- mixing questions across techniques, each at its own level --- */
+function mixQs(list,count){const picks=[];let bag=[];while(picks.length<count){if(!bag.length)bag=shuf([...list]);picks.push(bag.pop())}
+ return picks.map(e=>{const L=lvl(e.n)||1,want=L===3||(L===2&&Math.random()<.5);let q;
+  for(let k=0;k<30;k++){q=Object.assign(pick(QG[e.n])(),{tech:e.tech,n:e.n,tp:e.t,champ:champOf(e)});if(!want||kindOf(q.a,q.tp)&&!(q.opts||[]).some(o=>o!==q.a&&isRight(q.a,o,q.tp)))break}
+  if(want&&kindOf(q.a,q.tp)){q.typed=true;q.check=v=>isRight(q.a,v,q.tp)}return q})}
+/* --- Topic tests: 15 mixed questions on one champion's quest, with a report --- */
+let TT=[];
+function topicTest(t){const T=TP[t],list=EPS.filter(e=>e.t===t&&!e.side);if(!list.length)return;TT=[];
+ startBattle(T.champ.id,{bookwork:true,champ:T.champ,n:15,dmgC:7,dmgK:5,title:`Topic test: ${T.name}`,make:()=>{TT=[];return mixQs(list,15)},
+  onAnswer:(q,ok)=>{logAns(q,ok);TT.push({n:q.n,tech:q.tech,ok})},
+  endHtml:()=>{const right=TT.filter(r=>r.ok).length,tot=TT.length||15,pct=Math.round(right/tot*100);prog.tt=prog.tt||{};const o=prog.tt[t]=prog.tt[t]||{best:0};o.last=right;o.best=Math.max(o.best||0,right);o.d=today();saveP();paintSG();paintTT();
+   const by={};for(const r of TT){const b=by[r.n]=by[r.n]||{tech:r.tech,r:0,a:0};b.a++;if(r.ok)b.r++}
+   const rows=Object.entries(by).sort((a,b)=>a[1].r/a[1].a-b[1].r/b[1].a).map(([n,b])=>`<tr><td><b>${b.tech}</b></td><td>${b.r} / ${b.a}</td><td>${b.r<b.a?`<button class="ghost" data-prac="${n}">Practise</button>`:'✓'}</td></tr>`).join('');
+   const msg=pct>=90?'Outstanding. This quest is mastered.':pct>=70?'Strong work. Tidy up the techniques at the top of the table.':pct>=50?'A good base. Practise the techniques at the top, then try again.':'This quest needs more practice. Rewatch the episodes for the techniques at the top first.';
+   return `<div class="dg big">TEST COMPLETE</div><p><b>${right} / ${tot}</b> (${pct}%)${o.best>right?` · best ${o.best} / 15`:''}. ${msg}</p><table class="ttab"><tr><th>Technique</th><th>Right</th><th></th></tr>${rows}</table><div class="row"><button data-ttest="${t}">Take it again</button><button class="ghost" data-backq>Back to the quest</button></div>`}})}
+function paintTT(){for(const t of Object.keys(TP)){const host=$(TP[t].sec);if(!host)continue;const w=host.querySelector('.wrap');if(!w)continue;let b=$('tt_'+t);
+ if(!b){b=document.createElement('div');b.className='mainb box ttbox';b.id='tt_'+t;w.appendChild(b)}
+ const o=(prog.tt||{})[t];b.innerHTML=`<div><b class="dg">Topic test: ${TP[t].name}</b><span>15 mixed questions on every technique in this quest, each at your level, with a report at the end.${o?` Best: ${o.best} / 15.`:''}</span></div><button data-ttest="${t}">Take the test</button>`}}
+/* --- My strengths and gaps --- */
+const ago=t=>{if(!t)return 'never';const d=Math.floor((now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
+function recs(){const out=[];EPS.forEach((e,i)=>{const st=(prog.st||{})[e.n],n=st?st.r+st.w:0,acc=n?st.r/n:null;
+  if(prog.p[e.n]&&sharp(e.n)==='dull')out.push({e,p:1,why:'Gone dull: win a battle to re-sharpen it',b:'prac'});
+  else if(n>=3&&acc<.6)out.push({e,p:2,a:acc,why:`Only ${Math.round(acc*100)}% right so far`,b:'both'});
+  else if((prog.x[e.n]||0)>=2)out.push({e,p:3,why:`Kuzure has caught you here ${prog.x[e.n]} times`,b:'both'});
+  else if(prog.w[e.n]&&!prog.p[e.n])out.push({e,p:4,why:'Watched: win its practice battle to master it',b:'prac'})});
+ const nx=['num','alg','rat','geo','pro','sta'].map(t=>EPS.filter(e=>e.t===t&&!e.side).find(e=>!prog.w[e.n])).filter(Boolean);
+ nx.forEach(e=>out.push({e,p:5,why:'Next new episode in this quest',b:'watch'}));
+ return out.sort((a,b)=>a.p-b.p||(a.a??1)-(b.a??1)).slice(0,3)}
+function paintSG(){const box=$('sgBox');if(!box)return;const R=recs(),bw=prog.bw||{p:0,f:0},bwn=bw.p+bw.f;
+ const btn=(r)=>r.b==='watch'?`<button data-play="${r.e.n}">Watch</button>`:r.b==='prac'?`<button data-prac="${r.e.n}">Practise</button>`:`<button class="ghost" data-play="${r.e.n}">Watch</button><button data-prac="${r.e.n}">Practise</button>`;
+ const strand=t=>{const L=EPS.filter(e=>e.t===t);let r=0,w=0;const rows=L.map(e=>{const st=(prog.st||{})[e.n]||{r:0,w:0,t:0},n=st.r+st.w,acc=n?Math.round(st.r/n*100):null;r+=st.r;w+=st.w;
+   const sh=sharp(e.n),status=prog.p[e.n]?(sh==='dull'?'<span class="pill dull">Dull</span>':'<span class="pill sharp">Sharp</span>'):prog.w[e.n]?'Watched':n?'Practised':'Not started';
+   return `<tr><td><b>${e.tech}</b><br><small>${e.side?'Side quest':'Episode'} ${e.no}: ${e.name}</small></td><td>${stars(e.n)}</td><td><span class="${acc==null?'':acc>=80?'sgg':acc>=60?'sgm':'sgb'}">${acc==null?'–':acc+'%'}</span><br><small>${n?n+' answered':''}</small></td><td>${ago(st.t)}</td><td>${status}</td></tr>`}).join('');
+  const tot=r+w,tt=(prog.tt||{})[t];
+  return `<details><summary><b>${TP[t].champ.name}</b> · ${TP[t].name}<span class="sgsum">${tot?Math.round(r/tot*100)+'% right':'not started'}${tt?` · test best ${tt.best}/15`:''}</span></summary><div class="sgscroll"><table class="sgtab"><tr><th>Technique</th><th>Level</th><th>Right</th><th>Last practised</th><th>Status</th></tr>${rows}</table></div><div class="row"><button class="ghost" data-ttest="${t}">Take the ${TP[t].champ.name.split(' ')[0]} topic test</button></div></details>`};
+ box.innerHTML=`<h3>My strengths and gaps</h3><p>How each technique is going, so practice goes where it helps most.</p>
+  <div class="sgnext"><b>Do this next</b><ul>${R.map(r=>`<li><span><b>${r.e.tech}</b> <small>${TP[r.e.t].champ.name.split(' ')[0]} · ${r.e.side?'Side quest':'Episode'} ${r.e.no}</small><br><small>${r.why}</small></span><span class="row">${btn(r)}</span></li>`).join('')}</ul></div>
+  ${['num','alg','rat','geo','pro','sta'].map(strand).join('')}
+  <p class="sgfoot">${bwn?`Bookwork checks passed: <b>${bw.p} of ${bwn}</b>. `:''}Right = answers correct on the first try, across battles, Daily 5, Daily Patrol and Strike Training.</p>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ttest]');if(b)topicTest(b.dataset.ttest)});
 /* --- Daily 5: five quick mixed questions a day, with a streak (like Corbettmaths' 5-a-day) --- */
 const ymd=t=>new Date(t).toISOString().slice(0,10),yday=()=>ymd(Date.now()-DAY);
 function d5Streak(){const d=prog.d5||{};return d.d===today()||d.d===yday()?(d.s||0):0}
@@ -739,7 +780,7 @@ function paintD5(){const s=d5Streak(),done=(prog.d5||{}).d===today(),b=$('d5Btn'
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-d5]'))daily5()});
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-patrol]'))patrol();if(ev.target.closest('[data-backt]')){$('arenaBox').hidden=true;$('training').scrollIntoView({behavior:RM?'auto':'smooth'})}});
 /* --- cards --- */
-function paintTrain(){paintRank();const pc=$('patrolCard'),kz=$('kzWins');if(!pc)return;
+function paintTrain(){paintRank();try{paintSG()}catch(e){}const pc=$('patrolCard'),kz=$('kzWins');if(!pc)return;
  const earned=EPS.filter(e=>prog.p[e.n]),dull=earned.filter(e=>sharp(e.n)==='dull'),done=prog.pd===today();
  pc.innerHTML=`<h3>Daily Patrol</h3>`+(earned.length?`<p>6 mixed questions from the techniques you’ve mastered, weighted towards the dull ones and the ones Kuzure caught you on. The technique stays hidden until you answer, so you have to choose the method yourself.</p>
   <p><span class="pill sharp">${earned.length-dull.length} sharp</span> <span class="pill dull">${dull.length} dulled</span> ${prog.ps?`· streak: <b>${prog.pd===today()||prog.pd===new Date(Date.now()-DAY).toISOString().slice(0,10)?prog.ps:0} day${prog.ps===1?'':'s'}</b>`:''}</p>
@@ -847,5 +888,5 @@ function levelQs(gen,count){const qs=[];for(let i=0;i<count;i++){let q,e,w;
   if(e){q.n=e.n;q.tp=e.t;if(w&&WHY[q.a])asWhy(q);else if(w&&canType(q,e.t))asTyped(q,e.t)}qs.push(q)}return qs}
 const lvlSummary=ns=>{const L=ns.map(n=>lvl(n)||1);return Math.min(...L)===Math.max(...L)?`Level ${L[0]} ${LVN[L[0]]}`:'Levels '+Math.min(...L)+'–'+Math.max(...L)};
 window.QUEST={WHY,whyOK,EPS,QG,VQ,open,practice,mainBattle,drawJourney,walk,patrol,isRight,kindOf,prog:()=>prog,save:()=>saveP(),sharp,YT,YM,levelQs,lvlSummary,logAns,tutorCtx:()=>{if(!ep)return null;const S=scenes()[sc];return {ep,scene:S,yt:S&&S.yt&&YC?YC:null}}};
-drawMap();ui();paintD5();
+drawMap();ui();paintD5();paintTT();paintSG();
 })();
