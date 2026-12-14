@@ -11,7 +11,50 @@
   /* "ask Claude" inside an artifact: start asking early, it can take a while to answer */
   const samplePromise = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
 
+  const ttsPromise = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('tts').catch(() => null) : Promise.resolve(null);
+
   let epN = null, champ = null, msgs = [], busy = false;
+
+  /* ---------- voice ---------- */
+  const VKEY = 'shapechance-tutor-voice';
+  let voiceOn = true; try { voiceOn = localStorage.getItem(VKEY) !== 'off'; } catch (e) { }
+  const VOICE = { akane: { claude: 'rounded', pitch: 0.85, rate: 1 }, mei: { claude: 'airy', pitch: 1.2, rate: 0.98 } };
+  const ORD = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'], 16: ['sixteenth', 'sixteenths'], 20: ['twentieth', 'twentieths'], 100: ['hundredth', 'hundredths'] };
+  /* turn maths notation into words the voice reads naturally */
+  function spoken(t) {
+    return String(t).replace(/^\s*\[CARE\]\s*/, '')
+      .replace(/\bP\(([^)]{1,30})\)/g, 'the probability of $1')
+      .replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => ORD[+b] ? (a === '1' ? (b === '2' ? 'a half' : 'one ' + ORD[+b][0]) : a + ' ' + ORD[+b][1]) : a + ' over ' + b)
+      .replace(/°/g, ' degrees').replace(/%/g, ' percent')
+      .replace(/\s[−-]\s/g, ' minus ').replace(/−(?=\d)/g, 'minus ')
+      .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\s=\s/g, ' equals ').replace(/≤/g, ' is less than or equal to ').replace(/≥/g, ' is greater than or equal to ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  let webVoice = null;
+  function pickWebVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const vs = speechSynthesis.getVoices();
+    webVoice = vs.find(v => /en-GB/i.test(v.lang) && /natural|neural|online/i.test(v.name)) || vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) { pickWebVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', pickWebVoice); }
+  let ttsRef = null;
+  function hush() {
+    try { if (ttsRef) ttsRef.stop(); } catch (e) { }
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { }
+  }
+  async function speak(text) {
+    if (!voiceOn || !text) return;
+    hush();
+    const words = spoken(text).slice(0, 1900), v = VOICE[champ] || VOICE.akane;
+    const tts = await Promise.race([ttsPromise, new Promise(r => setTimeout(() => r(null), 800))]);
+    if (tts) { ttsRef = tts; tts.speak(words, { voice: v.claude, language: 'en' }).catch(() => { }); return; }
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(words);
+      if (webVoice) u.voice = webVoice; u.lang = webVoice ? webVoice.lang : 'en-GB'; u.pitch = v.pitch; u.rate = v.rate;
+      speechSynthesis.speak(u);
+    }
+  }
+  function voiceLabel() { const b = $('tvoice'); if (b) { b.textContent = voiceOn ? 'Voice: on' : 'Voice: off'; b.setAttribute('aria-pressed', String(voiceOn)); } }
 
   const css = `
   #tutor{position:fixed;right:16px;bottom:16px;z-index:60;width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 32px));display:flex;flex-direction:column;background:#fffaf2;color:#1d1630;border:3px solid #1d1630;border-radius:14px;box-shadow:6px 6px 0 #1d1630;font:15px/1.45 "M PLUS Rounded 1c",system-ui,sans-serif}
@@ -20,7 +63,8 @@
   #tutor .th img{width:44px;height:44px;border-radius:50%;border:2px solid #ffd23f;background:#2a1a58;object-fit:cover}
   #tutor .th b{display:block;font-size:16px;color:#fff}
   #tutor .th small{color:#ffd23f;font-size:12px}
-  #tutor .th button{margin-left:auto;background:#fff;color:#1d1630;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+  #tutor .th #tvoice{margin-left:auto}
+  #tutor .th button{background:#fff;color:#1d1630;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
   #tutor .tlog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
   #tutor .tm{max-width:86%;padding:8px 11px;border-radius:12px;white-space:pre-wrap;color:#1d1630}
   #tutor .tm.c{background:#fff;border:2px solid #1d1630;align-self:flex-start}
@@ -40,7 +84,7 @@
 
   const box = document.createElement('div');
   box.id = 'tutor'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ask a champion');
-  box.innerHTML = `<div class="th"><img alt=""><div><b></b><small>AI tutor</small></div><button type="button" id="tclose">Close</button></div>
+  box.innerHTML = `<div class="th"><img alt=""><div><b></b><small>AI tutor</small></div><button type="button" id="tvoice" aria-pressed="true">Voice: on</button><button type="button" id="tclose">Close</button></div>
     <div class="tlog" id="tlog" aria-live="polite"></div>
     <div class="tchips" id="tchips"></div>
     <form id="tform" autocomplete="off"><input id="tin" maxlength="${CORE.MAX_CHARS}" placeholder="Type your question…" aria-label="Your message"><button id="tsend">Send</button></form>
@@ -102,12 +146,12 @@
     if (!text || busy) return;
     if (msgs.filter(m => m.role === 'user').length >= CORE.MAX_TURNS) { add('err', 'That\'s a lot of questions for one go. Take a break, then come back to it.'); return; }
     const ctx = context(); if (!ctx) return;
-    busy = true; $('tsend').disabled = true;
+    busy = true; $('tsend').disabled = true; hush();
     msgs.push({ role: 'user', content: text }); add('u', text);
     const w = add('c wait', CORE.CHAMPS[champ].name + ' is thinking…');
     try {
       const reply = (await ask(msgs, ctx) || '').trim() || 'Can you ask me that another way?';
-      w.remove(); msgs.push({ role: 'assistant', content: reply }); add('c', reply);
+      w.remove(); msgs.push({ role: 'assistant', content: reply }); add('c', reply); speak(reply);
     } catch (e) {
       w.remove(); msgs.pop();
       add('err', (e && e.code === 'not_granted') ? 'The tutor needs permission to ask Claude. Try again and allow it.' : (e && e.message) || 'Something went wrong. Try again.');
@@ -126,24 +170,27 @@
       $('tlog').innerHTML = '';
       add('c', `I'm ${c.name}, or an AI version of me. Ask me anything about "${q.ep.name}". I'll help you work it out rather than just tell you.`);
     }
+    { const pb = $('qplay'); if (pb && pb.textContent === 'Pause') pb.click(); }
     box.hidden = false; chips();
     if (prefill) send(prefill); else $('tin').focus();
   }
 
-  $('tclose').addEventListener('click', () => { box.hidden = true; });
+  $('tclose').addEventListener('click', () => { hush(); box.hidden = true; });
+  $('tvoice').addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem(VKEY, voiceOn ? 'on' : 'off'); } catch (e) { } if (!voiceOn) hush(); voiceLabel(); });
+  voiceLabel();
   $('tform').addEventListener('submit', e => { e.preventDefault(); const v = $('tin').value; $('tin').value = ''; send(v); });
   $('tchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) send(b.textContent); });
   document.addEventListener('click', e => {
     if (e.target.closest('#qask')) open();
     else if (e.target.closest('#ytask')) open('Give me a hint');
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) box.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { hush(); box.hidden = true; } });
 
   window.TUTOR = {
     on: n => !!CORE.EPISODES[n],
     name: n => CORE.EPISODES[n] ? CORE.CHAMPS[CORE.EPISODES[n]].name : '',
     /* called by the episode player whenever the scene changes */
     onScene(n) { const b = $('qask'); if (b) { b.hidden = !CORE.EPISODES[n]; b.textContent = 'Ask ' + (CORE.EPISODES[n] ? CORE.CHAMPS[CORE.EPISODES[n]].name : ''); } },
-    open, close: () => { box.hidden = true; }
+    open, close: () => { hush(); box.hidden = true; }, spoken
   };
 })();
