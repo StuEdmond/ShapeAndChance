@@ -440,7 +440,7 @@ function pack(n){return PK[n]||(PK[n]=fetch(`aud/${n}.mp3`).then(r=>{if(!r.ok)th
 function audURL(a){if(UR[a])return Promise.resolve(UR[a]);const m=AUDP[a];if(!m)return Promise.reject(0);
  return pack(m[0]).then(b=>UR[a]=URL.createObjectURL(new Blob([b.slice(m[1],m[1]+m[2])],{type:'audio/mpeg'})))}
 function stop(){if(PUPc)PUPc.talk(0);{const vd=stage.querySelector('video');if(vd)vd.pause()}showTok++;tmr.forEach(clearTimeout);tmr=[];cancelAnimationFrame(raf);if(audio){audio.onended=null;audio.pause();audio=null}}
-function ui(){const L=scenes();segs.innerHTML=L.map((s,j)=>`<button class="${j<=sc?'on':''}" data-qseg="${j}" aria-label="Scene ${j+1}"></button>`).join('');$('qcnt').textContent=`${sc+1} / ${L.length}`;playB.textContent=playing?'Pause':(sc===L.length-1?'Replay':'Play');$('qvoice').textContent=voice?'Voice: on':'Voice: off';$('qtitle').textContent=`Episode ${ep.no}: ${ep.name}`}
+function ui(){const L=scenes();window.TUTOR&&TUTOR.onScene(ep.n);segs.innerHTML=L.map((s,j)=>`<button class="${j<=sc?'on':''}" data-qseg="${j}" aria-label="Scene ${j+1}"></button>`).join('');$('qcnt').textContent=`${sc+1} / ${L.length}`;playB.textContent=playing?'Pause':(sc===L.length-1?'Replay':'Play');$('qvoice').textContent=voice?'Voice: on':'Voice: off';$('qtitle').textContent=`Episode ${ep.no}: ${ep.name}`}
 function cues(S){const n=(S.l||[]).length,sp=S.say||S.s;return (S.l||[]).map((l,j)=>{if(!l[1])return (j+1)/(n+1);let i=sp.indexOf(l[1]);if(i>=0)return i/sp.length;i=S.s.indexOf(l[1]);return i>=0?i/S.s.length:(j+1)/(n+1)})}
 function render(S){
  if(V80s){V80s.stop();V80s=null}
@@ -806,9 +806,9 @@ EPS.forEach(e=>{if(!YT[e.n]||e.sc.some(s=>s.yt))return;let i=e.sc.length-2;while
 let YC=null;
 function ytMount(){const box=$('ytv');if(!box)return;const c=YT[ep.n]();let bi=-1;c.steps.forEach((s,i)=>{if(Array.isArray(s))bi=i});YC={c,bi,tries:0,done:false,ans:Array.isArray(c.steps[bi])?c.steps[bi][1]:''};
  box.innerHTML=`<form class="ytw" id="ytf" autocomplete="off"><div class="ytt">Your turn!</div><p class="ytq">${esc(c.q)}</p><ol class="yts">${c.steps.map((s,i)=>Array.isArray(s)?`<li>${esc(s[0])}${i===bi?`<input id="ytin" aria-label="Missing step" size="6">`:esc(YM(s[1]))}${esc(s[2])}</li>`:`<li>${esc(s)}</li>`).join('')}</ol>
-  <div class="ytrow"><button type="submit" id="ytgo">Check</button></div><div class="ytfb" id="ytfb" aria-live="polite"></div></form>`}
+  <div class="ytrow"><button type="submit" id="ytgo">Check</button>${window.TUTOR&&TUTOR.on(ep.n)?`<button type="button" class="ghost" id="ytask">Ask ${TUTOR.name(ep.n)} for a hint</button>`:''}</div><div class="ytfb" id="ytfb" aria-live="polite"></div></form>`}
 function ytEnd(){YC.done=true;$('ytin').disabled=true;$('ytgo').hidden=true;if(playing)tmr.push(setTimeout(adv,2200))}
-document.addEventListener('submit',ev=>{if(ev.target.id!=='ytf')return;ev.preventDefault();if(!YC||YC.done)return;const inp=$('ytin'),v=inp.value;if(!v.trim())return;
+document.addEventListener('submit',ev=>{if(ev.target.id!=='ytf')return;ev.preventDefault();if(!YC||YC.done)return;const inp=$('ytin'),v=inp.value;if(!v.trim())return;(YC.att=YC.att||[]).push(v.trim());
  if(isRight(String(YM(YC.ans)).replace('−','-'),v,ep.t)||isRight(String(YC.ans),v,ep.t)){inp.classList.add('good');$('ytfb').innerHTML=`<span class="hit">Spot on! +10 XP.</span> ${YM(YC.ans)} is right.`;addXP(10);ytEnd();return}
  YC.tries++;inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),600);
  if(YC.tries<2){$('ytfb').innerHTML='<span class="miss">Not quite.</span> Check that step again, and have another go.';inp.select();return}
@@ -823,6 +823,6 @@ function levelQs(gen,count){const qs=[];for(let i=0;i<count;i++){let q,e,w;
   for(let k=0;k<30;k++){q=gen();e=q.n?EPS.find(x=>x.n===q.n):techEp(q.tech);w=!!e&&wantTyped(e.n,i);if(!w||WHY[q.a]||canType(q,e.t))break}
   if(e){q.n=e.n;q.tp=e.t;if(w&&WHY[q.a])asWhy(q);else if(w&&canType(q,e.t))asTyped(q,e.t)}qs.push(q)}return qs}
 const lvlSummary=ns=>{const L=ns.map(n=>lvl(n)||1);return Math.min(...L)===Math.max(...L)?`Level ${L[0]} ${LVN[L[0]]}`:'Levels '+Math.min(...L)+'–'+Math.max(...L)};
-window.QUEST={WHY,whyOK,EPS,QG,VQ,open,practice,mainBattle,drawJourney,walk,patrol,isRight,kindOf,prog:()=>prog,sharp,YT,YM,levelQs,lvlSummary,logAns};
+window.QUEST={WHY,whyOK,EPS,QG,VQ,open,practice,mainBattle,drawJourney,walk,patrol,isRight,kindOf,prog:()=>prog,sharp,YT,YM,levelQs,lvlSummary,logAns,tutorCtx:()=>{if(!ep)return null;const S=scenes()[sc];return {ep,scene:S,yt:S&&S.yt&&YC?YC:null}}};
 drawMap();ui();
 })();

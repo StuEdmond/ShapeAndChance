@@ -522,7 +522,7 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
   <div class="tv box" id="qplayer" hidden>
     <div class="qbar"><b id="qtitle"></b><button class="ghost" id="qclose">Close</button></div>
     <div class="stage" id="qstage"></div>
-    <div class="ctrl"><button class="ghost" id="qprev">Prev</button><button id="qplay">Play</button><button class="ghost" id="qnext2">Next</button><button class="ghost" id="qvoice">Voice: on</button><div class="segs" id="qsegs"></div><span class="cnt" id="qcnt"></span><button id="qtopractice">Practice battle</button></div>
+    <div class="ctrl"><button class="ghost" id="qprev">Prev</button><button id="qplay">Play</button><button class="ghost" id="qnext2">Next</button><button class="ghost" id="qvoice">Voice: on</button><div class="segs" id="qsegs"></div><span class="cnt" id="qcnt"></span><button class="ghost" id="qask" hidden>Ask</button><button id="qtopractice">Practice battle</button></div>
   </div>
   <h3 class="arch">Arc one: angles, constructions and congruence</h3>
   <div class="eps" id="arc1"></div>
@@ -1380,6 +1380,8 @@ window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
 <script src="stories/probability.js"></script>
 <script src="puppet.js"></script>
 <script src="quest.js"></script>
+<script src="tutor-core.js"></script>
+<script src="tutor.js"></script>
 <footer class="band" style="padding:14px 0;font-size:12.5px;background:#111;color:#cfcfe0"><div class="wrap">Credits: the 80s cel anime look uses drawing tools from <b>Lemo-Opuscar</b>’s 80s Cel Anime demo by Lemomo (LemoLab), MIT License (<a style="color:#35e7ff" href="licences/lemo-opuscar-LICENSE.txt">licence</a>), adapted for Shape &amp; Chance. Key-idea videos made with <b>Manim Community</b> (MIT License). Fonts: Dela Gothic One, M PLUS Rounded 1c, Kanit and Barlow Semi Condensed (SIL Open Font License).</div></footer>
 <script>
 (function(){if(!window.S80)return;const tg=document.getElementById('animTog'),cv=document.querySelector('.t80 canvas');
