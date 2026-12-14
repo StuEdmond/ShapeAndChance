@@ -381,6 +381,21 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .yts input{font:inherit;font-weight:800;width:5.5em;padding:2px 6px;border:2.5px solid var(--ink);border-radius:5px;background:#fff6c2}.yts input.good{background:#d6f5dd;border-color:#1a7f37}.yts input.bad{background:#fde0e0;border-color:#b3001e}.yts input.shown{background:#e8e3d6}
 .ytfb{min-height:1.3em;font-size:15px}.ytfb .hit{color:#1a7f37;font-weight:800}.ytfb .miss{color:#b3001e;font-weight:800}
 @media (max-width:640px){.stage2{aspect-ratio:auto;height:180px;min-height:0}}
+
+@media (min-width:900px){nav.scroll{gap:4px}nav.scroll a{padding-left:8px;padding-right:8px}}
+/* parents & teachers */
+.dlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0 24px}
+.dlcard{display:flex;flex-direction:column;gap:8px;padding:16px 18px}.dlcard h3{margin:0;font-size:22px}.dlcard p{margin:0}
+.dlcard label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.dlcard select{font:inherit;font-weight:400;padding:6px;border:2px solid currentColor;border-radius:8px;background:transparent;color:inherit;max-width:100%}
+.dlcard select option,.dlcard select optgroup{color:#111;background:#fff}
+.dlrow,.dlrow2{display:flex;gap:8px;flex-wrap:wrap}.dlrow2 label{flex:1}
+.dlcard .dlchk{flex-direction:row;align-items:center;gap:8px;font-weight:400}
+.dlmsg{min-height:1.2em;font-size:13px;font-weight:700}.dlnote{font-size:12.5px;opacity:.8}
+.gd{padding:6px 18px}.gd details{border-top:2px solid currentColor;padding:10px 0}.gd details:first-child{border-top:0}
+.gd summary{cursor:pointer;font-weight:800;font-size:18px}.gd summary::marker{color:#c8102e}
+.gtab{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}.gtab th,.gtab td{border:1px solid currentColor;padding:6px 8px;text-align:left;vertical-align:top}
+.gtab th{font-weight:800}
 </style>
 <script src="s80.js"></script>
 <script>if(window.S80)S80.setArt('hikari',{line:'art/hikari_line.png',icon:'art/hikari_icon.png',bust:'art/hikari_bust.png',ready:'art/hikari_walk.png',win:'art/hikari_wave.png',hit:'art/hikari_crouch.png'});S80.setArt('akane',{line:'art/akano_line.png',icon:'art/akano_icon.png',bust:'art/akano_bust.png',ready:'art/akano_crouch.png',attack:'art/akano_jump.png',hit:'art/akano_crouch.png',win:'art/akano_stand.png',ref:947,lift:{attack:170}});S80.setArt('daichi',{line:'art/daichi_line.png',icon:'art/daichi_icon.png',bust:'art/daichi_bust.png',ready:'art/daichi_stand.png',attack:'art/daichi_hero.png',hit:'art/daichi_crouch.png',win:'art/daichi_wave.png',cast:'art/daichi_hero.png',ref:867});S80.setArt('n_kohaku',{icon:'art/kohaku_icon.png'});S80.setArt('n_accountant',{icon:'art/npc/accountant_icon.png',ready:'art/npc/accountant_full.webp',p1:'art/npc/accountant_p1.webp',p2:'art/npc/accountant_p2.webp',p3:'art/npc/accountant_p3.webp',ref:552});S80.setArt('n_advisor',{icon:'art/npc/advisor_icon.png',ready:'art/npc/advisor_full.webp',p1:'art/npc/advisor_p1.webp',p2:'art/npc/advisor_p2.webp',p3:'art/npc/advisor_p3.webp',ref:576});S80.setArt('n_astronomer',{icon:'art/npc/astronomer_icon.png',ready:'art/npc/astronomer_full.webp',p1:'art/npc/astronomer_p1.webp',p2:'art/npc/astronomer_p2.webp',p3:'art/npc/astronomer_p3.webp',ref:551});S80.setArt('n_builder',{icon:'art/npc/builder_icon.png',ready:'art/npc/builder_full.webp',p1:'art/npc/builder_p1.webp',p2:'art/npc/builder_p2.webp',p3:'art/npc/builder_p3.webp',ref:512});S80.setArt('n_admin',{icon:'art/npc/admin_icon.png',ready:'art/npc/admin_full.webp',p1:'art/npc/admin_p1.webp',p2:'art/npc/admin_p2.webp',p3:'art/npc/admin_p3.webp',ref:572});S80.setArt('n_child',{icon:'art/npc/child_icon.png',ready:'art/npc/child_full.webp',p1:'art/npc/child_p1.webp',p2:'art/npc/child_p2.webp',p3:'art/npc/child_p3.webp',ref:527});S80.setArt('n_clerk',{icon:'art/npc/clerk_icon.png',ready:'art/npc/clerk_full.webp',p1:'art/npc/clerk_p1.webp',p2:'art/npc/clerk_p2.webp',p3:'art/npc/clerk_p3.webp',ref:545});S80.setArt('n_emperor',{icon:'art/npc/emperor_icon.png',ready:'art/npc/emperor_full.webp',p1:'art/npc/emperor_p1.webp',p2:'art/npc/emperor_p2.webp',p3:'art/npc/emperor_p3.webp',ref:572});S80.setArt('n_farmer',{icon:'art/npc/farmer_icon.png',ready:'art/npc/farmer_full.webp',p1:'art/npc/farmer_p1.webp',p2:'art/npc/farmer_p2.webp',p3:'art/npc/farmer_p3.webp',ref:554});S80.setArt('n_foreign',{icon:'art/npc/foreign_icon.png',ready:'art/npc/foreign_full.webp',p1:'art/npc/foreign_p1.webp',p2:'art/npc/foreign_p2.webp',p3:'art/npc/foreign_p3.webp',ref:559});S80.setArt('n_fortguard',{icon:'art/npc/fortguard_icon.png',ready:'art/npc/fortguard_full.webp',p1:'art/npc/fortguard_p1.webp',p2:'art/npc/fortguard_p2.webp',p3:'art/npc/fortguard_p3.webp',ref:517});S80.setArt('n_gambler',{icon:'art/npc/gambler_icon.png',ready:'art/npc/gambler_full.webp',p1:'art/npc/gambler_p1.webp',p2:'art/npc/gambler_p2.webp',p3:'art/npc/gambler_p3.webp',ref:572});S80.setArt('n_garden',{icon:'art/npc/garden_icon.png',ready:'art/npc/garden_full.webp',p1:'art/npc/garden_p1.webp',p2:'art/npc/garden_p2.webp',p3:'art/npc/garden_p3.webp',ref:561});S80.setArt('n_guardian',{icon:'art/npc/guardian_icon.png',ready:'art/npc/guardian_full.webp',p1:'art/npc/guardian_p1.webp',p2:'art/npc/guardian_p2.webp',p3:'art/npc/guardian_p3.webp',ref:491});S80.setArt('n_hmaster',{icon:'art/npc/hmaster_icon.png',ready:'art/npc/hmaster_full.webp',p1:'art/npc/hmaster_p1.webp',p2:'art/npc/hmaster_p2.webp',p3:'art/npc/hmaster_p3.webp',ref:558});S80.setArt('n_lkeep',{icon:'art/npc/lkeep_icon.png',ready:'art/npc/lkeep_full.webp',p1:'art/npc/lkeep_p1.webp',p2:'art/npc/lkeep_p2.webp',p3:'art/npc/lkeep_p3.webp',ref:556});S80.setArt('n_merchant',{icon:'art/npc/merchant_icon.png',ready:'art/npc/merchant_full.webp',p1:'art/npc/merchant_p1.webp',p2:'art/npc/merchant_p2.webp',p3:'art/npc/merchant_p3.webp',ref:560});S80.setArt('n_customer',{icon:'art/npc/customer_icon.png',ready:'art/npc/customer_full.webp',p1:'art/npc/customer_p1.webp',p2:'art/npc/customer_p2.webp',p3:'art/npc/customer_p3.webp',ref:577});S80.setArt('n_gateg',{icon:'art/npc/gateg_icon.png',ready:'art/npc/gateg_full.webp',p1:'art/npc/gateg_p1.webp',p2:'art/npc/gateg_p2.webp',p3:'art/npc/gateg_p3.webp',ref:548});S80.setArt('kage',{line:'art/kage_line.png',icon:'art/kage_icon.png',bust:'art/kage_bust.png',ready:'art/kage_walk.png',attack:'art/kage_crouch.png',hit:'art/kage_crouch.png',win:'art/kage_wave.png',cast:'art/kage_hero.png',ref:921});S80.setArt('riku',{line:'art/riku_line.png',icon:'art/riku_icon.png',bust:'art/riku_bust.png',ready:'art/riku_stand.png',attack:'art/riku_attack.png',hit:'art/riku_walk.png',win:'art/riku_stand.png',cast:'art/riku_hero.png',ref:955});S80.setArt('sora',{line:'art/sora_line.png',icon:'art/sora_icon.png',bust:'art/sora_bust.png',ready:'art/sora_hero.png',attack:'art/sora_shoot.png',hit:'art/sora_run.png',win:'art/sora_wave.png',cast:'art/sora_hero.png',ref:894});S80.setArt('mei',{line:'art/mei_line.png',icon:'art/mei_icon.png',bust:'art/mei_bust.png',ready:'art/mei_walk.png',attack:'art/mei_charm.png',hit:'art/mei_walk.png',win:'art/mei_wave.png',cast:'art/mei_hero.png',ref:933});</script>
@@ -436,7 +451,7 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
 
 <div class="bar"><div class="wrap">
   <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span><button class="animtog" id="animTog" type="button" aria-pressed="true">Animations: Full</button></div>
-  <nav class="scroll" aria-label="Sections"><a href="#cast">Cast</a><a href="#quest">Quest Map</a><a href="#num">Number</a><a href="#alg">Algebra</a><a href="#rat">Ratio</a><a href="#geo">Geometry</a><a href="#pro">Probability</a><a href="#sta">Statistics</a><a href="#kuzure">Villains</a><a href="#final">Final Battle</a><a href="#training">Training</a><a href="#arena">Arena</a></nav>
+  <nav class="scroll" aria-label="Sections"><a href="#cast">Cast</a><a href="#quest">Quest Map</a><a href="#num">Number</a><a href="#alg">Algebra</a><a href="#rat">Ratio</a><a href="#geo">Geometry</a><a href="#pro">Probability</a><a href="#sta">Statistics</a><a href="#kuzure">Villains</a><a href="#final">Final Battle</a><a href="#training">Training</a><a href="#arena">Arena</a><a href="#guide">Parents &amp; teachers</a></nav>
 </div></div>
 
 <header class="cover band s80c">
@@ -618,6 +633,89 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
     </div>
   </div>
 </div></section>
+<section class="band tone" id="guide"><div class="wrap">
+  <h2>Parents &amp; teachers</h2>
+  <p>How Shape &amp; Chance works, how to get the most from it, and printable copies of the episodes and questions.</p>
+
+  <div class="dlgrid">
+   <div class="box dlcard">
+    <h3>Episode scripts</h3>
+    <p>Every line of an episode, who says it, and what appears on the board, plus an example Your Turn question.</p>
+    <label>Episodes<select id="dlScriptSel"></select></label>
+    <div class="dlrow"><button data-dl="script:doc">Word (.doc)</button><button class="ghost" data-dl="script:html">Print or PDF</button></div>
+    <p class="dlmsg" id="dlScriptMsg" aria-live="polite"></p>
+   </div>
+   <div class="box dlcard">
+    <h3>Question worksheets</h3>
+    <p>A fresh set of practice questions every time, with an answer sheet showing the working.</p>
+    <label>Questions from<select id="dlWsSel"></select></label>
+    <div class="dlrow2">
+     <label>Style<select id="dlWsStyle"><option value="mc">Multiple choice</option><option value="written">Write the answer</option></select></label>
+     <label>How many<select id="dlWsN"><option>6</option><option selected>10</option><option>20</option><option>30</option></select></label>
+    </div>
+    <label class="dlchk"><input type="checkbox" id="dlWsAns" checked> Include the answer sheet</label>
+    <div class="dlrow"><button data-dl="ws:doc">Word (.doc)</button><button class="ghost" data-dl="ws:html">Print or PDF</button></div>
+    <p class="dlmsg" id="dlWsMsg" aria-live="polite"></p>
+   </div>
+   <div class="box dlcard">
+    <h3>This guide</h3>
+    <p>Everything below, as a document to keep, print or share.</p>
+    <div class="dlrow"><button data-dl="guide:doc">Word (.doc)</button><button class="ghost" data-dl="guide:html">Print or PDF</button></div>
+    <p class="dlmsg" id="dlGuideMsg" aria-live="polite"></p>
+    <p class="dlnote">"Print or PDF" files open in your browser: use Print, then "Save as PDF" to keep a PDF.</p>
+   </div>
+  </div>
+
+  <div class="box gd" id="guideBody">
+   <details open><summary>Getting started</summary>
+    <p>Shape &amp; Chance teaches Year 9 (Key Stage 3) maths through an anime story. Six champions each guard one heading of the national curriculum, and together they hunt Kuzure, the Mistake Demon, who tricks people into silly slips. Each topic is a quest: watch a short episode to learn a technique, then win a battle to prove you've mastered it.</p>
+    <table class="gtab"><tr><th>Champion</th><th>Topic</th></tr><tr><td>Riku Triazaki</td><td>Number</td></tr><tr><td>Daichi (with Kohaku the fox)</td><td>Algebra</td></tr><tr><td>Hikari &amp; Kage</td><td>Ratio, proportion and rates of change</td></tr><tr><td>Akano Ikaro</td><td>Geometry and measures</td></tr><tr><td>Mei</td><td>Probability</td></tr><tr><td>Sora</td><td>Statistics</td></tr></table>
+    <ol><li>Open <b>Cast</b> to meet the champions.</li><li>Open <b>Quest Map</b>, pick a champion, and tap the first stop on their map.</li><li>Press <b>Watch episode</b>, then <b>Play</b>. Fill in the missing step when Your Turn appears.</li><li>Press <b>Practice battle</b> and beat Kuzure to master the technique.</li></ol>
+    <p>There's nothing to install and no account. It works in any modern web browser, on a computer, tablet or phone.</p>
+   </details>
+   <details><summary>Finding your way around</summary>
+    <p>Every technique follows the same path: <b>watch it</b> (episode), <b>battle it</b> (practice battle, Levels 1 to 3), <b>master it</b>, then <b>keep it sharp</b> (Daily Patrol and Strike Training). Master an arc of episodes to unlock its main battle, and all of them lead to the Final Battle.</p>
+    <table class="gtab"><tr><th>Menu</th><th>What's there</th></tr><tr><td>Cast</td><td>The six champions and their stories</td></tr><tr><td>Quest Map</td><td>Each champion's journey; tap a stop to jump to that episode</td></tr><tr><td>Number to Statistics</td><td>Each champion's quest: episodes, practice battles, main battles and side quests</td></tr><tr><td>Villains</td><td>Kuzure's tricks and Roku-Orochi, the final boss</td></tr><tr><td>Final Battle</td><td>All six champions against the six-headed dragon</td></tr><tr><td>Training</td><td>Daily Patrol and Strike Training</td></tr><tr><td>Arena</td><td>A 10-question battle with any champion, any time</td></tr></table>
+    <p>Each episode card shows <b>Not started</b>, <b>Watched · practice next</b>, or <b>Technique mastered</b>, with up to three stars.</p>
+   </details>
+   <details><summary>Watching an episode</summary>
+    <table class="gtab"><tr><th>Control</th><th>What it does</th></tr><tr><td>Play / Pause</td><td>Plays the episode scene by scene, or pauses it</td></tr><tr><td>Prev / Next</td><td>Steps back or forward one scene</td></tr><tr><td>Voice: on / off</td><td>Turns the spoken lines on or off; the words stay on screen</td></tr><tr><td>The coloured bar</td><td>Shows how far through you are; tap a segment to jump there</td></tr><tr><td>Ask</td><td>Opens the AI tutor for this topic</td></tr><tr><td>Practice battle</td><td>Goes straight to the battle for this technique</td></tr></table>
+    <p>Key steps appear on a <b>board</b> beside the picture: worth copying into a notebook. Some episodes include a short animated <b>key-idea video</b>. In <b>Your Turn</b>, fill in the missing step and press <b>Check</b>: a right answer earns 10 XP, and after two wrong tries the answer is shown.</p>
+   </details>
+   <details><summary>Practice battles and levels</summary>
+    <p>A practice battle is six questions against Kuzure. Each side starts with 100 HP. A right answer takes 20 HP off Kuzure; a wrong first answer lets him strike back for 50, so two first-try mistakes lose the battle. After a wrong answer you can try again (multiple choice greys out the wrong option; typed answers get three tries). Every rematch brings new questions.</p>
+    <table class="gtab"><tr><th>Level</th><th>Name</th><th>Questions</th></tr><tr><td>1</td><td>Shoden (beginner)</td><td>All multiple choice</td></tr><tr><td>2</td><td>Chūden (middle)</td><td>Half multiple choice, half typed</td></tr><tr><td>3</td><td>Okuden (master)</td><td>All typed</td></tr></table>
+    <p>Typed answers accept fractions like 3/10, decimals like 0.65, ratios like 3:4, coordinates like (2, 5) and algebra like 3n + 4. Units are optional and fractions don't need simplifying. Press <b>Calculator</b> in a battle for a pop-up calculator. Some questions show Kuzure's working with a slip hidden in it: spot it and pick the correct answer.</p>
+   </details>
+   <details><summary>Ask a champion: the AI tutor</summary>
+    <p>Every episode has an <b>Ask</b> button that opens a chat with that topic's champion, played by an AI (Claude). It knows what the episode teaches, and in Your Turn it can see the question and the answers tried. It gives hints rather than answers, explains why an answer was wrong, and can read its replies aloud (<b>Voice: on / off</b> in the chat).</p>
+    <p>Tips: say what you tried ("I got 66, why is that wrong?"), or use the quick buttons. It's an AI and can make mistakes, so check anything important with a teacher. It sticks to maths, allows 20 questions per session, and its messages are sent to Claude to write the replies.</p>
+   </details>
+   <details><summary>Main battles, training and the Final Battle</summary>
+    <table class="gtab"><tr><th>Mode</th><th>What happens</th></tr><tr><td>Main battle (<b>Fight Kuzure</b>)</td><td>10 questions mixing every technique in an arc, at the lowest level reached among them</td></tr><tr><td>Daily Patrol</td><td>6 questions from mastered techniques, favouring dull ones and ones often missed</td></tr><tr><td>Strike Training</td><td>Typed answers only, on one topic or all; 10 XP per right answer</td></tr><tr><td>Battle Arena</td><td>A 10-question battle with any champion, matched to your level</td></tr><tr><td>Final Battle</td><td>All six champions take turns against Roku-Orochi, one head per topic</td></tr></table>
+    <p>Mastered techniques go dull if they're not used: after 1 day, then 3, 7, 14 and 30 days. Side quests count in the Daily Patrol, Strike Training and the Final Battle, but not yet in main battles.</p>
+   </details>
+   <details><summary>XP, ranks and progress</summary>
+    <p>Right answers in Your Turn and Strike Training earn 10 XP. Ranks: Shoshinsha (Beginner) 0, Deshi (Apprentice) 100, Senshi (Warrior) 300, Tatsujin (Expert) 700, Meijin (Master) 1,500, Densetsu (Legend) 3,000.</p>
+    <p>Progress is saved in the web browser on the device used. It doesn't move between devices, private windows don't keep it, and clearing browser data wipes it. <b>Reset all progress</b> in Training starts again.</p>
+   </details>
+   <details><summary>Settings and troubleshooting</summary>
+    <table class="gtab"><tr><th>Problem</th><th>Try this</th></tr><tr><td>No sound</td><td>Check Voice is on and the device isn't muted; some phones need one tap on the page first</td></tr><tr><td>Slow or jerky</td><td>Switch <b>Animations</b> (top right) to Light</td></tr><tr><td>Progress has gone</td><td>Use the same device and browser as before; avoid private windows</td></tr><tr><td>A question looks wrong</td><td>Note the champion, episode, level and question number, and report it</td></tr><tr><td>The tutor isn't set up</td><td>The AI connection hasn't been switched on for this site yet; everything else works</td></tr><tr><td>The tutor sounds robotic</td><td>It uses the device's built-in voice; phones and Edge usually sound better</td></tr></table>
+   </details>
+   <details><summary>For parents</summary>
+    <p>Short, regular sessions of 20 to 30 minutes work better than long ones. Match the quest to what's being taught at school.</p>
+    <table class="gtab"><tr><th>Day</th><th>Activity</th></tr><tr><td>Monday</td><td>A new episode and its practice battle</td></tr><tr><td>Tuesday</td><td>Daily Patrol, then Strike Training</td></tr><tr><td>Wednesday</td><td>Rematch Monday's technique at the next level</td></tr><tr><td>Thursday</td><td>Daily Patrol, then a new episode</td></tr><tr><td>Friday</td><td>A main battle or an Arena battle</td></tr><tr><td>Weekend</td><td>Optional: rewatch a tricky episode, or try the Final Battle</td></tr></table>
+    <p>Ask them to explain a technique back to you; if they can teach it, they know it. A lost battle isn't a failure: the end screen suggests which episode to rewatch. Cards still on "Watched · practice next" show the gaps.</p>
+    <p>The app has no accounts, adverts or tracking. The AI tutor is labelled as an AI, sticks to maths, gives hints rather than answers, and points pupils to a trusted adult if they seem upset. Try it yourself first.</p>
+   </details>
+   <details><summary>For teachers</summary>
+    <p>Each champion's quest follows one heading of the Key Stage 3 programme of study, so episodes can sit alongside a scheme of work.</p>
+    <ul><li><b>Starters:</b> play an episode on the board up to Your Turn, and have the class answer on mini whiteboards.</li><li><b>Homework:</b> set a technique's practice battle, or download a worksheet below. Each download has new numbers, so neighbours get different questions.</li><li><b>Retrieval practice:</b> the Daily Patrol revisits older techniques on a spaced schedule; a downloaded worksheet across "All topics" does the same on paper.</li><li><b>Misconceptions:</b> Kuzure's trick questions show a typical slip to discuss as a class.</li><li><b>Scripts:</b> the episode scripts list every line and board note, for planning or for pupils who prefer to read.</li></ul>
+    <p>Progress is stored on each device, so there's no class dashboard. The AI tutor sends pupils' messages to Anthropic's Claude to write replies; check this fits your school's AI and data protection policy before pupils use it.</p>
+   </details>
+  </div>
+</div></section>
+
 
 <script>
 {
@@ -1382,6 +1480,7 @@ window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
 <script src="quest.js"></script>
 <script src="tutor-core.js"></script>
 <script src="tutor.js"></script>
+<script src="parents.js"></script>
 <footer class="band" style="padding:14px 0;font-size:12.5px;background:#111;color:#cfcfe0"><div class="wrap">Credits: the 80s cel anime look uses drawing tools from <b>Lemo-Opuscar</b>’s 80s Cel Anime demo by Lemomo (LemoLab), MIT License (<a style="color:#35e7ff" href="licences/lemo-opuscar-LICENSE.txt">licence</a>), adapted for Shape &amp; Chance. Key-idea videos made with <b>Manim Community</b> (MIT License). Fonts: Dela Gothic One, M PLUS Rounded 1c, Kanit and Barlow Semi Condensed (SIL Open Font License).</div></footer>
 <script>
 (function(){if(!window.S80)return;const tg=document.getElementById('animTog'),cv=document.querySelector('.t80 canvas');
