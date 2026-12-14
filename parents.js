@@ -149,6 +149,10 @@
           const v = $('dlWsSel').value, n = +$('dlWsN').value, written = $('dlWsStyle').value === 'written', ans = $('dlWsAns').checked;
           const ok = await save('Shape and Chance questions - ' + chosenTitle(v), worksheetHTML(v, n, written, ans), kind);
           status('dlWsMsg', ok ? 'Download started. Each download has new questions.' : 'Download was not allowed.');
+        } else if (what === 'cards') {
+          const v = $('dlCardSel').value, F = window.SC_FLASH;
+          const ok = F ? await save('Shape and Chance revision cards - ' + F.deckTitle(v), F.printHTML(v), kind) : false;
+          status('dlCardMsg', ok ? 'Download started.' : 'Download was not allowed.');
         } else if (what === 'guide') {
           const ok = await save('How to use Shape and Chance', guideHTML(), kind);
           status('dlGuideMsg', ok ? 'Download started.' : 'Download was not allowed.');

@@ -718,6 +718,25 @@ function patrol(){const first=patrolQs();if(!first)return;PR=[];let qs=first;
   endHtml:won=>{const d=today();if(prog.pd!==d){const y=new Date(Date.now()-DAY).toISOString().slice(0,10);prog.ps=prog.pd===y?(prog.ps||0)+1:1;prog.pd=d}saveP();drawMap();paintTrain();
    const right=PR.filter(r=>r.ok).length,rows=PR.map(r=>`<li>${r.ok?'✓':'✗'} <b>${r.tech}</b>: ${r.ok?(r.was==='dull'?'re-sharpened!':'still sharp'):'Kuzure blunted it. Practise it again soon'}</li>`).join('');
    return `<div class="dg big">${won?'PATROL COMPLETE!':'KUZURE GOT THROUGH…'}</div><p>${right} of ${PR.length} right · +${right*10} XP · Patrol streak: ${prog.ps} day${prog.ps===1?'':'s'}</p><ul class="prl">${rows}</ul><div class="row"><button data-again>Another patrol</button><button class="ghost" data-backt>Back to the Training Ground</button></div>`}})}
+/* --- Daily 5: five quick mixed questions a day, with a streak (like Corbettmaths' 5-a-day) --- */
+const ymd=t=>new Date(t).toISOString().slice(0,10),yday=()=>ymd(Date.now()-DAY);
+function d5Streak(){const d=prog.d5||{};return d.d===today()||d.d===yday()?(d.s||0):0}
+function d5Pool(){let L=EPS.filter(e=>prog.w[e.n]||prog.p[e.n]);if(!L.length)L=EPS.filter(e=>e.no===1&&!e.side);return L}
+function d5Qs(){const pool=d5Pool(),picks=[];let bag=[];
+ while(picks.length<5){if(!bag.length)bag=shuf([...pool]);picks.push(bag.pop())}
+ return picks.map(e=>{const L=lvl(e.n)||1,want=L===3||(L===2&&Math.random()<.5);let q;
+  for(let k=0;k<30;k++){q=Object.assign(pick(QG[e.n])(),{tech:e.tech,n:e.n,tp:e.t,champ:champOf(e)});if(!want||kindOf(q.a,q.tp)&&!(q.opts||[]).some(o=>o!==q.a&&isRight(q.a,o,q.tp)))break}
+  if(want&&kindOf(q.a,q.tp)){q.typed=true;q.check=v=>isRight(q.a,v,q.tp)}return q})}
+function daily5(){let qs=d5Qs();PR=[];
+ startBattle(qs[0].champ.id,{champ:qs[0].champ,n:5,dmgC:20,dmgK:10,title:'Daily 5',make:()=>{const q=qs||d5Qs();qs=null;PR=[];return q},
+  onShow:q=>{const c=Object.assign({},q.champ,{atk:[q.tech+'!']});SCB.c=c;$('sprC').innerHTML=`<div class="${c.faces.length>1?'pair':''}">${c.faces.map(face).join('')}</div>`;$('hpNameC').textContent=c.name},
+  onAnswer:(q,ok)=>{logAns(q,ok);if(ok)prog.xp=(prog.xp||0)+10;PR.push({n:q.n,tech:q.tech,ok});saveP();paintRank()},
+  endHtml:()=>{const d=prog.d5||{},t=today();if(d.d!==t){d.s=d.d===yday()?(d.s||0)+1:1;d.d=t;d.best=Math.max(d.best||0,d.s)}prog.d5=d;saveP();paintTrain();paintD5();
+   const right=PR.filter(r=>r.ok).length,rows=PR.map(r=>`<li>${r.ok?'✓':'✗'} <b>${r.tech}</b>${r.ok?'':`: <a href="#" data-replay="${r.n}">rewatch the episode</a>`}</li>`).join('');
+   return `<div class="dg big">DAILY 5 DONE!</div><p>${right} of 5 right · +${right*10} XP · Streak: <b>${d.s} day${d.s===1?'':'s'}</b>${d.best>d.s?` (best ${d.best})`:''}</p><ul class="prl">${rows}</ul><p>Come back tomorrow to keep the streak going.</p><div class="row"><button data-again>Another 5</button><button class="ghost" data-backt>Back to the Training Ground</button></div>`}})}
+function paintD5(){const s=d5Streak(),done=(prog.d5||{}).d===today(),b=$('d5Btn');if(b){b.textContent=done?`Daily 5 ✓ · ${s}-day streak`:s?`Daily 5 · ${s}-day streak`:'Daily 5';b.classList.toggle('d5done',done)}
+ const c=$('d5Card');if(c)c.innerHTML=`<h3>Daily 5</h3><p>Five quick mixed questions from the episodes you’ve watched. A few minutes a day keeps older topics fresh. You can’t lose: wrong answers just show you what to look at again.</p><p>${s?`Streak: <b>${s} day${s===1?'':'s'}</b>${(prog.d5||{}).best>s?` · best ${(prog.d5||{}).best}`:''}`:'No streak yet: start one today.'}</p><div class="row"><button data-d5>${done?'Do another 5':'Start today’s 5'}</button></div>${done?'<p>Today’s 5 is done. 見事!</p>':''}`}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-d5]'))daily5()});
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-patrol]'))patrol();if(ev.target.closest('[data-backt]')){$('arenaBox').hidden=true;$('training').scrollIntoView({behavior:RM?'auto':'smooth'})}});
 /* --- cards --- */
 function paintTrain(){paintRank();const pc=$('patrolCard'),kz=$('kzWins');if(!pc)return;
@@ -827,6 +846,6 @@ function levelQs(gen,count){const qs=[];for(let i=0;i<count;i++){let q,e,w;
   for(let k=0;k<30;k++){q=gen();e=q.n?EPS.find(x=>x.n===q.n):techEp(q.tech);w=!!e&&wantTyped(e.n,i);if(!w||WHY[q.a]||canType(q,e.t))break}
   if(e){q.n=e.n;q.tp=e.t;if(w&&WHY[q.a])asWhy(q);else if(w&&canType(q,e.t))asTyped(q,e.t)}qs.push(q)}return qs}
 const lvlSummary=ns=>{const L=ns.map(n=>lvl(n)||1);return Math.min(...L)===Math.max(...L)?`Level ${L[0]} ${LVN[L[0]]}`:'Levels '+Math.min(...L)+'–'+Math.max(...L)};
-window.QUEST={WHY,whyOK,EPS,QG,VQ,open,practice,mainBattle,drawJourney,walk,patrol,isRight,kindOf,prog:()=>prog,sharp,YT,YM,levelQs,lvlSummary,logAns,tutorCtx:()=>{if(!ep)return null;const S=scenes()[sc];return {ep,scene:S,yt:S&&S.yt&&YC?YC:null}}};
-drawMap();ui();
+window.QUEST={WHY,whyOK,EPS,QG,VQ,open,practice,mainBattle,drawJourney,walk,patrol,isRight,kindOf,prog:()=>prog,save:()=>saveP(),sharp,YT,YM,levelQs,lvlSummary,logAns,tutorCtx:()=>{if(!ep)return null;const S=scenes()[sc];return {ep,scene:S,yt:S&&S.yt&&YC?YC:null}}};
+drawMap();ui();paintD5();
 })();

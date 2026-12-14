@@ -396,6 +396,22 @@ button.ghost{background:var(--panel);color:var(--ink)}
 .gd summary{cursor:pointer;font-weight:800;font-size:18px}.gd summary::marker{color:#c8102e}
 .gtab{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}.gtab th,.gtab td{border:1px solid currentColor;padding:6px 8px;text-align:left;vertical-align:top}
 .gtab th{font-weight:800}
+
+/* Show me how, confidence, Daily 5, flashcards */
+.how{margin-top:10px;padding:10px 12px;border:2px dashed currentColor;border-radius:10px}
+.how .howh{font-weight:800;margin-bottom:4px}.how ol{margin:4px 0 6px 20px;padding:0}.how li{margin:3px 0}
+.howrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.howrow a{font-weight:700}
+.howbtn{margin-left:6px}
+.conf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}.conf span{font-weight:700;margin-right:4px}
+.conf button{padding:4px 10px;font-size:13px}.confmsg{margin:10px 0 0;font-size:14px;font-style:italic}
+.d5btn{margin-left:8px}.d5btn.d5done{opacity:.85}
+.flash{margin-top:16px;padding:16px 18px}.fcl{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;max-width:420px}
+.fcl select{font:inherit;font-weight:400;padding:6px;border:2px solid currentColor;border-radius:8px;background:transparent;color:inherit}
+.fcl select option,.fcl select optgroup{color:#111;background:#fff}
+.fcard{margin:14px 0;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid currentColor;border-radius:14px;padding:18px;cursor:pointer;background:rgba(255,212,0,.10)}
+.fcard.back{background:rgba(31,111,209,.10)}.fcard:focus-visible{outline:3px solid #ffd400;outline-offset:3px}
+.fcf,.fcb{display:flex;flex-direction:column;gap:8px;align-items:center}.fcbig{font-size:26px;line-height:1.25}
+.fcb ul{text-align:left;margin:0;padding-left:20px;font-size:18px;line-height:1.5}.fch{opacity:.85}.fcs{font-size:12px;opacity:.7}
 </style>
 <script src="s80.js"></script>
 <script>if(window.S80)S80.setArt('hikari',{line:'art/hikari_line.png',icon:'art/hikari_icon.png',bust:'art/hikari_bust.png',ready:'art/hikari_walk.png',win:'art/hikari_wave.png',hit:'art/hikari_crouch.png'});S80.setArt('akane',{line:'art/akano_line.png',icon:'art/akano_icon.png',bust:'art/akano_bust.png',ready:'art/akano_crouch.png',attack:'art/akano_jump.png',hit:'art/akano_crouch.png',win:'art/akano_stand.png',ref:947,lift:{attack:170}});S80.setArt('daichi',{line:'art/daichi_line.png',icon:'art/daichi_icon.png',bust:'art/daichi_bust.png',ready:'art/daichi_stand.png',attack:'art/daichi_hero.png',hit:'art/daichi_crouch.png',win:'art/daichi_wave.png',cast:'art/daichi_hero.png',ref:867});S80.setArt('n_kohaku',{icon:'art/kohaku_icon.png'});S80.setArt('n_accountant',{icon:'art/npc/accountant_icon.png',ready:'art/npc/accountant_full.webp',p1:'art/npc/accountant_p1.webp',p2:'art/npc/accountant_p2.webp',p3:'art/npc/accountant_p3.webp',ref:552});S80.setArt('n_advisor',{icon:'art/npc/advisor_icon.png',ready:'art/npc/advisor_full.webp',p1:'art/npc/advisor_p1.webp',p2:'art/npc/advisor_p2.webp',p3:'art/npc/advisor_p3.webp',ref:576});S80.setArt('n_astronomer',{icon:'art/npc/astronomer_icon.png',ready:'art/npc/astronomer_full.webp',p1:'art/npc/astronomer_p1.webp',p2:'art/npc/astronomer_p2.webp',p3:'art/npc/astronomer_p3.webp',ref:551});S80.setArt('n_builder',{icon:'art/npc/builder_icon.png',ready:'art/npc/builder_full.webp',p1:'art/npc/builder_p1.webp',p2:'art/npc/builder_p2.webp',p3:'art/npc/builder_p3.webp',ref:512});S80.setArt('n_admin',{icon:'art/npc/admin_icon.png',ready:'art/npc/admin_full.webp',p1:'art/npc/admin_p1.webp',p2:'art/npc/admin_p2.webp',p3:'art/npc/admin_p3.webp',ref:572});S80.setArt('n_child',{icon:'art/npc/child_icon.png',ready:'art/npc/child_full.webp',p1:'art/npc/child_p1.webp',p2:'art/npc/child_p2.webp',p3:'art/npc/child_p3.webp',ref:527});S80.setArt('n_clerk',{icon:'art/npc/clerk_icon.png',ready:'art/npc/clerk_full.webp',p1:'art/npc/clerk_p1.webp',p2:'art/npc/clerk_p2.webp',p3:'art/npc/clerk_p3.webp',ref:545});S80.setArt('n_emperor',{icon:'art/npc/emperor_icon.png',ready:'art/npc/emperor_full.webp',p1:'art/npc/emperor_p1.webp',p2:'art/npc/emperor_p2.webp',p3:'art/npc/emperor_p3.webp',ref:572});S80.setArt('n_farmer',{icon:'art/npc/farmer_icon.png',ready:'art/npc/farmer_full.webp',p1:'art/npc/farmer_p1.webp',p2:'art/npc/farmer_p2.webp',p3:'art/npc/farmer_p3.webp',ref:554});S80.setArt('n_foreign',{icon:'art/npc/foreign_icon.png',ready:'art/npc/foreign_full.webp',p1:'art/npc/foreign_p1.webp',p2:'art/npc/foreign_p2.webp',p3:'art/npc/foreign_p3.webp',ref:559});S80.setArt('n_fortguard',{icon:'art/npc/fortguard_icon.png',ready:'art/npc/fortguard_full.webp',p1:'art/npc/fortguard_p1.webp',p2:'art/npc/fortguard_p2.webp',p3:'art/npc/fortguard_p3.webp',ref:517});S80.setArt('n_gambler',{icon:'art/npc/gambler_icon.png',ready:'art/npc/gambler_full.webp',p1:'art/npc/gambler_p1.webp',p2:'art/npc/gambler_p2.webp',p3:'art/npc/gambler_p3.webp',ref:572});S80.setArt('n_garden',{icon:'art/npc/garden_icon.png',ready:'art/npc/garden_full.webp',p1:'art/npc/garden_p1.webp',p2:'art/npc/garden_p2.webp',p3:'art/npc/garden_p3.webp',ref:561});S80.setArt('n_guardian',{icon:'art/npc/guardian_icon.png',ready:'art/npc/guardian_full.webp',p1:'art/npc/guardian_p1.webp',p2:'art/npc/guardian_p2.webp',p3:'art/npc/guardian_p3.webp',ref:491});S80.setArt('n_hmaster',{icon:'art/npc/hmaster_icon.png',ready:'art/npc/hmaster_full.webp',p1:'art/npc/hmaster_p1.webp',p2:'art/npc/hmaster_p2.webp',p3:'art/npc/hmaster_p3.webp',ref:558});S80.setArt('n_lkeep',{icon:'art/npc/lkeep_icon.png',ready:'art/npc/lkeep_full.webp',p1:'art/npc/lkeep_p1.webp',p2:'art/npc/lkeep_p2.webp',p3:'art/npc/lkeep_p3.webp',ref:556});S80.setArt('n_merchant',{icon:'art/npc/merchant_icon.png',ready:'art/npc/merchant_full.webp',p1:'art/npc/merchant_p1.webp',p2:'art/npc/merchant_p2.webp',p3:'art/npc/merchant_p3.webp',ref:560});S80.setArt('n_customer',{icon:'art/npc/customer_icon.png',ready:'art/npc/customer_full.webp',p1:'art/npc/customer_p1.webp',p2:'art/npc/customer_p2.webp',p3:'art/npc/customer_p3.webp',ref:577});S80.setArt('n_gateg',{icon:'art/npc/gateg_icon.png',ready:'art/npc/gateg_full.webp',p1:'art/npc/gateg_p1.webp',p2:'art/npc/gateg_p2.webp',p3:'art/npc/gateg_p3.webp',ref:548});S80.setArt('kage',{line:'art/kage_line.png',icon:'art/kage_icon.png',bust:'art/kage_bust.png',ready:'art/kage_walk.png',attack:'art/kage_crouch.png',hit:'art/kage_crouch.png',win:'art/kage_wave.png',cast:'art/kage_hero.png',ref:921});S80.setArt('riku',{line:'art/riku_line.png',icon:'art/riku_icon.png',bust:'art/riku_bust.png',ready:'art/riku_stand.png',attack:'art/riku_attack.png',hit:'art/riku_walk.png',win:'art/riku_stand.png',cast:'art/riku_hero.png',ref:955});S80.setArt('sora',{line:'art/sora_line.png',icon:'art/sora_icon.png',bust:'art/sora_bust.png',ready:'art/sora_hero.png',attack:'art/sora_shoot.png',hit:'art/sora_run.png',win:'art/sora_wave.png',cast:'art/sora_hero.png',ref:894});S80.setArt('mei',{line:'art/mei_line.png',icon:'art/mei_icon.png',bust:'art/mei_bust.png',ready:'art/mei_walk.png',attack:'art/mei_charm.png',hit:'art/mei_walk.png',win:'art/mei_wave.png',cast:'art/mei_hero.png',ref:933});</script>
@@ -450,7 +466,7 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
 <body>
 
 <div class="bar"><div class="wrap">
-  <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span><button class="animtog" id="animTog" type="button" aria-pressed="true">Animations: Full</button></div>
+  <div class="rank"><b id="rankName">Shoshinsha</b><div class="meter" aria-hidden="true"><i id="rankFill"></i></div><span class="xp" id="xpText">0 XP</span><button class="animtog" id="animTog" type="button" aria-pressed="true">Animations: Full</button><button class="animtog d5btn" id="d5Btn" type="button" data-d5>Daily 5</button></div>
   <nav class="scroll" aria-label="Sections"><a href="#cast">Cast</a><a href="#quest">Quest Map</a><a href="#num">Number</a><a href="#alg">Algebra</a><a href="#rat">Ratio</a><a href="#geo">Geometry</a><a href="#pro">Probability</a><a href="#sta">Statistics</a><a href="#kuzure">Villains</a><a href="#final">Final Battle</a><a href="#training">Training</a><a href="#arena">Arena</a><a href="#guide">Parents &amp; teachers</a></nav>
 </div></div>
 
@@ -606,6 +622,7 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
   <h2>Training Ground</h2>
   <p>Mastered techniques go blunt if you don’t use them. Kuzure makes sure of it. A technique dulls after 1 day, then 3, 7, 14 and 30 days, a little longer each time you re-sharpen it. The Daily Patrol finds the ones that need you most.</p>
   <div class="tgrid">
+   <div class="box tcard" id="d5Card"></div>
    <div class="box tcard" id="patrolCard"></div>
    <div class="box tcard" id="kzWins"></div>
   </div>
@@ -614,6 +631,13 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
    <p class="strhow">Type your answer, no options to pick from. Fractions like 3/10, decimals like 0.65, ratios like 3:4, coordinates like (2, 5) and algebra like 3n + 4 all work. Units are optional. Every right answer earns 10 XP.</p>
    <div class="chips" id="strTopics" role="group" aria-label="Choose a topic"></div>
    <div id="strQ"></div>
+  </div>
+  <div class="box flash" id="flash">
+   <div class="strhead"><h3>Flashcards</h3><span class="strscore" id="fcCount"></span></div>
+   <p class="strhow">The key facts from each episode's board. Say the answer out loud, then flip the card to check. "Again" brings a card back soon; "Got it" puts it away.</p>
+   <label class="fcl">Cards from <select id="fcSel" aria-label="Choose which flashcards"></select></label>
+   <div class="fcard" id="fcCard" tabindex="0" role="button" aria-label="Flashcard: press to flip" aria-live="polite"></div>
+   <div class="row fcrow"><button id="fcFlip">Flip</button><button class="ghost" id="fcAgain" hidden>Again</button><button id="fcGot" hidden>Got it</button><button class="ghost" id="fcRestart" hidden>Shuffle and start again</button></div>
   </div>
   <div class="foot" style="margin-top:26px"><span>Progress is saved in this browser on this device.</span><button class="ghost" id="reset">Reset all progress</button></div>
 </div></section>
@@ -658,6 +682,13 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
     <p class="dlmsg" id="dlWsMsg" aria-live="polite"></p>
    </div>
    <div class="box dlcard">
+    <h3>Revision cards</h3>
+    <p>The flashcards as print-and-fold cards: question on the front, answer on the back.</p>
+    <label>Cards from<select id="dlCardSel"></select></label>
+    <div class="dlrow"><button data-dl="cards:doc">Word (.doc)</button><button class="ghost" data-dl="cards:html">Print or PDF</button></div>
+    <p class="dlmsg" id="dlCardMsg" aria-live="polite"></p>
+   </div>
+   <div class="box dlcard">
     <h3>This guide</h3>
     <p>Everything below, as a document to keep, print or share.</p>
     <div class="dlrow"><button data-dl="guide:doc">Word (.doc)</button><button class="ghost" data-dl="guide:html">Print or PDF</button></div>
@@ -686,13 +717,14 @@ canvas.oro80{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border
     <p>A practice battle is six questions against Kuzure. Each side starts with 100 HP. A right answer takes 20 HP off Kuzure; a wrong first answer lets him strike back for 50, so two first-try mistakes lose the battle. After a wrong answer you can try again (multiple choice greys out the wrong option; typed answers get three tries). Every rematch brings new questions.</p>
     <table class="gtab"><tr><th>Level</th><th>Name</th><th>Questions</th></tr><tr><td>1</td><td>Shoden (beginner)</td><td>All multiple choice</td></tr><tr><td>2</td><td>Chūden (middle)</td><td>Half multiple choice, half typed</td></tr><tr><td>3</td><td>Okuden (master)</td><td>All typed</td></tr></table>
     <p>Typed answers accept fractions like 3/10, decimals like 0.65, ratios like 3:4, coordinates like (2, 5) and algebra like 3n + 4. Units are optional and fractions don't need simplifying. Press <b>Calculator</b> in a battle for a pop-up calculator. Some questions show Kuzure's working with a slip hidden in it: spot it and pick the correct answer.</p>
+    <p><b>Show me how:</b> after a wrong answer, this reveals the worked answer one step at a time, with a link back to the lesson (the question then counts as missed). <b>How sure were you?</b> After each first answer, tap Guessed, Not sure or Sure. Lucky guesses and confident slips go on your practice list, so they come back in the Daily Patrol.</p>
    </details>
    <details><summary>Ask a champion: the AI tutor</summary>
     <p>Every episode has an <b>Ask</b> button that opens a chat with that topic's champion, played by an AI (Claude). It knows what the episode teaches, and in Your Turn it can see the question and the answers tried. It gives hints rather than answers, explains why an answer was wrong, and can read its replies aloud (<b>Voice: on / off</b> in the chat).</p>
     <p>Tips: say what you tried ("I got 66, why is that wrong?"), or use the quick buttons. It's an AI and can make mistakes, so check anything important with a teacher. It sticks to maths, allows 20 questions per session, and its messages are sent to Claude to write the replies.</p>
    </details>
    <details><summary>Main battles, training and the Final Battle</summary>
-    <table class="gtab"><tr><th>Mode</th><th>What happens</th></tr><tr><td>Main battle (<b>Fight Kuzure</b>)</td><td>10 questions mixing every technique in an arc, at the lowest level reached among them</td></tr><tr><td>Daily Patrol</td><td>6 questions from mastered techniques, favouring dull ones and ones often missed</td></tr><tr><td>Strike Training</td><td>Typed answers only, on one topic or all; 10 XP per right answer</td></tr><tr><td>Battle Arena</td><td>A 10-question battle with any champion, matched to your level</td></tr><tr><td>Final Battle</td><td>All six champions take turns against Roku-Orochi, one head per topic</td></tr></table>
+    <table class="gtab"><tr><th>Mode</th><th>What happens</th></tr><tr><td>Main battle (<b>Fight Kuzure</b>)</td><td>10 questions mixing every technique in an arc, at the lowest level reached among them</td></tr><tr><td>Daily 5</td><td>Five quick mixed questions from the episodes you've watched, from the <b>Daily 5</b> button at the top. You can't lose, and doing it each day builds a streak</td></tr><tr><td>Flashcards</td><td>In Training: the key facts from each episode's board. Flip to check, then Again or Got it. Printable revision cards are in the downloads above</td></tr><tr><td>Daily Patrol</td><td>6 questions from mastered techniques, favouring dull ones and ones often missed</td></tr><tr><td>Strike Training</td><td>Typed answers only, on one topic or all; 10 XP per right answer</td></tr><tr><td>Battle Arena</td><td>A 10-question battle with any champion, matched to your level</td></tr><tr><td>Final Battle</td><td>All six champions take turns against Roku-Orochi, one head per topic</td></tr></table>
     <p>Mastered techniques go dull if they're not used: after 1 day, then 3, 7, 14 and 30 days. Side quests count in the Daily Patrol, Strike Training and the Final Battle, but not yet in main battles.</p>
    </details>
    <details><summary>XP, ranks and progress</summary>
@@ -1388,6 +1420,29 @@ function startBattle(id,o){
  banner(o.title?'FIGHT!':'FIGHT!','#ffd400');snd('atk');
  if(V80){const pl=o.foe?['castle',9]:PLATE80[c.id]||['village',2];V80.set({champ:c.id,name:c.name,col:c.col,kind:pl[0],seed:pl[1],sky:o.foe?'night':undefined,foe:o.foe?{k:o.foe.k,name:o.foe.name,col:o.foe.col}:null});V80.say(c.name,o.foe?'This ends here!':'Let’s go!',false,1.6)}
 }
+/* --- "Show me how": a worked answer, one step at a time, with a link back to the lesson --- */
+function howSteps(ex){let t=String(ex||'').trim(),tech='';const m=t.match(/^([A-Z][A-Za-zō’' -]{2,30}):\s+/);if(m){tech=m[1];t=t.slice(m[0].length)}
+ const parts=t.split(/(?<=[.!?])\s+|;\s+/).flatMap(x=>x.split(/,\s+(?=so\s)/)).map(x=>x.trim().replace(/^so\s/,'So ')).filter(Boolean);return {tech,parts}}
+function howHTML(q,open){if(q.explain||!q.ex)return q.explain?q.explain.m:(q.ex||'');const h=howSteps(q.ex);
+ return `<div class="how"><div class="howh">${h.tech?`<b>${h.tech}</b> · `:''}How it’s done</div><ol>${h.parts.map((p,i)=>`<li${open||!i?'':' hidden'}>${p}</li>`).join('')}</ol><div class="howrow">${!open&&h.parts.length>1?'<button class="ghost" data-hownext>Next step</button>':''}${q.n?`<a href="#" data-replay="${q.n}">Rewatch the lesson</a>`:''}</div></div>`}
+function giveUp(){if(B.over||B.given)return;const q=B.qs[B.i];B.given=true;B.busy=true;B.missed=true;clearTimeout(B.pt);
+ if(q.typed||q.explain){const t=$('tin');if(t){t.disabled=true;t.value=String(q.a)}const f=$('tform');if(f)f.querySelector('button').disabled=true}
+ else document.querySelectorAll('#opts .opt').forEach((b,k)=>{b.disabled=true;if(q.opts[k]===q.a)b.classList.add('good')});
+ $('qfb').innerHTML=`<b class="miss">Let’s see how it’s done.</b> The answer is <b>${q.a}</b>.`+howHTML(q,false);
+ setTimeout(()=>{if(B.over)return;if(B.hk<=0||B.hc<=0||B.i>=B.n-1)return endBattle(B.hk<=0||(B.hc>0&&B.hk<B.hc));$('qnext').hidden=false;$('qnext').focus({preventScroll:true})},400)}
+/* --- confidence: "how sure were you?" after the first answer (as Eedi asks) --- */
+function confRow(q,right){B.cf={q,right};return `<div class="conf" role="group" aria-label="How sure were you?"><span>How sure were you?</span><button class="ghost" data-conf="g">Guessed</button><button class="ghost" data-conf="n">Not sure</button><button class="ghost" data-conf="s">Sure</button></div>`}
+function confPick(v,el){const c=B.cf;if(!c||!window.QUEST)return;const P=QUEST.prog(),q=c.q,k=q.n||'x';P.cf=P.cf||{};const r=P.cf[k]=P.cf[k]||{g:0,n:0,s:0,cw:0,lg:0};r[v]++;let msg;
+ if(c.right&&v==='g'){r.lg++;if(q.n)P.x[q.n]=(P.x[q.n]||0)+1;msg='Lucky guess? It still counts, but this technique goes on your practice list so it sticks.'}
+ else if(!c.right&&v==='s'){r.cw++;if(q.n)P.x[q.n]=(P.x[q.n]||0)+1;msg='A confident slip: the best kind to learn from. Check how it’s done before you move on.'}
+ else if(c.right&&v==='s')msg='Sure, and right. That technique is sharp.';
+ else if(c.right)msg='Right! Feeling unsure is normal: a bit more practice will make it solid.';
+ else msg='Honest answer. That helps: it shows what to practise next.';
+ QUEST.save&&QUEST.save();B.cf=null;el.outerHTML=`<p class="confmsg">${msg}</p>`}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-showhow]')){giveUp();return}
+ const nx=e.target.closest('[data-hownext]');if(nx){const ol=nx.closest('.how').querySelector('ol'),h=ol.querySelector('li[hidden]');if(h)h.hidden=false;if(!ol.querySelector('li[hidden]'))nx.remove();return}
+ const cb=e.target.closest('[data-conf]');if(cb){confPick(cb.dataset.conf,cb.closest('.conf'))}});
 function retry(q,j,typed,first){
  const foe=B.o.foe?B.o.foe.name:'Kuzure';B.missed=true;
  if(typed){const t=$('tin');t.classList.remove('good');t.classList.add('bad')}
@@ -1398,11 +1453,11 @@ function retry(q,j,typed,first){
   setTimeout(()=>{anim($('sprC'),'hit',700);B.hc=Math.max(0,B.hc-B.dk);hpPaint();float(`−${B.dk}`,'onC','#ff5a5a')},550);
  }else snd('kz');
  const left=typed?3-B.tries:null;
- $('qfb').innerHTML=`<b class="miss">${foe}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> Not quite. Try again${typed?` (${left} ${left===1?'try':'tries'} left)`:': that answer is greyed out'}.${first?'':' This try costs no HP, but the question still counts as missed.'}`;
+ $('qfb').innerHTML=`<b class="miss">${foe}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> Not quite. Try again${typed?` (${left} ${left===1?'try':'tries'} left)`:': that answer is greyed out'}.${first?'':' This try costs no HP, but the question still counts as missed.'}`+((first?B.hc-B.dk:B.hc)>0&&q.ex&&!q.explain?' <button class="ghost howbtn" data-showhow>Show me how</button>':'')+(first&&!q.explain?confRow(q,false):'');
  setTimeout(()=>{if(B.over)return;if(B.hc<=0)return endBattle(false);B.busy=false;if(typed){const t=$('tin');if(t){t.classList.remove('bad');t.select();t.focus({preventScroll:true})}}},first?1300:350);
 }
 function showQ(){
- B.tries=0;B.missed=false;
+ B.tries=0;B.missed=false;B.given=false;B.cf=null;
  const q=B.qs[B.i];B.busy=false;if(B.o.onShow)B.o.onShow(q);clearTimeout(B.pt);setPose('think');if(!q.def)B.pt=setTimeout(()=>{if(!B.busy&&!B.over)setPose('ready')},2500);
  $('qn').textContent=`${B.o.title?B.o.title+' · ':''}Question ${B.i+1} of ${B.n}`;
  $('qtext').innerHTML=(q.def?`<span class="deftag">Defence: spot ${B.o.foe?B.o.foe.name:'Kuzure'}’s trick</span>`:'')+q.q.replace(/</g,'&lt;');
@@ -1428,14 +1483,15 @@ function answer(j){
   setTimeout(()=>{const f=document.createElement('div');f.className='fx onK';f.innerHTML=FX[c.fx](c.col);$('fxl').appendChild(f);setTimeout(()=>f.remove(),900);
    anim($('sprK'),'hit',700);B.hk=Math.max(0,B.hk-B.dc);hpPaint();float(`−${B.dc}`,'onK','#ffd400')},q.def?600:350);
   $('qfb').innerHTML=`<b class="hit">${q.explain?'Well explained!':q.def?'Trick spotted, counter-attack!':pick(CHIT)}</b> ${q.explain?`<b>${q.a}.</b> ${q.explain.m}`:q.ex}`;
- }else if(B.missed){$('qfb').innerHTML=`<b class="miss">Out of tries.</b> The answer was <b>${q.a}</b>. ${q.explain?q.explain.m:q.ex}`;
+ }else if(B.missed){$('qfb').innerHTML=`<b class="miss">Out of tries.</b> The answer was <b>${q.a}</b>.`+howHTML(q,true);
  }else{
   B.streak=0;{const kat=pick(B.o.foe?B.o.foe.atk:KATK);banner(kat,B.o.foe?B.o.foe.col:'#3a1650');if(V80)V80.counter(kat)}snd('kz');anim($('sprK'),'lunge-l',800);
   setTimeout(()=>{const f=document.createElement('div');f.className='orb';$('fxl').appendChild(f);setTimeout(()=>f.remove(),700)},150);
   setTimeout(()=>{anim($('sprC'),'hit',700);B.hc=Math.max(0,B.hc-B.dk);hpPaint();float(`−${B.dk}`,'onC','#ff5a5a')},550);
   setTimeout(()=>{if(!B.over)setPose('teach')},1250);
-  $('qfb').innerHTML=`<b class="miss">${B.o.foe?B.o.foe.name:'Kuzure'}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> The answer was <b>${q.a}</b>. ${q.explain?q.explain.m:q.ex}`;
+  $('qfb').innerHTML=`<b class="miss">${B.o.foe?B.o.foe.name:'Kuzure'}: “${q.def?'My trick got through!':pick(B.o.foe?B.o.foe.taunt:KTAUNT)}”</b> The answer was <b>${q.a}</b>.`+howHTML(q,true)+(first&&!q.explain?confRow(q,false):'');
  }
+ if(right&&first&&!q.explain)$('qfb').insertAdjacentHTML('beforeend',confRow(q,true));
  setTimeout(()=>{
   if(B.hk<=0||B.hc<=0||B.i>=B.n-1)return endBattle(B.hk<=0||(B.hc>0&&B.hk<B.hc));
   $('qnext').hidden=false;$('qnext').focus({preventScroll:true});
@@ -1481,6 +1537,7 @@ window.SC={face,villain,startBattle,mk,Rn,pick,shuf,fN,d1,NPCK};
 <script src="tutor-core.js"></script>
 <script src="tutor.js"></script>
 <script src="parents.js"></script>
+<script src="study.js"></script>
 <footer class="band" style="padding:14px 0;font-size:12.5px;background:#111;color:#cfcfe0"><div class="wrap">Credits: the 80s cel anime look uses drawing tools from <b>Lemo-Opuscar</b>’s 80s Cel Anime demo by Lemomo (LemoLab), MIT License (<a style="color:#35e7ff" href="licences/lemo-opuscar-LICENSE.txt">licence</a>), adapted for Shape &amp; Chance. Key-idea videos made with <b>Manim Community</b> (MIT License). Fonts: Dela Gothic One, M PLUS Rounded 1c, Kanit and Barlow Semi Condensed (SIL Open Font License).</div></footer>
 <script>
 (function(){if(!window.S80)return;const tg=document.getElementById('animTog'),cv=document.querySelector('.t80 canvas');
