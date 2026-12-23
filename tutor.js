@@ -110,7 +110,7 @@
   function icon(id) {
     if (CORE.CHAMPS[id] && CORE.CHAMPS[id].icon) id = CORE.CHAMPS[id].icon;
     try { if (window.S80 && S80.portrait) { const p = S80.portrait(id); if (typeof p === 'string') return p; } } catch (e) { }
-    return id === 'akane' ? 'art/akano_icon.png' : `art/${id}_icon.png`;
+    return id === 'akane' ? 'art/akano_icon.webp' : `art/${id}_icon.webp`;
   }
 
   function context() {
@@ -123,7 +123,7 @@
       steps: q.yt.c.steps.map(s => Array.isArray(s) ? s[0] + '___' + s[2] : s).join(' | '),
       answer: String(q.yt.ans), attempts: q.yt.att || [], done: q.yt.done
     } : null;
-    return { champ, episode: ep.name, technique: ep.tech, notes, scene: q.scene && q.scene.s, yourTurn: yt };
+    return { champ, n: ep.n, episode: ep.name, technique: ep.tech, notes, scene: q.scene && q.scene.s, yourTurn: yt };
   }
 
   function add(kind, text) {

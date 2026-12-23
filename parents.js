@@ -50,7 +50,9 @@
   }
   async function save(base, html, kind) {
     const word = kind === 'doc', filename = base.replace(/[^\w &().,-]+/g, '').replace(/\s+/g, '_') + (word ? '.doc' : '.html');
-    const blob = new Blob(['﻿' + html], { type: word ? 'application/msword' : 'text/html' });
+    return saveBlob(filename, new Blob(['\ufeff' + html], { type: word ? 'application/msword' : 'text/html' }));
+  }
+  async function saveBlob(filename, blob) {
     const d = await Promise.race([downloadsP, new Promise(r => setTimeout(() => r(null), 1500))]);
     if (d) { try { await d.save({ filename, data: blob }); return true; } catch (e) { if (e && e.code === 'not_granted') return false; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
@@ -86,12 +88,12 @@
   }
 
   /* ---------- question worksheets ---------- */
-  function makeQuestions(list, count, written) {
+  function makeQuestions(list, count, written, chal) {
     const out = [], seen = new Set();
     let tries = 0, k = 0;
     while (out.length < count && tries < count * 40) {
       tries++;
-      const e = list[k++ % list.length], gens = QUEST.QG[e.n];
+      const e = list[k++ % list.length], gens = (chal ? QUEST.CH : QUEST.QG)[e.n];
       if (!gens || !gens.length) continue;
       let q; try { q = gens[Math.floor(Math.random() * gens.length)](); } catch (err) { continue; }
       if (!q || !q.q || seen.has(q.q)) continue;
@@ -102,9 +104,9 @@
     }
     return out;
   }
-  function worksheetHTML(v, count, written, answers) {
-    const list = chosen(v), qs = makeQuestions(list, count, written), L = 'ABCD';
-    let h = `<h1>Shape &amp; Chance: practice questions</h1><p class="sub">${esc(chosenTitle(v))} · ${qs.length} questions · ${written ? 'write your answers' : 'multiple choice'} · ${esc(today())}</p>`;
+  function worksheetHTML(v, count, written, answers, chal) {
+    const list = chosen(v), qs = makeQuestions(list, count, written, chal), L = 'ABCD';
+    let h = `<h1>Shape &amp; Chance: ${chal ? 'challenge' : 'practice'} questions</h1><p class="sub">${esc(chosenTitle(v))} · ${qs.length} questions · ${written ? 'write your answers' : 'multiple choice'} · ${esc(today())}</p>`;
     h += '<p class="name">Name: ______________________________ &nbsp; Date: ______________</p>';
     qs.forEach((x, i) => {
       h += `<div class="q"><div><span class="num">${i + 1}.</span> ${esc(x.q.q)}</div>`;
@@ -146,8 +148,8 @@
           const ok = await save('Shape and Chance scripts - ' + chosenTitle(v), scriptHTML(chosen(v), chosenTitle(v)), kind);
           status('dlScriptMsg', ok ? 'Download started.' : 'Download was not allowed.');
         } else if (what === 'ws') {
-          const v = $('dlWsSel').value, n = +$('dlWsN').value, written = $('dlWsStyle').value === 'written', ans = $('dlWsAns').checked;
-          const ok = await save('Shape and Chance questions - ' + chosenTitle(v), worksheetHTML(v, n, written, ans), kind);
+          const v = $('dlWsSel').value, n = +$('dlWsN').value, style = $('dlWsStyle').value, chal = style === 'chal', written = style !== 'mc', ans = $('dlWsAns').checked;
+          const ok = await save('Shape and Chance questions - ' + chosenTitle(v), worksheetHTML(v, n, written, ans, chal), kind);
           status('dlWsMsg', ok ? 'Download started. Each download has new questions.' : 'Download was not allowed.');
         } else if (what === 'cards') {
           const v = $('dlCardSel').value, F = window.SC_FLASH;
@@ -162,5 +164,5 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.SC_DOWNLOADS = { scriptHTML, worksheetHTML, guideHTML, chosen };
+  window.SC_DOWNLOADS = { saveBlob, scriptHTML, worksheetHTML, guideHTML, chosen };
 })();
